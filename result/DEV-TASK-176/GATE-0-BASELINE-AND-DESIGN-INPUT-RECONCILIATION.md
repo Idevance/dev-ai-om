@@ -812,3 +812,74 @@ This confirms the previously reviewed Phase 2U patch files did not change during
 ### 22.2 Control boundary
 
 PR #89 remains OPEN / Draft / Unmerged. Overall Owner Acceptance remains deferred. No merge, deployment, production/Alpha DB operation or DEV-TASK-177 activation is authorized. The PR patch is not expanded by this Gate 0 work.
+
+
+## 23. Helper call-chain and implicit-lock expansion（2026-12-28）
+
+本节基于 `Idevance/ai-pm@master` 当前源码逐文件复核；它扩展 §21 的静态锁图，不代表 PostgreSQL runtime 锁轨迹。源码 blob pins：
+
+| Module | Blob SHA | 本轮检查重点 |
+|---|---|---|
+| `goal_chat/workspace.rs` | `4074e95bd4992f1eedb49cf0c24c99db35031ce8` | Output create/retain/update helper |
+| `goal_chat/member.rs` | `e02c2690509b8c64941d4cee45da8b8d8539db9c` | Assignment plan/resume/start/complete/fail/skip |
+| `goal_chat/refresh.rs` | `f4dcc0792bb9ab28aa075f1977beaab25b05b230` | Refresh claim/finalize and digest CAS call |
+| `goal_chat/ops.rs` | `fe40a540efca4544bab71e6df904c426122c5ac5` | Execution cancel and collaboration mode |
+| `goal_chat/lifecycle.rs` | `90e3b6941925f845929673e1e0f50f630d369e16` | GoalChat terminal transition |
+| `goal_chat/orchestration.rs` | `b6b4a73d337c72e940ad9c20e28b00b602d8ad96` | Member audit helper and Worker finalize/orchestration |
+
+### 23.1 Output helpers — explicit parent-lock contract is caller-dependent
+
+- `create_output_tx` does not acquire GoalChat or Output locks itself. It validates Subject and Message existence/visibility, then INSERTs Output and ordered OutputSource rows. Its documented precondition is that the caller already holds the GoalChat lock.
+- Public `create_output` and `retain_output` acquire GoalChat `FOR UPDATE` before calling the helper. Worker `finalize_completed` also holds GoalChat then Execution before invoking create/retain helpers.
+- `retain_output_tx` performs a conditional UPDATE on Output (therefore locks the target Output row), followed by an existence SELECT if no row was updated. It relies on caller transaction/authorization and does not acquire GoalChat itself.
+- Public `update_output` is confirmed as an exception: it performs `load_goal_chat` status read and then a standalone Output UPDATE on the pool, with no transaction and no GoalChat `FOR UPDATE`. This leaves a terminalization race between the active-state read and Output mutation. The previous §21 warning is confirmed. This is a concrete existing-code issue to disposition before adopting a new aggregate-wide write/abolish lock contract; no code fix is included in this Gate 0 audit.
+
+### 23.2 Member assignment helpers — fencing predicates are not parent row locks
+
+- `insert_plan_assignments_tx` performs an existence read and then INSERT…SELECT guarded by an Execution lease/generation/deadline EXISTS predicate. It does not explicitly lock the Execution row. INSERTs acquire their normal target/index/FK locks; the EXISTS read is not a serialization lock.
+- `resume_assignments_tx` first UPDATEs the parent Execution row under the lease fence, then UPDATEs its running/pending MemberAssignment rows. The parent UPDATE is an explicit target-row lock and establishes Execution → MemberAssignment order.
+- `start_assignment`, `bump_assignment_attempt`, `complete_assignment`, and the corresponding fail/skip paths UPDATE the MemberAssignment target row with an Execution EXISTS fence. The predicate validates current lease state but does not itself establish a stable parent Execution lock before the assignment row lock. These paths therefore have assignment-row-first write locking with a parent Execution predicate read, unlike resume.
+- GoalChat terminalization/cancel paths lock GoalChat first, then UPDATE Execution rows, then MemberAssignment rows. A concurrent assignment operation can therefore contend in a different physical order (MemberAssignment target vs Execution update). Whether PostgreSQL EvalPlanQual/recheck and FK locks produce a deadlock or only a clean zero-row fence outcome must be established by independent-session tests; static source inspection cannot settle it.
+- The current plan INSERT's idempotency existence read is not a uniqueness/serialization primitive by itself; rely on exact 0083 constraints and transaction outcomes, not this read as a lock.
+
+### 23.3 Refresh and digest helper chain
+
+- Refresh claim explicitly locks GoalChat first, then the cognition_refresh row with `FOR UPDATE SKIP LOCKED`, then updates that refresh row. It reads Subject cognition version in the refresh UPDATE expression but does not explicitly lock Subject at claim time.
+- Refresh finalize explicitly locks GoalChat, calls `write_digest_cas_tx` for Subject digest CAS, then updates the cognition_refresh row under lease fence in the same transaction. The exact Subject UPDATE and refresh UPDATE ordering is therefore GoalChat → Subject → cognition_refresh on successful finalize.
+- Failure/heartbeat paths update cognition_refresh directly under lease/generation predicates and do not lock GoalChat first. These are single-row fenced writes; they may serialize against claim/finalize on the refresh row but do not demonstrate a multi-row parent lock order.
+- `finish_refresh` is a standalone fenced UPDATE of cognition_refresh. It does not lock GoalChat. The non-active finalize branch drops the GoalChat transaction before calling finish_refresh, avoiding holding GoalChat while acquiring refresh in that fallback.
+- `write_digest_cas_tx` must be treated as a Subject-row write lock (UPDATE target) even though it is a CAS predicate rather than a preceding SELECT FOR UPDATE. It is invoked only after the caller's GoalChat lock in the successful refresh finalize path.
+
+### 23.4 Member audit helper and audit append
+
+- `audit_member_tx` derives `AuditActor::principal(owner.created_by)` and calls Project/Product audit append variants on the caller's transaction. It does not itself acquire GoalChat, Execution, MemberAssignment or owner rows.
+- In execution cancellation, owner context is fetched using the pool while a transaction is already open but before GoalChat FOR UPDATE; then the transaction locks GoalChat → UPDATE Execution → UPDATE MemberAssignment → append audit. Audit-table/index locks occur after those domain writes, subject to the called audit helper implementation.
+- In member orchestration, audit helper calls are transaction-local and occur after the relevant member state changes; exact lock effects of the shared `pm_write::append_audit*` implementations and their FK/index dependencies remain unexpanded. No claim is made that audit append is lock-free.
+
+### 23.5 Consolidated lock-order implications
+
+| Path | Explicit / target-row write order | Remaining concern |
+|---|---|---|
+| GoalChat complete/cancel | GoalChat FOR UPDATE → Execution UPDATE → MemberAssignment UPDATE | Baseline aggregate order |
+| Worker finalize | GoalChat FOR UPDATE → Execution FOR UPDATE → Conversation UPDATE → Output INSERT/UPDATE → Subject digest UPDATE (if present) → Message INSERT → Execution UPDATE | Helper FK/index locks; exact Subject/Output interactions |
+| Output create | GoalChat FOR UPDATE → Output INSERT → OutputSource INSERT(s) | Helper caller precondition |
+| Output retain | GoalChat FOR UPDATE → Output UPDATE | Output row serialization |
+| Output update | Output UPDATE only after earlier GoalChat status read | Confirmed terminalization race |
+| Assignment resume | Execution UPDATE → MemberAssignment UPDATE(s) | Execution-first |
+| Assignment start/complete/fail/skip | MemberAssignment UPDATE with Execution EXISTS fence | Assignment-first target write vs terminalization Execution-first |
+| Refresh claim | GoalChat FOR UPDATE → cognition_refresh FOR UPDATE SKIP LOCKED → cognition_refresh UPDATE | Subject version read not explicitly locked |
+| Refresh successful finalize | GoalChat FOR UPDATE → Subject digest CAS UPDATE → cognition_refresh UPDATE | Subject-before-refresh |
+| Refresh heartbeat/finish | cognition_refresh UPDATE under fence | No GoalChat parent lock |
+| Execution cancel + audit | GoalChat FOR UPDATE → Execution UPDATE → MemberAssignment UPDATE → audit append | owner context read is outside transaction snapshot/lock; audit helper lock effects open |
+
+### 23.6 Gate 0 disposition
+
+The helper expansion confirms that “lease EXISTS predicate” and “parent row locked” must not be conflated. At least three lock-order families coexist: GoalChat-first aggregate transitions, Execution-first assignment resume, and MemberAssignment-first individual assignment writes. Output update is not serialized by the GoalChat lock. These are not automatically defects, but they are mandatory cases for the 0084/0085 lock-order design and independent-session PostgreSQL tests.
+
+Open source-level work remains:
+1. Expand `write_digest_cas_tx` and `write_digest_bump_tx` exact SQL and all callers, including cognition write entry points.
+2. Expand `pm_write::append_audit*` implementations and their FK/index lock dependencies.
+3. Complete public entry-point inventory for all modules, including `activation.rs`, `domain_object.rs`, `cognition.rs`, `discovery.rs` and `execution.rs`.
+4. Reconcile these legacy lock families with the candidate 0084/0085 Discussion/Subject/triage lock protocol and prove races in PostgreSQL using independent sessions.
+
+**Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No 0084/0085 SQL was authored or executed in this pass. No PR #89 mutation, merge, deployment, or database access was performed.
