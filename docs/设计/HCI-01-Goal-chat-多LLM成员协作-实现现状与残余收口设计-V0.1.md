@@ -13,7 +13,7 @@
 
 > 本文只做现状核实、缺口登记与候选处置建议。**不改变 DEV-TASK-168 的任务状态**（状态回写归该任务线 / Owner 验收）；不授权任何代码修改、迁移、合并、部署或真实 LLM 计费调用。
 
-> **执行进展（2026-12-28）**：Owner 2026-12-27「按推荐」激活 DEV-TASK-179（OD-1…OD-5）。**G-01 已关闭** — [PR #88](https://github.com/Idevance/ai-pm/pull/88) 合并入 `ai-pm master@a47db0d5`（`ROLE_KEYS` 8→11 + 成员 role_key 策略/解析测试；CI tier 2 全绿 @ `67c6438f`）；**G-06 已关闭** — 前端 `LLM_ROLE_KEYS` 7→11 + i18n 合入 `ai-pm-frontend main@9e581c1`；**G-10 已关闭** — 168 任务/索引/看板/设计头/协议 §8 回写；**G-08 协议 §8 回写已完成**；**G-03 / G-09 已交付 [PR #90](https://github.com/Idevance/ai-pm/pull/90)（Draft OPEN，CI tier 2 全绿 @ `6b272e8f` run `52207351137`，待合并）**——WP-B 关闭 T4-b 测试残差、WP-F 清理 4 条编译告警。其余 G-02 / G-04 / G-05 / G-07 / G-11 仍按 DEV-TASK-179 跟踪（WP-C 真实 provider E2E 未开始）。
+> **执行进展（2026-12-28）**：Owner 2026-12-27「按推荐」激活 DEV-TASK-179（OD-1…OD-5）。**G-01 已关闭** — [PR #88](https://github.com/Idevance/ai-pm/pull/88) 合并入 `ai-pm master@a47db0d5`（`ROLE_KEYS` 8→11 + 成员 role_key 策略/解析测试；CI tier 2 全绿 @ `67c6438f`）；**G-06 已关闭** — 前端 `LLM_ROLE_KEYS` 7→11 + i18n 合入 `ai-pm-frontend main@9e581c1`；**G-10 已关闭** — 168 任务/索引/看板/设计头/协议 §8 回写；**G-08 协议 §8 回写已完成**；**G-03 / G-09 已关闭** — [PR #90](https://github.com/Idevance/ai-pm/pull/90) 合并入 `ai-pm master@601d8205`（merge commit `601d820522e7efffe94eda345f06b07d75a44882`，CI tier 2 全绿 @ `6b272e8f` run `52207351137`，2026-12-28）——WP-B 关闭 T4-b 测试残差、WP-F 清理 4 条编译告警。其余 G-02 / G-04 / G-05 / G-07 / G-11 仍按 DEV-TASK-179 跟踪（WP-C 真实 provider E2E 未开始）。
 
 ## 1. 目的
 
