@@ -81,7 +81,14 @@ A fresh GitHub read found that the earlier baseline in the Gate 0 report is stal
 - Migration `0084_project_cognition_role.sql` is now occupied by DEV-TASK-181 WP-C (commit `045255bee34a0c4bfc19b058bb3ac2e2015bbaaa`; blob `3ed3376abc94cf5678b3b004a8fbd4578431e028`).
 - Migration `0085_cognition_cut.sql` is now occupied by DEV-TASK-181 WP-B (commit `14830e8957f398a3c12e32782e8ad3d21359fb76`; blob `d6395d0b9fcb3601e5f7007fcdbf49d1cb7e8ccd`).
 - These migrations are unrelated to DEV-TASK-176. Do not overwrite, rename, or repurpose them.
-- The accepted DEV-TASK-174 V0.4 migration candidate still describes its two-stage migration as 0084/0085 and includes those numbers in constraints and target-migration checks. Therefore DEV-TASK-176 must not silently renumber or edit that accepted candidate. Migration numbering is now a narrow baseline/Owner decision item before authoring SQL.
+- Owner has authorized the numbering-only update: **0086** for inactive Subject triage preparation and **0087** for the formal V0.4 migration. The DEV-TASK-174 candidate identifiers and target-migration checks are being aligned; DEV-TASK-181's existing 0084/0085 files remain untouched.
 - PR #89 remains OPEN / Draft / Unmerged at `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`. Compared with current master `586e039d`, its branch is diverged: 9 commits ahead and 17 behind, with merge-base `601d8205`. The PR's previously reported mergeable flag is not evidence that it is synchronized to current master. Do not stack new work on this stale PR branch without an explicit sync and fresh review.
 
 **Current disposition:** Gate 0 remains narrowly PARTIAL. The only newly surfaced blocker is migration-number collision plus stale PR branch baseline. No migration SQL or application code was changed by this refresh. RabbitMQ and existing Execution behavior remain unchanged.
+
+
+## 8. Owner-authorized numbering resolution (2026-12-28)
+
+Owner approved the DEV-TASK-176 migration sequence: **0086 = inactive Subject triage preparation; 0087 = formal V0.4 migration**. The accepted DEV-TASK-174 candidate's SQL migration identifiers and references are aligned to this numbering-only change. The original repository documentation filename is retained for link stability. No SQL has been copied into `ai-pm/migrations`, no database migration has been run, and no application code or PR #89 has been changed by this numbering decision. Existing DEV-TASK-181 migrations 0084/0085 are untouched.
+
+The next practical step is to reconcile PR #89 against current master and proceed with the minimum backend implementation in a fresh/synchronized branch. Do not expand Gate 0 into another architecture exercise.
