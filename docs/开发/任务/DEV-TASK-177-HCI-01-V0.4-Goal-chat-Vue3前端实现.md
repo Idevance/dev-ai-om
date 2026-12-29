@@ -215,7 +215,7 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 
 ## 2026-12-30 follow-up — AC-UI-202 Goal proposal implementation
 
-- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `45b091fc9b6506639bb1009a2689351b515d3e8c`.
+- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `735a077a80e49e81dd445adc1414f6d677b6d6ef`.
 - Added `createGoalV04` for the provider `POST /v1/pm/goal-chats/{goal_chat_id}/goals` route.
 - V0.4 Workbench now scans provider-ordered opaque Timeline pages for the latest team reply, reads `metadata.goal_chat_envelope.goal_proposals`, and renders proposal fields in the Goal panel. The user must explicitly choose “Create as Goal”; this creates a Pending Goal. Existing edit and explicit Confirm actions remain separate. No LLM proposal is auto-persisted or auto-confirmed.
 - Retry behavior: because the provider create operation has no idempotency key, an errored POST triggers a Goal-list reconciliation and compares newly-seen Goal IDs plus all proposal fields. If a matching new Goal exists, it is adopted into the local projection; if reconciliation itself fails, the proposal action is disabled for the current view to avoid a blind retry. This is client-side best effort, not a server-side idempotency guarantee.
