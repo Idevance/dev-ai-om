@@ -6,46 +6,48 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `5db4c6193cf163f5a320f5ccfc25b59694db0209`
+- Latest implementation HEAD: `97d9fa062c05be5e12fb9f6db09f4b5923bac2ca`
+- Branch comparison: **78 commits ahead, 0 behind; 12 changed files**
 - Updated: 2026-12-29
 
-## Current delivery
+## Delivered
 
 1. Activation-time Vue 3 repository baseline audit:
    [DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md)
-2. Added separate V0.4 provider API client `apps/web/src/api/goalchat-v04.ts`; legacy `goalchat.ts` remains unchanged.
-3. Added V0.4 GoalChat list and Discussion workbench views.
-4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/v04/:goalChatId?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
-5. Added Chinese/English locale keys and API/list/workbench/router tests.
-6. Added Subject creation (nested under the active Subject), official-name confirmation, independent Current Direction / Final Conclusion pointer set and clear controls, and abolishment preview/confirmation. The UI blocks confirmation while preview reports in-flight Executions.
-7. Added Context Reference creation from timeline messages and navigation from a reference to its source Discussion. No removal/revocation UI was added.
-8. Added Subject Workspace projection rendering for retained Outputs, source Discussion and source-message provenance, Goals and non-authoritative working cognition.
-9. Message submission now displays the initial Execution status returned by the append response; no polling cadence or streaming endpoint has been invented.
+2. Separate V0.4 provider API adapter `apps/web/src/api/goalchat-v04.ts`; legacy `goalchat.ts` and Alpha routes remain intact.
+3. V0.4 GoalChat list and Discussion workbench; GoalDiscussion/SubjectDiscussion navigation, URL restoration, server-order timeline, opaque cursor passthrough, filters, paging and message append.
+4. Subject creation, official-name confirmation, independent Current Direction / Final Conclusion set/clear controls, abolishment preview and explicit confirmation. The UI blocks confirmation when the preview reports in-flight Executions.
+5. Persistent Context Reference creation and source Discussion navigation. No removal/revocation UI or API was added.
+6. Subject Context Panel projection: retained Outputs, source Discussion and source-message IDs, Goals, and non-authoritative working cognition. Output provenance can navigate to its source Discussion.
+7. Initial Execution status is displayed from the append response only; no unapproved polling cadence or streaming endpoint was invented.
+8. Chinese/English locale entries and API, list, workbench and router tests.
 
-- Current branch comparison: 54 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
+## Latest review/remediation slice
 
-## Validation status
+- Added stale-response guards for Discussion selection, Timeline refresh/pagination, GoalChat route-parameter changes and OwnerScope list loading.
+- Prevented unsent drafts and initial Execution status from leaking between Discussions.
+- Prevented stale message/reference responses from updating a newly selected Discussion.
+- Enforced server-provided read-only state in Subject write controls.
+- Exposed Subject lifecycle controls in the workbench template; corrected existing tests that referred to controls not previously rendered.
+- Cross-checked the provisional adapter against the DEV-TASK-176 PR #95 implementation candidate. Corrected two DTO mismatches found during review: Context Reference `existing` is nested inside `reference`; abolishment preview Execution items expose `execution_id` and `created_at`.
 
-- Source-level route and DTO alignment inspected against the DEV-TASK-176 PR #95 implementation candidate. The provider-owned HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review; the earlier accepted baseline blob `fae469d8…` is not silently treated as the current V0.4 contract. The current adapter is provisional.
-- Unit tests have been authored but **not executed** in this environment.
-- Frontend GitHub Actions workflow remains paused under repository `AGENTS.md`; no CI run is available and no CI success is claimed.
-- Frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build remain unverified.
-- Real backend integration remains gated: provider contract revision-6 review/acceptance is pending, DEV-TASK-176 PR #95 is still OPEN/Draft/Unmerged, and the Timeline ACL acceptance gap remains open.
+## Validation and integration status
 
-## Remaining implementation scope
+- Unit tests are authored but **not executed** in this environment. No test, typecheck, lint, i18n/UI/token check or build pass is claimed.
+- Exact-head GitHub Actions lookup for `97d9fa062c05be5e12fb9f6db09f4b5923bac2ca` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
+- Provider HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review. The earlier accepted baseline blob `fae469d8…` is not silently replaced. The current API adapter remains provisional against DEV-TASK-176 PR #95.
+- DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged; its Timeline ACL acceptance gap remains open. Real backend integration and final contract conformance remain gated.
+- Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
 
-- Complete AC-UI-201…AC-UI-222 mapping and tests.
-- Context Panel projections, Outputs and provenance presentation.
-- Execution waiting states against the provider candidate; no streaming endpoint or polling cadence has been invented.
-- Focused accessibility/i18n coverage and local validation.
-- Independent current-direction/final-conclusion pointer actions.
-- Abolishment preview, confirmation and in-flight Execution rejection presentation.
-- Context Reference creation and source navigation; no removal/revocation UI.
-- Context Panel details, Outputs and ownership/provenance presentation.
-- Execution waiting states against the provider candidate; any polling schedule remains a separate candidate decision, with no invented streaming endpoint.
-- Focused accessibility/i18n coverage and local validation.
-- Provider integration validation only after provider contract review/acceptance, backend availability and ACL closure.
+## Remaining work
+
+1. Complete an explicit AC-UI-201…AC-UI-222 to implementation/test traceability map.
+2. Finish accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
+3. Complete the remaining test matrix (including read-only legacy states, pointer/abolishment edge cases and async navigation races).
+4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
+5. Reconcile the adapter against the accepted provider HTTP contract and run real backend integration only after contract acceptance, backend availability and Timeline ACL closure.
+6. Submit the branch for Project Control review and then Owner acceptance as separate gates.
 
 ## Boundaries
 
-No backend/schema/migration/protocol changes, database access, production operation, merge, release or deployment were performed. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved.
+No backend/schema/migration/protocol changes, database or production data access, PR creation, merge, release or deployment were performed. No GoalChat RabbitMQ integration was introduced. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved.
