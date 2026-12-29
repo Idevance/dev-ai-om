@@ -178,3 +178,12 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - Rechecked AC-UI-210: current frontend tests already verify reopening an unpointed SubjectDiscussion does not create a Subject or mutate either pointer; the central matrix was corrected.
 - Frontend test commit: `95c1c961473e1abbe21f15c85f5f295f9224c8e7`. Test authored only; no execution or typecheck/lint/format/build pass is claimed.
 - Task remains **IN PROGRESS — NOT COMPLETED**. No backend, HTTP contract, PR, merge, release or deployment action was taken.
+
+## 2026-12-30 follow-up — traceability reconciliation
+
+- Reconciled the central UI matrix with the delivered Product route implementation: F-02 is implemented on the frontend branch; its focused route tests are authored but remain unexecuted at current HEAD.
+- AC-UI-220 remains Partial solely pending basic server-side OwnerScope/resource-ownership allow/deny evidence. Frontend derivation and mocked 403/404 presentation tests are not server authorization evidence.
+- Clarified AC-UI-216: known unretained Output IDs can be recovered on same-tab reload using tab-scoped `sessionStorage` and authorized detail reads; this is not general server-side draft discovery because no provider collection/listing route is exposed. Output-level reference/adopt remains unavailable.
+- Current frontend HEAD remains `ec5bf313be8b03f6d2ce0d4f1699321cd08697b6`. No Actions run exists for the repository at the time of this check; local Vitest, typecheck, ESLint, Prettier and build remain unexecuted. No validation pass is claimed.
+- Governance synchronization: traceability matrix commit `6c75ad748ef619432d5906dedfc159417543679c`; result index commit `bb16777cb70243b2c878450b235f7c7d1dbb5be7`.
+- DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No backend changes, PR creation, merge, release or deployment were performed.
