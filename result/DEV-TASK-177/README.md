@@ -50,7 +50,7 @@
 
 ## Remaining work
 
-1. Close the remaining UI matrix gaps: unretained Output draft recovery/editing, sender-side candidate Handoff UI where semantics are explicit; do not invent Output reference/adopt actions. Then address terminal-state presentation and Execution recovery only where supported by an accepted contract.
+1. Close remaining UI matrix gaps: unretained Output draft recovery/editing and any Output-level reference/adopt actions only if the provider exposes them. GoalChat terminal actions and sender-side Handoff UI are now surfaced; Execution reload recovery remains incomplete.
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
