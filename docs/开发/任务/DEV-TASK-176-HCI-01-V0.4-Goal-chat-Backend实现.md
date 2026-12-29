@@ -195,3 +195,16 @@ A source inspection of the active implementation branch `Idevance/ai-pm:feat/dev
 The current implementation is therefore described accurately as **application-level use of the shared append function plus relational constraints and immutable-history triggers**. A future minimal ACL change must be based on the actual deployment role topology and prove, under the real runtime role, that direct timeline INSERT and sequence-counter updates are denied while EXECUTE on the append function succeeds. This is a known implementation gap, not a passed acceptance item.
 
 No database connection or SQL privilege test was performed for this inspection; this is source-level evidence only.
+
+
+## 14. Validation preflight — current exact branch state (2026-12-29)
+
+A fresh GitHub check of Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229 confirms:
+
+- Branch HEAD: `268665068fc32bc9ed68ebac6df12457628b3fcb` (`refactor(DEV-TASK-176): align subject suggestions with V0.4 derivation`).
+- Branch comparison against `master@99134509afce69afc7e01bebadf0f25c8b4d8500`: 138 commits ahead, 0 behind. The changed-file inventory is limited to the GoalChat V0.4 implementation surface (migration 0087, GoalChat application/API code and related tests).
+- No DEV-TASK-176 implementation PR exists for this branch. PR #89 is closed/superseded and PR #94 is a separate, bounded GoalChat activation lifecycle fix; neither is evidence that this V0.4 branch has passed validation.
+- GitHub Actions reports no workflow runs for the V0.4 branch HEAD under either `push` or `pull_request`; the combined commit status is empty. Therefore there is no CI result to report for this exact HEAD.
+- The current execution environment has no checked-out `Idevance/ai-pm` worktree and no configured PostgreSQL test service/credentials. GitHub source inspection alone cannot run Cargo compilation, migration rehearsal or database integration tests.
+
+**Validation disposition:** compile, focused tests, empty-database migration rehearsal, full regression suite and exact-HEAD CI are all **NOT RUN** (not PASS). Do not open an implementation PR or claim implementation readiness until these execution checks are available and completed. No code or migration was changed by this validation preflight.
