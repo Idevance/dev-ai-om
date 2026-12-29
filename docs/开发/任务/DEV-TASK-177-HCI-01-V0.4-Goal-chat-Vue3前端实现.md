@@ -212,3 +212,13 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - AC-UI-202 is reclassified **PARTIAL**. Required bounded follow-up: render provider-owned proposal metadata, create Pending Goal only after explicit user action, then allow edit and a separate explicit Confirm action. No automatic persistence/confirmation from LLM output or ordinary conversation.
 - Backend Goal create currently has no documented idempotency key. Before implementing, define how the UI avoids duplicate Goal creation when a request succeeds server-side but the response is lost; do not assume a retry is safe.
 - Governance evidence: `result/DEV-TASK-177/FRONTEND-API-ROUTE-AUDIT-2026-12-30.md`, `UI-AC-TRACEABILITY.md`, and `result/DEV-TASK-177/README.md`.
+
+## 2026-12-30 follow-up — AC-UI-202 Goal proposal implementation
+
+- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `45b091fc9b6506639bb1009a2689351b515d3e8c`.
+- Added `createGoalV04` for the provider `POST /v1/pm/goal-chats/{goal_chat_id}/goals` route.
+- V0.4 Workbench now scans provider-ordered opaque Timeline pages for the latest team reply, reads `metadata.goal_chat_envelope.goal_proposals`, and renders proposal fields in the Goal panel. The user must explicitly choose “Create as Goal”; this creates a Pending Goal. Existing edit and explicit Confirm actions remain separate. No LLM proposal is auto-persisted or auto-confirmed.
+- Retry behavior: because the provider create operation has no idempotency key, an errored POST triggers a Goal-list reconciliation and compares newly-seen Goal IDs plus all proposal fields. If a matching new Goal exists, it is adopted into the local projection; if reconciliation itself fails, the proposal action is disabled for the current view to avoid a blind retry. This is client-side best effort, not a server-side idempotency guarantee.
+- Added adapter route/response test, Workbench test proving explicit user action is required and confirmation is not automatic, later-Timeline-page proposal regression test, and EN/zh-CN retry error messages.
+- Current exact HEAD has no GitHub Actions runs and no commit statuses. Vitest, typecheck, ESLint, Prettier, i18n/UI checks and production build remain unexecuted. Runtime integration is not claimed.
+- Central matrix and result index updated. AC-UI-202 implementation is present; it is not marked validated or accepted until test execution and provider integration evidence are available.
