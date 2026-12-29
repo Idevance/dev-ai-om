@@ -38,7 +38,7 @@
 ## UI acceptance traceability
 
 - Working matrix: [UI-AC-TRACEABILITY.md](UI-AC-TRACEABILITY.md).
-- Remaining gaps include Output editing/recovery for unretained drafts, Output reference/adopt UI (no such Output-level operations are exposed; ContextReference targets messages), sender-side candidate Handoff UI (backend route exists but only after GoalChat completion), full terminal-state presentation, complete Execution recovery/polling behavior, and several explicit tests. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
+- Remaining gaps are now narrower: Output-level reference/adopt operations are not exposed by the provider (ContextReference targets messages); unretained Output recovery is limited to the tab-scoped resource-ID recovery described below, with no provider collection/listing route; full Execution recovery/polling and remaining explicit tests/validation are still open. GoalChat terminal actions and sender-side Handoff UI are already surfaced. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
 
 ## Validation and integration status
 
@@ -51,7 +51,7 @@
 
 ## Remaining work
 
-1. Close remaining UI matrix gaps: unretained Output draft recovery/editing and any Output-level reference/adopt actions only if the provider exposes them. GoalChat terminal actions and sender-side Handoff UI are now surfaced; Execution reload recovery remains incomplete.
+1. Close remaining UI matrix gaps only where supported provider capabilities exist: Output-level reference/adopt remains unavailable; clarify and preserve the existing tab-scoped unretained Output recovery boundary (no provider collection/listing route); complete Execution reload recovery where the contract supports it.
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
@@ -97,8 +97,8 @@ No backend/schema/migration/protocol changes, database or production data access
 - OwnerScope Product-first implementation: code/test commit `3640de46490a2154c70d1409a70301fefd319f95`; docs commit / current verified frontend HEAD `6571310f49d4e18d60e68ecf9884731514205f47`.
 - Independent verification: ACCEPT WITH CONDITIONS. The verifier reran 4 focused test files / 105 tests, typecheck, ESLint and Prettier successfully. No frontend code changes were made during verification.
 - Remaining condition F-01 (governance archive synchronization) is addressed by this update and the synchronized [UI AC traceability matrix](UI-AC-TRACEABILITY.md).
-- F-02 Product route integration has now been implemented on the frontend task branch: `/products/:productId/goal-chat` now mounts the V0.4 list implementation while preserving Product membership gating, visible Product scope and legacy Alpha routes. This is delivered code pending local focused tests/typecheck/lint/build; it is not yet independently validated.
-- AC-UI-220: OwnerScope decision gap is closed; basic server-side OwnerScope/resource-ownership isolation remains required; dedicated DB roles, split credentials, comprehensive RLS and strict 403/404 non-disclosure are not required under DEV-决策-036. Keep the criterion Partial only while the actual route/context entry boundary or another explicitly scoped functional gap remains unresolved.
+- F-02 Product route integration is implemented on the frontend task branch: `/products/:productId/goal-chat` mounts the V0.4 list while preserving Product membership gating, visible Product scope and legacy Alpha routes. Focused route tests are authored but not executed; local typecheck/lint/build remain unverified.
+- AC-UI-220: Product route F-02 is implemented; basic server-side OwnerScope/resource-ownership allow/deny evidence remains required. Dedicated DB roles, split credentials, comprehensive RLS and strict 403/404 non-disclosure are not required under DEV-决策-036. Keep the criterion Partial until server-side enforcement evidence exists.
 - DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR creation, merge, release or deployment is implied by this governance update.
 
 
@@ -126,7 +126,7 @@ No backend/schema/migration/protocol changes, database or production data access
 - The update payload is limited to title, content and current maturity. Provenance and source-message lineage are not editable from the UI.
 - Added zh-CN/en copy and a focused workbench test. Product route tests were also authored for V0.4 list mounting, Product-first scope and Product route parameter reload.
 - Tests have **not been executed**; local checkout is blocked by unavailable GitHub network access in this environment and no Actions run exists for the latest branch commit. Typecheck, lint, format and production build remain pending.
-- Output-level reference/adopt and unretained draft recovery remain open capability gaps; no API is invented for either.
+- Output-level reference/adopt remains unavailable because no such provider operation is exposed. Same-tab reload recovery for known unretained Output IDs is implemented through tab-scoped sessionStorage plus authorized detail reads; no provider collection/listing route exists, so this is not general draft discovery.
 - Detailed evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
 
 
