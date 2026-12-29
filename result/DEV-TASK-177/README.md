@@ -66,6 +66,14 @@ No backend/schema/migration/protocol changes, database or production data access
 - Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` now reads GoalChat status, exposes explicit Complete/Cancel actions, and locks workbench write controls after terminal status.
 - Completed GoalChats can select retained Outputs and Goals to create an immutable `goal-chat-handoff-v1` snapshot, list sender-side records, and explicitly mark the sender action submitted.
 - The UI never equates `submitted` with receiver receipt, acceptance, CUT adoption, or ownership transfer. Cancelled GoalChats cannot hand off.
-- Current frontend HEAD at this slice: `af08755e2af963f55ea3fd45101d1653b1a4378e` (161 commits ahead of `main`, 0 behind at last compare; no PR created).
+- Current frontend HEAD at this slice: `d61ba12a8be30a59df6b6a439616964dc157f086` (166 commits ahead of `main`, 0 behind at last compare; no PR created).
 - API/workbench tests were authored. They have **not** been executed; no typecheck, lint, build, or runtime integration pass is claimed. No push workflow run was found for this HEAD.
 - Backend contract remains provisional: DEV-TASK-176 PR #95 is OPEN/Draft/Unmerged; HTTP revision-6 remains pending Project Control/Owner review and Timeline ACL remains an integration gate.
+
+## Latest implementation slice — lightweight recovery
+
+- On Discussion reload, the workbench inspects the loaded Timeline page for its highest-sequence message and fetches that message's existing `execution_id`; a recovered queued/running Execution keeps the composer locked. Manual refresh remains the only refresh cadence.
+- Unretained Output drafts now persist only their resource IDs in tab-scoped `sessionStorage`. On returning/reloading the same tab, the UI fetches each resource through the existing authorized Output detail route and restores only still-unretained Outputs belonging to the active Subject. Draft content is not copied into browser storage.
+- Draft editing remains unavailable because the frontend has no Output update adapter/UI. Output-level reference/adopt is still unsupported. Recovery is best-effort if session storage is unavailable or the server denies/deletes a draft.
+- API/workbench tests for both recovery paths were authored but not executed. No typecheck/lint/build/test pass is claimed; frontend CI remains paused in `AGENTS.md`, and no workflow run exists for this HEAD.
+- Exact frontend HEAD: `d61ba12a8be30a59df6b6a439616964dc157f086`; 166 ahead / 0 behind `main`; no PR created.
