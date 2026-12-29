@@ -11,7 +11,7 @@
 - Target repository: [`Idevance/ai-pm-frontend`](https://github.com/Idevance/ai-pm-frontend) — Vue 3 唯一主线前端
 - Governance Issue: [#71](https://github.com/Idevance/dev-ai-om/issues/71)
 - Result Directory: `result/DEV-TASK-177/`（执行激活后创建索引）
-- Owner direction: [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) / [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)
+- Owner direction: [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) / [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) / [DEV-决策-035](../决策/DEV-决策-035-GoalChat-OwnerScope-Product优先级-2026-12-30.md)（有效 Product 上下文优先于 Project）
 
 > **激活状态说明（2026-12-29）：** Owner 明确回复“我认为可以开发了 go”，DEV-TASK-177 由 Proposed 转为 In Progress / Owner Authorized。授权范围为本任务 §3、§6；不包含 §4 禁止事项。真实后端集成仍以接受的 provider-owned HTTP 契约及后端可用性为准；DEV-TASK-176 PR #95 尚未合并且 ACL 仍有验收缺口。
 
@@ -60,6 +60,7 @@ Owner 已于 2026-12-29 明确授权 DEV-TASK-177 开始前端并行实现。以
 
 - [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)：React 项目线暂停；Vue `ai-pm-frontend` 恢复为唯一主线开发前端。
 - [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)：HCI-01 唯一规划前端方向为 Vue 3；U-5 Option A 映射保留；U-6 Alpha 不提供引用移除；决策本身不自动激活实现 Task。
+- [DEV-决策-035](../决策/DEV-决策-035-GoalChat-OwnerScope-Product优先级-2026-12-30.md)：GoalChat OwnerScope 上下文派生采用 Product 优先；仅当有效 Product 上下文不存在时选择 Project；两者均不存在则不可创建。该决策不改变服务端精确授权校验。
 - DEV-TASK-174：HCI-01 V0.4 实现就绪设计及其物理模型/API/UI 候选、修订轮 5 报告。修订轮 5 项目控制静态设计复审结论为 `PASS — STATIC DESIGN REVIEW`；真实 PostgreSQL 迁移/SQL 测试未执行，完整 Owner 设计接受仍是激活前置。
 - UI V2.1：当前尚无可作为规范输入的、位于 dev-ai-om main 且 Owner 已接受的 Vue 3 UI 交互规范；历史 PR #70 分支候选不得直接作为本 Task 的权威输入。
 - HTTP API contract candidate：`result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md`，当前状态 DRAFT；必须以之后被接受并登记的版本为准。
