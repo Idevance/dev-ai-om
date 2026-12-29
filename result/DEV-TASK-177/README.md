@@ -171,3 +171,8 @@ No backend/schema/migration/protocol changes, database or production data access
 ## Correction — Domain Object detail interpretation (2026-12-30)
 
 The earlier DEV-TASK-177 route-audit and AC-UI-217 notes incorrectly described the lack of a separate Domain Object `detail` DTO/field as a provider contract gap. That conclusion is superseded. HCI-01 UI V1.0 §7.2B requires a click-to-inspect full-detail interaction; Domain Context data contract V0.1 §2.3 already defines the complete authoritative object view fields and says list and detail share the same resolution path. The same `ResolvedDomainObject` projection can serve both. Any missing Inspector interaction or display of the existing fields is a frontend gap, not a missing provider DTO. Unified Explorer collection membership/source semantics remain separately tracked; demo fixture objects must not be presented as real business data.
+
+
+## AC-UI-217 formal Domain Object Inspector — implementation update (2026-12-30)
+
+The Vue 3 DEV-TASK-177 branch now implements the formal Domain Object click-to-inspect flow using the existing detail GET route and the same `ResolvedDomainObject` projection as list. The Inspector presents all authoritative fields; no new DTO/field is requested. Adapter route and Workbench interaction tests are authored but unexecuted. Full local validation and real-backend integration remain pending, so DEV-TASK-177 remains IN PROGRESS — NOT COMPLETED.
