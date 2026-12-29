@@ -28,7 +28,7 @@ Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the l
 5. **T-B4:** integrate worker final replies and existing Execution/Output/member anchors without widening non-Goal-chat scope.
 6. **T-B5:** implement and run the greenfield BT/CT set: empty-database initialization, schema/catalog/ACL, timeline, rollback, pagination, runtime concurrency and DEV-TASK-168 regression coverage.
 7. Run local focused tests, required full workspace commands (respect Q10 exclusion/special-run instructions in AGENTS), tiered CI and PA-08. Record exact tested SHA and actual test evidence.
-8. Produce implementation report and evidence archive, request independent exact-head review. Do not merge the PR.
+8. Produce implementation report and evidence archive, request independent exact-head review. If the required exact-head CI is only triggered by pull_request and workflow_dispatch cannot be invoked through the available execution interface, a validation-only Draft PR may be opened to trigger CI before the evidence package is complete. Keep it Draft / unmerged; this does not satisfy independent review, Owner Acceptance or merge authorization.
 
 ## Runtime queue decision — Owner clarification (2026-12-29)
 
@@ -78,3 +78,8 @@ Therefore:
 - The immutable triggers and relational constraints remain useful, but they do not block a role with INSERT privilege from creating a timeline row directly.
 
 The finding is source-level only; no PostgreSQL connection or privilege test was run.
+
+
+## Validation transport update — 2026-12-29
+
+A validation-only Draft PR [#95](https://github.com/Idevance/ai-pm/pull/95) was opened at exact branch HEAD `268665068fc32bc9ed68ebac6df12457628b3fcb` because the repository CI entrypoint supports `pull_request` and `workflow_dispatch`, while the available GitHub execution interface exposes no workflow-dispatch action. PR #95 remains OPEN / Draft / Unmerged. The immediate exact-head workflow lookup returned no run; CI is still NOT RUN / NOT OBSERVED. Do not interpret PR creation as validation or merge approval.
