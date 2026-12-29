@@ -60,3 +60,12 @@
 ## Boundaries
 
 No backend/schema/migration/protocol changes, database or production data access, PR creation, merge, release or deployment were performed. No GoalChat RabbitMQ integration was introduced. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved.
+
+## Latest implementation slice — GoalChat lifecycle and sender-side Handoff
+
+- Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` now reads GoalChat status, exposes explicit Complete/Cancel actions, and locks workbench write controls after terminal status.
+- Completed GoalChats can select retained Outputs and Goals to create an immutable `goal-chat-handoff-v1` snapshot, list sender-side records, and explicitly mark the sender action submitted.
+- The UI never equates `submitted` with receiver receipt, acceptance, CUT adoption, or ownership transfer. Cancelled GoalChats cannot hand off.
+- Current frontend HEAD at this slice: `ae0502f2ca235a38cc058626d44ca922586f6c87` (150 commits ahead of `main`, 0 behind at last compare; no PR created).
+- API/workbench tests were authored. They have **not** been executed; no typecheck, lint, build, or runtime integration pass is claimed. No push workflow run was found for this HEAD.
+- Backend contract remains provisional: DEV-TASK-176 PR #95 is OPEN/Draft/Unmerged; HTTP revision-6 remains pending Project Control/Owner review and Timeline ACL remains an integration gate.
