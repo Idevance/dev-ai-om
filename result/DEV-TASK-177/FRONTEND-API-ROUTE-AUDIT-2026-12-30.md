@@ -141,7 +141,7 @@ These are coverage observations, not automatic defects. Each needs mapping to an
 After the read-only audit, the V0.4 frontend branch received a bounded implementation follow-up:
 
 - Frontend branch: `feat/dev-task-177-goal-chat-v04-vue3`
-- Current HEAD at documentation update: `45b091fc9b6506639bb1009a2689351b515d3e8c`
+- Current HEAD at documentation update: `735a077a80e49e81dd445adc1414f6d677b6d6ef`
 - Added `createGoalV04` adapter for `POST /v1/pm/goal-chats/{gcid}/goals`.
 - Workbench now extracts the latest team-reply `metadata.goal_chat_envelope.goal_proposals` by walking all opaque Timeline pages, renders proposal fields, and only creates a Pending Goal after explicit user action. The separate edit and Confirm actions remain unchanged; no LLM proposal is automatically persisted or confirmed.
 - After a create error, the UI reloads Goals and checks for a newly-created record matching the proposal before permitting retry. If reconciliation read also fails, that proposal action is disabled for the current view to avoid a blind duplicate POST. The backend create endpoint has no idempotency key; this remains best-effort client reconciliation, not server idempotency.
