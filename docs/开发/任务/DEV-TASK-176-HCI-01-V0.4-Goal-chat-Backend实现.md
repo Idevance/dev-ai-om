@@ -176,5 +176,22 @@ Latest code HEAD: `9e6396df6ecef83376b17a46cf17070f3af3d5b3`
 
 Explicit boundaries:
 - GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. No second queue, outbox or dual-dispatch path was introduced.
-- This is still an implementation candidate, not a complete accepted backend. GoalDiscussion Output creation is not yet supported; the current Output creation path is SubjectDiscussion-scoped. The runtime-role ACL/capability boundary against direct table DML still needs verification. Full compile/test and regression evidence remains outstanding.
+- This is still an implementation candidate, not a complete accepted backend. GoalDiscussion Output creation is not yet supported; the current Output creation path is SubjectDiscussion-scoped. The runtime-role ACL/capability boundary against direct table DML has now been inspected and is **not implemented**: migration 0087 defines the append function and immutable-history triggers, but does not create a dedicated function owner, revoke direct `INSERT` on `discussion_timeline_entry`, or grant function execution to a restricted application role. The current `pm-api` connection uses the configured `DATABASE_URL` role; repository evidence does not establish a separate runtime role. Full compile/test and regression evidence remains outstanding.
 - No build, test, migration rehearsal, PR, merge, deployment or release has been claimed or performed.
+
+
+## 13. Timeline database privilege boundary — verified gap (2026-12-29)
+
+A source inspection of the active implementation branch `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229` confirmed:
+
+- Migration 0087 creates `goal_chat.append_discussion_timeline_entry` and the append-only UPDATE/DELETE rejection triggers.
+- The function is not declared `SECURITY DEFINER`; no dedicated `aipm_timeline_fn` owner is created or assigned.
+- No migration ACL statements were found that revoke direct INSERT on `goal_chat.discussion_timeline_entry` from the application runtime role or grant that role EXECUTE on a privileged append function.
+- The application service uses the append function for normal timeline allocation, but this is an application convention, **not a database-enforced prohibition** against direct INSERT by a role that already has table write privileges.
+- Existing foreign keys/unique constraints protect relational consistency, and immutable triggers protect UPDATE/DELETE; neither prevents a permitted direct INSERT.
+
+**Disposition:** AC-176-02 and the database-ACL portion of AC-176-05 remain **NOT SATISFIED / NOT VERIFIED**. Do not claim that database permissions prevent bypass. No role/ownership redesign is added in this pass: the repository currently configures a shared `DATABASE_URL` connection role and does not establish a distinct migration owner/runtime role boundary. Introducing `SECURITY DEFINER`, a dedicated function owner, role provisioning, and deployment grants without first establishing that boundary would be an unverified privilege redesign.
+
+The current implementation is therefore described accurately as **application-level use of the shared append function plus relational constraints and immutable-history triggers**. A future minimal ACL change must be based on the actual deployment role topology and prove, under the real runtime role, that direct timeline INSERT and sequence-counter updates are denied while EXECUTE on the append function succeeds. This is a known implementation gap, not a passed acceptance item.
+
+No database connection or SQL privilege test was performed for this inspection; this is source-level evidence only.
