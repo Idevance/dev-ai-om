@@ -85,7 +85,7 @@ These operations exist on the DEV-TASK-176 backend branch but are not called by 
 | Backend operation | Current adapter status | Note |
 |---|---|---|
 | GET `.../discussions/{did}/context-references` | Not called | Timeline already returns reference entries; separate projection may remain unused intentionally. |
-| POST `/v1/pm/goal-chats/{gcid}/goals` | No `createGoalV04` helper; V0.4 Workbench does not parse/render `metadata.goal_chat_envelope.goal_proposals` | **Confirmed AC-UI-02 gap.** HCI-01 requires LLM Goal proposals to be viewable, editable and explicitly confirmable. Backend emits proposal metadata and provides Pending Goal create, update and confirm operations; V0.4 UI currently only edits/confirms already persisted Goals. Implement proposal presentation + explicit create-as-Pending before edit/confirm. Do not auto-create or auto-confirm. |
+| POST `/v1/pm/goal-chats/{gcid}/goals` | Added `createGoalV04` on the frontend follow-up branch | **Confirmed AC-UI-02 gap was implemented in a follow-up:** V0.4 Workbench now parses provider team-reply `goal_proposals`, renders proposal details, creates Pending Goal only after explicit user action, then leaves edit and Confirm as separate actions. See §9; validation remains pending. |
 | GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Detail operation not currently consumed. |
 | POST `.../subjects/{sid}/domain-objects/activate` | Not called | Activation mutation not currently consumed. |
 | POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Deactivation mutation not currently consumed. |
@@ -123,7 +123,7 @@ These are coverage observations, not automatic defects. Each needs mapping to an
 ## 7. Recommended next actions
 
 1. Have the provider-owned contract owner reconcile the route/DTO details from DEV-TASK-176 into the provider-owned contract and central IVP through the authorized governance process; do not edit the provider contract from the frontend task.
-2. Implement the confirmed AC-UI-02 Goal proposal journey: render provider `goal_proposals`, explicitly create a Pending Goal on user action, then allow edit and separate explicit confirmation. Define safe retry behavior because create has no idempotency key.
+2. Execute the focused Goal proposal adapter/Workbench tests, then typecheck/lint/format/build on the exact implementation HEAD. Runtime integration remains pending.
 3. Map the 10 other unconsumed backend operations to ACs and either explicitly mark them out of scope or add only those required by accepted criteria.
 4. Keep Output edit as implementation-route matched, but contract approval pending.
 5. Execute frontend tests/typecheck/lint/build against the exact frontend HEAD when a runnable environment is available. This route audit is static source comparison only.
@@ -135,3 +135,17 @@ These are coverage observations, not automatic defects. Each needs mapping to an
 - No PR was created or merged.
 - No release or deployment was performed.
 - No API request was made against a running environment.
+
+## 9. Follow-up implementation — AC-UI-202 Goal proposal journey
+
+After the read-only audit, the V0.4 frontend branch received a bounded implementation follow-up:
+
+- Frontend branch: `feat/dev-task-177-goal-chat-v04-vue3`
+- Current HEAD at documentation update: `45b091fc9b6506639bb1009a2689351b515d3e8c`
+- Added `createGoalV04` adapter for `POST /v1/pm/goal-chats/{gcid}/goals`.
+- Workbench now extracts the latest team-reply `metadata.goal_chat_envelope.goal_proposals` by walking all opaque Timeline pages, renders proposal fields, and only creates a Pending Goal after explicit user action. The separate edit and Confirm actions remain unchanged; no LLM proposal is automatically persisted or confirmed.
+- After a create error, the UI reloads Goals and checks for a newly-created record matching the proposal before permitting retry. If reconciliation read also fails, that proposal action is disabled for the current view to avoid a blind duplicate POST. The backend create endpoint has no idempotency key; this remains best-effort client reconciliation, not server idempotency.
+- Added API route test, Workbench explicit-action test, later-Timeline-page proposal regression test, and EN/zh-CN error messages.
+- Validation: exact HEAD has no GitHub Actions run and no commit statuses. Vitest, typecheck, lint, formatting and build have not been executed; no runtime integration is claimed.
+
+The original static route audit remains valid as an implementation-to-implementation comparison. This follow-up does not change the provider-owned DRAFT contract or approve its route/DTO details.
