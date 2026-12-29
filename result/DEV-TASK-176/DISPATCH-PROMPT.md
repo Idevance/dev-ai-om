@@ -60,3 +60,8 @@ Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the l
 ## Owner correction — greenfield scope (2026-12-29)
 
 The Owner explicitly clarified that the system has no users and no historical data. This supersedes the U-5 Alpha data preservation/triage path for DEV-TASK-176. Use one 0087 greenfield schema migration; 0086 remains owned by DEV-TASK-181. Remove historical triage, ODR verification, backup/restore, root archival/mapping and migration-wide locks from implementation. Preserve runtime invariants and test from an empty database. Active branch: `feat/dev-task-176-v04-greenfield-20261229` from `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
+
+
+## Owner clarification — GoalChat messaging infrastructure (2026-12-29)
+
+RabbitMQ is available in the wider platform, but **GoalChat does not use RabbitMQ at this stage**. Do not add RabbitMQ consumers/producers, queues, routing keys, or a parallel dispatch path merely because the infrastructure exists. Keep GoalChat Execution on its existing PostgreSQL-backed claim/lease/fencing worker. Continue using the existing transactional outbox only where the established integration contract requires it. Reconsider RabbitMQ only if a concrete GoalChat integration requirement makes it necessary and the Owner approves the change.
