@@ -166,3 +166,8 @@ No backend/schema/migration/protocol changes, database or production data access
 - AC-UI-210 recovery test already exists and verifies an unpointed SubjectDiscussion can be reopened without Subject creation or pointer mutation; the central matrix now reflects it.
 - Frontend test commit: `95c1c961473e1abbe21f15c85f5f295f9224c8e7`. Test authored but not executed; no exact-HEAD Actions or local validation pass is claimed.
 - AC-UI-220 remains **PARTIAL** pending basic server-side allow/deny evidence. DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**.
+
+
+## Correction — Domain Object detail interpretation (2026-12-30)
+
+The earlier DEV-TASK-177 route-audit and AC-UI-217 notes incorrectly described the lack of a separate Domain Object `detail` DTO/field as a provider contract gap. That conclusion is superseded. HCI-01 UI V1.0 §7.2B requires a click-to-inspect full-detail interaction; Domain Context data contract V0.1 §2.3 already defines the complete authoritative object view fields and says list and detail share the same resolution path. The same `ResolvedDomainObject` projection can serve both. Any missing Inspector interaction or display of the existing fields is a frontend gap, not a missing provider DTO. Unified Explorer collection membership/source semantics remain separately tracked; demo fixture objects must not be presented as real business data.
