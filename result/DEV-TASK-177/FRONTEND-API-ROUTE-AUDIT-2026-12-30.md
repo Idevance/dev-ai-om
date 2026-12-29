@@ -78,31 +78,28 @@ All paths below are resolved from the adapter's `base(goalChatId)` and `discussi
 | GoalChat | `{ goal_chat }`; view has `goal_discussion_id`, owner scope and collaboration mode | V0.4 view exposes corresponding fields | Match on inspected fields |
 | Handoff | `{ handoff }` / `{ items }` | Handlers return those wrappers | Shape match on inspected fields |
 
-## 4. Backend operations not currently consumed by this adapter
+## 4. Backend operations not consumed by the current adapter — disposition
 
-These operations exist on the DEV-TASK-176 backend branch but are not called by `goalchat-v04.ts`:
+The initial audit found 11 backend operations not called by the frontend baseline. Two are now consumed by follow-up work: Goal creation (§9) and full Subject cognition read (§10). Nine operations remain unconsumed:
 
-| Backend operation | Current adapter status | Note |
+| Backend operation | Current adapter status | Disposition |
 |---|---|---|
-| GET `.../discussions/{did}/context-references` | Not called | Timeline already returns reference entries; separate projection may remain unused intentionally. |
-| POST `/v1/pm/goal-chats/{gcid}/goals` | Added `createGoalV04` on the frontend follow-up branch | **Confirmed AC-UI-02 gap was implemented in a follow-up:** V0.4 Workbench now parses provider team-reply `goal_proposals`, renders proposal details, creates Pending Goal only after explicit user action, then leaves edit and Confirm as separate actions. See §9; validation remains pending. |
-| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Detail operation not currently consumed. |
-| POST `.../subjects/{sid}/domain-objects/activate` | Not called | Activation mutation not currently consumed. |
-| POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Deactivation mutation not currently consumed. |
-| GET `.../subjects/{sid}/activations` | Not called | Snapshot operation not currently consumed. |
-| GET `.../subjects/{sid}/cognition` | Not called | Workbench reads cognition from Subject Workspace. |
-| GET `.../subjects/{sid}/cognition/refresh/{refresh_id}` | Not called | Workbench lists refreshes; no per-refresh detail call. |
-| GET `.../executions/{eid}/assignments` | Not called | Member participation detail not currently consumed. |
-| POST `.../executions/{eid}/cancel` | Not called | Execution-level cancellation not currently consumed by this adapter. |
-| PATCH `.../collaboration-mode` | Not called | Creation supports collaboration_mode; no runtime mode-switch helper. |
+| GET `.../discussions/{did}/context-references` | Not called | No separate call required: the unified Timeline already returns Context Reference entries and source metadata. |
+| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Owner-confirmed UI spec §7.2B requires click-to-inspect full details. Current list UI has no inspect action; backend detail returns the same `ResolvedDomainObject` fields as list and no separate detail body. This remains a provider DTO/contract clarification plus UI gap; do not fabricate detail from cognition. |
+| POST `.../subjects/{sid}/domain-objects/activate` | Not called | No Activate action is defined in the Owner-confirmed HCI-01 UI V1.0 §7.2 or current DEV-TASK-177 AC matrix. Activate/Deactivate appears in a proposed visualization design only; keep out of current scope pending acceptance. |
+| POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Same disposition as Activate; not a current accepted UI action. |
+| GET `.../subjects/{sid}/activations` | Not called | The current list endpoint returns active Domain Object projections; separate activation snapshot is only needed if the proposed visualization/activation-state UI is accepted. |
+| GET `.../subjects/{sid}/cognition/refresh/{refresh_id}` | Not called | Not currently required: refresh list returns the same `RefreshView` field set (status, versions, compared_objects, result, failure_code, timestamps) as detail. UI displays these fields from list. |
+| GET `.../executions/{eid}/assignments` | Not called | Member participation is a separate multi-LLM collaboration surface (DEV-TASK-168/179). It is not in current DEV-TASK-177 V0.4 AC-UI-201..222; do not port automatically. |
+| POST `.../executions/{eid}/cancel` | Not called | Execution-level cancel belongs to the separate member-collaboration feature; current AC-UI-218 requires honest waiting/recovery, not this additional control. |
+| PATCH `.../collaboration-mode` | Not called | Runtime collaboration-mode switching is part of the separate member-collaboration surface. Current V0.4 GoalChat create adapter can carry the provider field, but no accepted current AC requires a mode switch. Reconcile with DEV-TASK-179 before porting. |
 
-These are coverage observations, not automatic defects. Each needs mapping to an accepted HCI-01 acceptance criterion before implementation is added.
 
 ## 4A. Accepted Goal proposal workflow gap (AC-UI-02)
 
 - HCI-01 Alpha developer handoff §3.3 and UI interaction specification AC-UI-02 require the user to view, edit and explicitly confirm a Goal proposed by the LLM. Ordinary conversational agreement is not confirmation.
-- DEV-TASK-176 greenfield `crates/pm-application/src/goal_chat/orchestration.rs` emits `goal_proposals` inside `team_reply.metadata.goal_chat_envelope`. The V0.4 timeline DTO already carries generic message `metadata`, but the current V0.4 Workbench does not read/render this envelope. Frontend source search found no `goal_proposals` / `goal_chat_envelope` handling on the V0.4 implementation branch.
-- Backend route `POST /v1/pm/goal-chats/{gcid}/goals` accepts the Goal fields (`title`, `description`, `background`, `expected_outcome`) and creates a Pending Goal with a 201 `{goal}` response. `PUT .../goals/{goal_id}` updates the editable fields; `POST .../goals/{goal_id}/confirm` is the explicit confirmation action. Frontend already implements list/update/confirm but not create.
+- DEV-TASK-176 greenfield `crates/pm-application/src/goal_chat/orchestration.rs` emits `goal_proposals` inside `team_reply.metadata.goal_chat_envelope`. At the initial audit baseline the V0.4 Workbench did not read/render this envelope; the follow-up implementation is described in §9.
+- Backend route `POST /v1/pm/goal-chats/{gcid}/goals` accepts the Goal fields (`title`, `description`, `background`, `expected_outcome`) and creates a Pending Goal with a 201 `{goal}` response. `PUT .../goals/{goal_id}` updates the editable fields; `POST .../goals/{goal_id}/confirm` is the explicit confirmation action. Frontend follow-up now implements create/list/update/confirm.
 - At the time of the read-only audit, AC-UI-202 was **PARTIAL**: the UI could edit/confirm a persisted Pending Goal but could not turn the LLM proposal into that persisted Goal. The frontend follow-up implementation is recorded in §9; it closes the source-level feature gap but remains unvalidated until tests and provider integration run.
 - Safe implementation boundary: render only provider-returned team-reply proposal metadata; user action explicitly creates a Pending Goal; then retain separate edit and Confirm actions. Never auto-create or auto-confirm from model output or ordinary conversation. Because create has no documented idempotency key, design response-loss/retry duplicate protection before implementation.
 
