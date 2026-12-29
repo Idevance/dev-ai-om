@@ -6,8 +6,8 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest implementation HEAD: `bb477635709adc2531602c37ae03c93050978a3a`
-- Branch comparison: **126 commits ahead, 0 behind; 12 changed files**
+- Latest implementation HEAD: `46b1f288d34784248cb1dc9fc2bd107a18843ce6`
+- Branch comparison: **133 commits ahead, 0 behind; 12 changed files**
 - Updated: 2026-12-29
 
 ## Delivered
@@ -23,7 +23,7 @@
 8. Initial Execution status display; queued/running state disables further sends in-session and can be refreshed manually through the existing Execution detail endpoint. No timer cadence or streaming endpoint has been invented.
 9. Chinese/English locale entries and API, list, workbench and router tests.
 10. Explicit Goal confirmation from Subject Workspace via the provider `POST /goals/{goal_id}/confirm` operation; pending/confirmed state is reflected immediately after the provider response.
-11. Added typed API adapters and focused API tests for Goal confirmation and Output retention. The retain action is not exposed as a UI control yet: the current Workspace projection lists retained Outputs only, and no collection route for unretained Output drafts is available.
+11. Added typed API adapters and focused API tests for Goal confirmation, Output creation and Output retention. In an active SubjectDiscussion, users can select source messages, create a persisted draft Output with explicit Subject/message provenance, then explicitly retain it; retained results appear in the Subject Workspace. Unretained drafts are held in the current view only because the provider exposes no unretained-Output collection route.
 
 ## Latest review/remediation slice
 
@@ -37,12 +37,12 @@
 ## UI acceptance traceability
 
 - Working matrix: [UI-AC-TRACEABILITY.md](UI-AC-TRACEABILITY.md).
-- Remaining gaps include Output retain UI (provider endpoint exists but current Workspace projection lists retained Outputs only), Output reference/adopt/handoff UI, full terminal-state presentation, complete Execution recovery/polling behavior, and several explicit tests. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
+- Remaining gaps include Output editing/recovery for unretained drafts, Output reference/adopt UI (no such Output-level operations are exposed; ContextReference targets messages), sender-side candidate Handoff UI (backend route exists but only after GoalChat completion), full terminal-state presentation, complete Execution recovery/polling behavior, and several explicit tests. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
 
 ## Validation and integration status
 
 - Unit tests are authored but **not executed** in this environment. No test, typecheck, lint, i18n/UI/token check or build pass is claimed.
-- Exact-head GitHub Actions lookup for `a32f83b77f383112db4c55107cec2548b69aac1b` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
+- Exact-head GitHub Actions lookup for earlier frontend HEAD `a32f83b77f383112db4c55107cec2548b69aac1b` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
 - Provider HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review. The earlier accepted baseline blob `fae469d8…` is not silently replaced. The current API adapter remains provisional against DEV-TASK-176 PR #95.
 - DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged; its Timeline ACL acceptance gap remains open. Real backend integration and final contract conformance remain gated.
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
@@ -50,7 +50,7 @@
 
 ## Remaining work
 
-1. Close the remaining UI matrix gaps: Output action workflows (retain UI needs an unretained Output listing/projection; reference/adopt/handoff need exact supported semantics), terminal-state presentation, and full Execution recovery/polling behavior only where supported by an accepted contract.
+1. Close the remaining UI matrix gaps: unretained Output draft recovery/editing, Output discovery and sender-side candidate Handoff UI where semantics are explicit; do not invent Output reference/adopt actions. Then address terminal-state presentation and Execution recovery only where supported by an accepted contract.
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
