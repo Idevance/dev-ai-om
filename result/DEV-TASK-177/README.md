@@ -49,6 +49,14 @@
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
 - In-flight Execution state is enforced for the append response in the current session and can be manually refreshed. Full restoration/polling after reload remains a contract/UI gap; no cadence was invented.
 
+## AC-UI-202 Goal proposal workflow gap — 2026-12-30
+
+- HCI-01 AC-UI-02 requires a user to view, edit and explicitly confirm an LLM-proposed Goal. The backend emits `team_reply.metadata.goal_chat_envelope.goal_proposals` and exposes `POST .../goals` (create Pending), `PUT .../goals/{goal_id}` (edit) and `POST .../goals/{goal_id}/confirm` (explicit confirmation).
+- The current V0.4 frontend implements list/edit/confirm for persisted Goals but does not parse/render the structured proposal envelope and has no `createGoalV04` adapter. A user cannot promote the LLM proposal into a Pending Goal from the V0.4 UI.
+- AC-UI-202 is therefore **PARTIAL**. This is a confirmed acceptance gap, not an optional backend endpoint. Required implementation: proposal card from provider metadata → user-triggered Pending Goal creation → separate edit and explicit Confirm actions. Never auto-create or auto-confirm.
+- Backend create has no documented idempotency key; the frontend implementation must explicitly handle ambiguous response-loss/retry behavior before shipping.
+- Detailed evidence and mapping: `FRONTEND-API-ROUTE-AUDIT-2026-12-30.md` and `UI-AC-TRACEABILITY.md`.
+
 ## Remaining work
 
 1. Close remaining UI matrix gaps only where supported provider capabilities exist: Output-level reference/adopt remains unavailable; clarify and preserve the existing tab-scoped unretained Output recovery boundary (no provider collection/listing route); complete Execution reload recovery where the contract supports it.
