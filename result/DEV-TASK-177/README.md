@@ -97,7 +97,7 @@ No backend/schema/migration/protocol changes, database or production data access
 - OwnerScope Product-first implementation: code/test commit `3640de46490a2154c70d1409a70301fefd319f95`; docs commit / current verified frontend HEAD `6571310f49d4e18d60e68ecf9884731514205f47`.
 - Independent verification: ACCEPT WITH CONDITIONS. The verifier reran 4 focused test files / 105 tests, typecheck, ESLint and Prettier successfully. No frontend code changes were made during verification.
 - Remaining condition F-01 (governance archive synchronization) is addressed by this update and the synchronized [UI AC traceability matrix](UI-AC-TRACEABILITY.md).
-- Remaining F-02 is the actual application route/context entry boundary: the verification found that the real Product route currently renders the legacy GoalChat view rather than the V0.4 ListView. This remains a product-scope clarification / possible separate route integration item; it is not a cross-tenant permission blocker.
+- F-02 Product route integration has now been implemented on the frontend task branch: `/products/:productId/goal-chat` now mounts the V0.4 list implementation while preserving Product membership gating, visible Product scope and legacy Alpha routes. This is delivered code pending local focused tests/typecheck/lint/build; it is not yet independently validated.
 - AC-UI-220: OwnerScope decision gap is closed; basic server-side OwnerScope/resource-ownership isolation remains required; dedicated DB roles, split credentials, comprehensive RLS and strict 403/404 non-disclosure are not required under DEV-决策-036. Keep the criterion Partial only while the actual route/context entry boundary or another explicitly scoped functional gap remains unresolved.
 - DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR creation, merge, release or deployment is implied by this governance update.
 
@@ -109,3 +109,12 @@ No backend/schema/migration/protocol changes, database or production data access
 - No mandatory dedicated database roles, split DB credentials, comprehensive RLS, complex ACL hierarchy or strict 403/404 information-hiding regime.
 - AC-UI-220 remains **PARTIAL** until both the Product-context route boundary (F-02) and basic server-side allow/deny evidence are resolved. Mock-only tests do not prove live server enforcement.
 - This revision supersedes the earlier 2026-12-30 interpretation that cross-tenant access itself was acceptable without isolation.
+
+
+## Product Goal-chat V0.4 route integration — 2026-12-30
+
+- Fixed the actual Product entry boundary: `/products/:productId/goal-chat` previously rendered legacy `GoalChatListPanel`; it now embeds `GoalChatV04ListView` and therefore uses the shared V0.4 list/create behavior plus DEV-决策-035 Product-first OwnerScope derivation.
+- Preserved Product membership gating, scope banner, existing Product overview link and legacy Alpha routes. Added route-param reload protection for Product profile data.
+- Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3). Evidence: [implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
+- Validation remains pending: no local Vitest/typecheck/ESLint/Prettier/build or browser/real-backend E2E pass is claimed. AC-UI-220 remains Partial until basic server-side allow/deny evidence exists; this frontend route change alone does not prove authorization.
+- DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR, merge, release or deployment was performed.
