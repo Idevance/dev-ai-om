@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-182`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + DOCUMENTATION`
-- Status: **Proposed**
-- Authorization: **Not Authorized** — Owner 2026-12-30 会话确认方向，但登记与方向确认不等于代码实施授权；激活需 Owner 明确指令
+- Status: **In Progress**
+- Authorization: **Authorized（bounded）— Owner 2026-12-30「那么可以执行了」激活；仅限 `ai-pm-frontend` 前端入口补齐实现与验证**
 - Last Updated: `2026-12-30`
 - Owner: Idevance Project Owner
 - Target repository: [`Idevance/ai-pm-frontend`](https://github.com/Idevance/ai-pm-frontend)
@@ -73,9 +73,9 @@
 
 ## 9. Authorization boundary
 
-- Authorized actions：当前为 **None（Proposed / Not Authorized）**；激活后仅限 `ai-pm-frontend` 前端入口与测试改动。
-- Prohibited actions：未获明确激活前不得改代码；不得合并、部署、发布；不得修改后端/协议/artifact-service；不得做产品级 scope 或对话卡信封。
-- Authorization source：Owner 2026-12-30 会话确认“补前端入口”方向；登记不等于实施授权，激活需 Owner 明确指令并刷新基线。
+- Authorized actions：仅限 `ai-pm-frontend` 前端入口与测试改动（Owner 2026-12-30「那么可以执行了」激活）。
+- Prohibited actions：不得合并、部署、发布；不得修改后端/协议/artifact-service；不得做产品级 scope 或对话卡信封。
+- Authorization source：Owner 2026-12-30 会话确认补入口方向并于「那么可以执行了」激活 Wave 1。
 - Stop conditions：需要改后端/协议或涉及跨仓库契约；需要改变既有可视化视觉/数据契约；发现项目上下文无法安全确定。
 
 ## 10. Execution and evidence
@@ -83,10 +83,12 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-30 | 控制会话 | 登记任务契约（Proposed / Not Authorized） | 本文件；dev-ai-om main 登记提交 |
+| 2026-12-30 | Owner | 「那么可以执行了」激活 Wave 1；授权 DEV-TASK-182 前端入口补齐 | Owner 会话指令 |
 
 ## 11. Status log
 
 - 2026-12-30: Created as **Proposed / Not Authorized**。Owner 会话确认项目级可视化“前端缺入口”问题与补齐方向；仅登记任务契约，未授权代码实施。Actor：控制会话。
+- 2026-12-30: Owner「那么可以执行了」激活；Status → **In Progress**，Authorization → **Authorized（bounded，ai-pm-frontend 前端入口实现/验证）**。Actor：Owner。
 
 ## 12. Completion / closure
 

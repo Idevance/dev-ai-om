@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-183`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW`（分阶段；Phase A 设计经独立评审 + Owner 批准后才进入 Phase B 实现）
-- Status: **Proposed**
-- Authorization: **Not Authorized** — Owner 2026-12-30 会话确认产品级方向与分层原则；登记不等于设计/实现授权，激活需 Owner 明确指令
+- Status: **In Progress**
+- Authorization: **Authorized（Phase A design only）— Owner 2026-12-30「那么可以执行了」激活 Wave 1；Phase B 实现未授权**
 - Last Updated: `2026-12-30`
 - Owner: Idevance Project Owner
 - Target repository: `Idevance/ai-pm`（primary）、`Idevance/ai-pm-frontend`（复用渲染/页面组件）；设计基线归 `Idevance/dev-ai-om`
@@ -86,9 +86,9 @@ V1 目标是一个可读、可点、可溯源的**声明式/准静态服务调�
 
 ## 9. Authorization boundary
 
-- Authorized actions：当前为 **None（Proposed / Not Authorized）**；登记仅记录方向与任务契约，不授权设计候选编写之外的任何操作，更不授权实现。
-- Prohibited actions：未激活/未批准前不得写代码、迁移、改 API 或前端；不得修改 artifact-service；不得合并、部署、发布；不得将静态服务调用图声称为实时调用链。
-- Authorization source：Owner 2026-12-30 会话确认“产品级 Visualizations 显示服务之间调用”“统一代码、存储和路由不同”“artifact-service 下层只认 id”；激活与 Phase A/B 授权需 Owner 明确指令。
+- Authorized actions：仅限 Phase A 设计前置（现状核查、设计候选编写、整理独立评审请求）；Owner 2026-12-30「那么可以执行了」激活 Wave 1。
+- Prohibited actions：Phase B 未授权——不得写代码、迁移、改 API 或前端；不得修改 artifact-service；不得合并、部署、发布；不得将静态服务调用图声称为实时调用链。
+- Authorization source：Owner 2026-12-30 会话确认产品级 Visualizations 方向与分层原则，并于「那么可以执行了」激活 Wave 1（仅 182 实现 + 183 Phase A 设计）。
 - Stop conditions：需要变更已确认分层（例如向 artifact-service 加 product scope）；产品级授权模型无法安全收敛；需要真实运行时 telemetry 或跨仓库协议变更。
 
 ## 10. Execution and evidence
@@ -96,10 +96,12 @@ V1 目标是一个可读、可点、可溯源的**声明式/准静态服务调�
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-30 | 控制会话 | 登记任务契约（Proposed / Not Authorized） | 本文件；dev-ai-om main 登记提交 |
+| 2026-12-30 | Owner | 「那么可以执行了」激活 Wave 1；授权 DEV-TASK-183 Phase A 设计前置 | Owner 会话指令 |
 
 ## 11. Status log
 
 - 2026-12-30: Created as **Proposed / Not Authorized**。Owner 会话确认产品级 Visualizations 方向与统一 VizSpec/前端渲染、AI-PM 自管 product scope、artifact-service 不感知业务归属的分层原则；仅登记任务契约，未授权设计/代码实施。Actor：控制会话。
+- 2026-12-30: Owner「那么可以执行了」激活 Wave 1；Status → **In Progress**，Authorization → **Authorized（Phase A design only）**；Phase B 实现仍未授权。Actor：Owner。
 
 ## 12. Completion / closure
 
