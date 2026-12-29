@@ -190,7 +190,16 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 
 ## 2026-12-30 follow-up — Output update contract caveat
 
-- Read-only comparison of the frontend adapter with the current HTTP contract candidate found that the candidate summarizes Output CRUD and provenance behavior but does not enumerate the exact `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}` route and request/response DTO used by the frontend adapter.
-- The route is evidenced by the current backend implementation candidate, but the frontend adapter remains provisional; this is not accepted provider-contract conformance. Do not silently treat the backend route as a contract amendment.
+- Read-only comparison confirms the frontend adapter's `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}` method/path and `{title, content, maturity?}` DTO match the DEV-TASK-176 greenfield backend implementation branch (`fe1697b5`).
+- The provider-owned HTTP contract candidate summarizes Output CRUD/provenance but does not enumerate this exact route/DTO. Thus the implementation route is confirmed, while approved provider-contract conformance remains pending; do not silently treat the backend implementation branch as a contract amendment.
 - The current contract candidate remains pending Project Control/Owner review. No backend or protocol files were changed.
 - Matrix update commit: `f528faeb78477b09707d8e026c32b18a7a514761`.
+
+## 2026-12-30 follow-up — complete frontend API route audit
+
+- Added `result/DEV-TASK-177/FRONTEND-API-ROUTE-AUDIT-2026-12-30.md` (governance commit `edbcd431fae24376d5fcb674ae20141f7d63ce19`).
+- Audited the 33 HTTP operations in `apps/web/src/api/goalchat-v04.ts` against the mounted router on `ai-pm` branch `feat/dev-task-176-v04-greenfield-20261229` @ `fe1697b5c8a2122b15d0322c524e5faf943bd258`. All 33 method/path pairs are present; no path/method mismatch was found. DTO spot checks for Subject, Discussion, timeline, Output update, Workspace, cognition refresh, GoalChat and Handoff wrappers are compatible.
+- The provider-owned HTTP contract remains DRAFT and only enumerates new Discussion/Subject routes at route level; retained GoalChat/Goal/Output/Workspace/Domain Context/cognition/refresh/discovery/Handoff/lifecycle/Execution families are mostly summarized. Central IVP remains explicitly pending full route-level extraction. This audit is implementation comparison, not contract approval.
+- The V0.4 route set is not yet on backend `master` (which remains at `01018163`); it exists on the DEV-TASK-176 greenfield branch. No runtime/deployment availability is claimed.
+- Identified backend operations not currently consumed by the adapter, including Goal creation (`POST .../goals`), context-reference projection listing, Domain Object detail/activation, direct cognition/refresh detail, Execution assignments/cancel and collaboration-mode PATCH. These are not automatically defects; map them to accepted ACs before adding UI. The Workbench currently imports Goal list/update/confirm but not Goal create.
+- No frontend or backend code was changed. No PR, merge, release or deployment was performed. Frontend tests/typecheck/lint/build remain unexecuted.
