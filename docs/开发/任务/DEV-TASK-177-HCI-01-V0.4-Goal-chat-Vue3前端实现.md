@@ -187,3 +187,10 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - Current frontend HEAD remains `ec5bf313be8b03f6d2ce0d4f1699321cd08697b6`. No Actions run exists for the repository at the time of this check; local Vitest, typecheck, ESLint, Prettier and build remain unexecuted. No validation pass is claimed.
 - Governance synchronization: traceability matrix commit `6c75ad748ef619432d5906dedfc159417543679c`; result index commit `bb16777cb70243b2c878450b235f7c7d1dbb5be7`.
 - DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No backend changes, PR creation, merge, release or deployment were performed.
+
+## 2026-12-30 follow-up — Output update contract caveat
+
+- Read-only comparison of the frontend adapter with the current HTTP contract candidate found that the candidate summarizes Output CRUD and provenance behavior but does not enumerate the exact `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}` route and request/response DTO used by the frontend adapter.
+- The route is evidenced by the current backend implementation candidate, but the frontend adapter remains provisional; this is not accepted provider-contract conformance. Do not silently treat the backend route as a contract amendment.
+- The current contract candidate remains pending Project Control/Owner review. No backend or protocol files were changed.
+- Matrix update commit: `f528faeb78477b09707d8e026c32b18a7a514761`.
