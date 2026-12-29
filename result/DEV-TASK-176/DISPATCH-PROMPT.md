@@ -69,7 +69,7 @@ RabbitMQ is available in the wider platform, but **GoalChat does not use RabbitM
 
 ## Verified database ACL limitation — Owner follow-up (2026-12-29)
 
-Source inspection of migration 0087 confirmed that the append function and immutable-history triggers exist, but the migration does not create/assign a dedicated function-owner role, revoke direct timeline INSERT from the runtime role, or grant EXECUTE on a privileged append function. Current repository evidence shows `pm-api` uses the configured `DATABASE_URL` role and does not establish a separate runtime/migration role topology.
+Source inspection of migration 0087 confirmed that the append function and immutable-history triggers exist, but the migration does not create/assign a dedicated function-owner role, revoke direct timeline INSERT from the runtime role, or grant EXECUTE on a privileged append function. Current source inspection confirms both `apps/pm-api/src/main.rs` and `apps/pm-worker/src/main.rs` read `DATABASE_URL`; additionally, `pm-api` runs SQLx migrations through the same pool immediately after connecting. The API therefore has no separate migration credential/runtime credential split in its current startup path, and the Worker uses the same configuration key. A dedicated function owner or GRANT/REVOKE statements alone would not create a valid boundary while API startup still needs migration privileges.
 
 Therefore:
 - Treat unified append as the required **application write path**, not as a database-enforced capability boundary.
