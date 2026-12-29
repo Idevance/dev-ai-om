@@ -6,7 +6,7 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `e8ade8c314c7753d8e0d7620d771e623d3dbffcc`
+- Latest recorded implementation HEAD: `f4e3c5ea7a04cae4ec44ed94d09cd899bf9028e0`
 - Updated: 2026-12-29
 
 ## Current delivery
@@ -15,8 +15,10 @@
    [DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md)
 2. Added separate V0.4 provider API client `apps/web/src/api/goalchat-v04.ts`; legacy `goalchat.ts` remains unchanged.
 3. Added V0.4 GoalChat list and Discussion workbench views.
-4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/:goalChatId/v04?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
-5. Added Chinese/English locale keys and API/workbench/router tests.
+4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/v04/:goalChatId?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
+5. Added Chinese/English locale keys and API/list/workbench/router tests.
+
+- Current branch comparison: 18 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
 
 ## Validation status
 
