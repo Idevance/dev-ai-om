@@ -52,8 +52,8 @@
 ## AC-UI-202 Goal proposal workflow gap — 2026-12-30
 
 - HCI-01 AC-UI-02 requires a user to view, edit and explicitly confirm an LLM-proposed Goal. The backend emits `team_reply.metadata.goal_chat_envelope.goal_proposals` and exposes `POST .../goals` (create Pending), `PUT .../goals/{goal_id}` (edit) and `POST .../goals/{goal_id}/confirm` (explicit confirmation).
-- The current V0.4 frontend implements list/edit/confirm for persisted Goals but does not parse/render the structured proposal envelope and has no `createGoalV04` adapter. A user cannot promote the LLM proposal into a Pending Goal from the V0.4 UI.
-- AC-UI-202 is therefore **PARTIAL**. This is a confirmed acceptance gap, not an optional backend endpoint. Required implementation: proposal card from provider metadata → user-triggered Pending Goal creation → separate edit and explicit Confirm actions. Never auto-create or auto-confirm.
+- Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` @ `45b091fc9b6506639bb1009a2689351b515d3e8c` now adds `createGoalV04`, parses/renders provider team-reply Goal proposals across Timeline pages, creates Pending Goals only after explicit user action, and preserves separate edit and Confirm actions. API, explicit-action and later-page regression tests are authored.
+- AC-UI-202 implementation is now present in the frontend branch; validation remains pending. The backend create route has no idempotency key. On an ambiguous POST failure the UI reconciles against the Goal list; if that read also fails, the current proposal action is disabled rather than blindly retried. This is best-effort client protection, not server idempotency.
 - Backend create has no documented idempotency key; the frontend implementation must explicitly handle ambiguous response-loss/retry behavior before shipping.
 - Detailed evidence and mapping: `FRONTEND-API-ROUTE-AUDIT-2026-12-30.md` and `UI-AC-TRACEABILITY.md`.
 
