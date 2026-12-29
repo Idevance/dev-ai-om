@@ -1,0 +1,43 @@
+# DEV-TASK-177 — Result Index
+
+- Task: [DEV-TASK-177](../../docs/开发/任务/DEV-TASK-177-HCI-01-V0.4-Goal-chat-Vue3前端实现.md)
+- Governance: [Issue #71](https://github.com/Idevance/dev-ai-om/issues/71)
+- Status: **IN PROGRESS — OWNER AUTHORIZED (2026-12-29)**
+- Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
+- Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
+- Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
+- Latest recorded implementation HEAD: `e8ade8c314c7753d8e0d7620d771e623d3dbffcc`
+- Updated: 2026-12-29
+
+## Current delivery
+
+1. Activation-time Vue 3 repository baseline audit:
+   [DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md)
+2. Added separate V0.4 provider API client `apps/web/src/api/goalchat-v04.ts`; legacy `goalchat.ts` remains unchanged.
+3. Added V0.4 GoalChat list and Discussion workbench views.
+4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/:goalChatId/v04?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
+5. Added Chinese/English locale keys and API/workbench/router tests.
+
+## Validation status
+
+- Source-level route and provider DTO alignment inspected against the Owner-accepted provider-owned HTTP design baseline.
+- Unit tests have been authored but **not executed** in this environment.
+- Frontend GitHub Actions workflow remains paused under repository `AGENTS.md`; no CI run is available and no CI success is claimed.
+- Frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build remain unverified.
+- Real backend integration remains gated: DEV-TASK-176 PR #95 is still OPEN/Draft/Unmerged and the Timeline ACL acceptance gap remains open.
+
+## Remaining implementation scope
+
+- Complete AC-UI-201…AC-UI-222 mapping and tests.
+- Subject creation/name confirmation and post-create switch prompt.
+- Independent current-direction/final-conclusion pointer actions.
+- Abolishment preview, confirmation and in-flight Execution rejection presentation.
+- Context Reference creation and source navigation; no removal/revocation UI.
+- Context Panel details, Outputs and ownership/provenance presentation.
+- Execution polling/waiting states per accepted contract; no invented streaming endpoint.
+- Focused accessibility/i18n coverage and local validation.
+- Provider integration validation only after backend availability and ACL closure.
+
+## Boundaries
+
+No backend/schema/migration/protocol changes, database access, production operation, merge, release or deployment were performed. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved.
