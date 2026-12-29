@@ -6,7 +6,7 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `469ab58baca266540533fe1271b842bee07d684b`
+- Latest recorded implementation HEAD: `96e2f95d05b06746574c21bfe8939ca088a95d13`
 - Updated: 2026-12-29
 
 ## Current delivery
@@ -17,8 +17,9 @@
 3. Added V0.4 GoalChat list and Discussion workbench views.
 4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/v04/:goalChatId?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
 5. Added Chinese/English locale keys and API/list/workbench/router tests.
+6. Added the first Subject lifecycle slice: Subject creation, API adapter methods for official-name confirmation, independent pointer writes/clears, and abolishment preview/confirmation; the workbench now creates a Subject and opens its new SubjectDiscussion after creation.
 
-- Current branch comparison: 19 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
+- Current branch comparison: 25 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
 
 ## Validation status
 
@@ -31,7 +32,7 @@
 ## Remaining implementation scope
 
 - Complete AC-UI-201…AC-UI-222 mapping and tests.
-- Subject creation/name confirmation and post-create switch prompt.
+- Wire official-name confirmation, pointer controls, and abolishment preview/confirmation into the workbench (API adapter methods are now present).
 - Independent current-direction/final-conclusion pointer actions.
 - Abolishment preview, confirmation and in-flight Execution rejection presentation.
 - Context Reference creation and source navigation; no removal/revocation UI.
