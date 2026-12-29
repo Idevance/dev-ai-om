@@ -203,3 +203,12 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - The V0.4 route set is not yet on backend `master` (which remains at `01018163`); it exists on the DEV-TASK-176 greenfield branch. No runtime/deployment availability is claimed.
 - Identified backend operations not currently consumed by the adapter, including Goal creation (`POST .../goals`), context-reference projection listing, Domain Object detail/activation, direct cognition/refresh detail, Execution assignments/cancel and collaboration-mode PATCH. These are not automatically defects; map them to accepted ACs before adding UI. The Workbench currently imports Goal list/update/confirm but not Goal create.
 - No frontend or backend code was changed. No PR, merge, release or deployment was performed. Frontend tests/typecheck/lint/build remain unexecuted.
+
+## 2026-12-30 follow-up — AC-UI-202 Goal proposal workflow gap
+
+- Re-read the Owner-authorized HCI-01 developer handoff §3.3 and Owner-confirmed UI specification AC-UI-02. They require the user to view, edit and explicitly confirm a Goal proposed by the LLM; ordinary conversational agreement is not confirmation.
+- DEV-TASK-176 greenfield orchestration emits structured `goal_proposals` inside `team_reply.metadata.goal_chat_envelope`. Its provider routes include `POST /v1/pm/goal-chats/{goal_chat_id}/goals` (create Pending), `PUT .../goals/{goal_id}` (edit) and `POST .../goals/{goal_id}/confirm` (explicit confirmation).
+- Current V0.4 frontend only lists, edits and confirms already persisted Goals. It does not parse/render `goal_chat_envelope.goal_proposals` and has no `createGoalV04` helper. Thus the proposal-to-Pending-to-confirm journey is not available in V0.4 UI.
+- AC-UI-202 is reclassified **PARTIAL**. Required bounded follow-up: render provider-owned proposal metadata, create Pending Goal only after explicit user action, then allow edit and a separate explicit Confirm action. No automatic persistence/confirmation from LLM output or ordinary conversation.
+- Backend Goal create currently has no documented idempotency key. Before implementing, define how the UI avoids duplicate Goal creation when a request succeeds server-side but the response is lost; do not assume a retry is safe.
+- Governance evidence: `result/DEV-TASK-177/FRONTEND-API-ROUTE-AUDIT-2026-12-30.md`, `UI-AC-TRACEABILITY.md`, and `result/DEV-TASK-177/README.md`.
