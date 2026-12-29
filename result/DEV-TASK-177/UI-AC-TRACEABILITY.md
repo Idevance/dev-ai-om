@@ -65,3 +65,11 @@
 
 - Added post-abolishment regression assertions: archived child branch remains navigable, read-only notice is visible, historical timeline remains available and message composer is disabled.
 - Test is authored but not executed in this environment; no pass is claimed.
+
+
+## Product route stale-response regression — 2026-12-30
+
+- Added a Product route test that delays the first Product profile response, navigates to a second Product, and then resolves the stale response. The assertion verifies the current Product remains displayed.
+- This supplements the Product-first OwnerScope and route-parameter reload tests; it does not replace route-level runtime validation.
+- Test is authored but not executed. Exact branch HEAD `82d1d9d99666763999cacdd360e8630542b6c234` has no GitHub Actions workflow runs or commit status checks. Local focused tests, typecheck, lint, format and build remain pending.
+- AC-UI-220 remains **PARTIAL** pending basic server-side allow/deny evidence; this frontend regression test is not authorization evidence.
