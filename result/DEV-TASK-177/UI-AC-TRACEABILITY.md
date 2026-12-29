@@ -1,6 +1,11 @@
 # DEV-TASK-177 — UI Acceptance Traceability (working review)
 
 - Date: 2026-12-29
+- Governance update: 2026-12-30 — DEV-决策-036 supersedes any earlier interpretation that strict cross-tenant isolation or dedicated tenant ACL closure is mandatory for DEV-TASK-177 / AC-UI-220.
+
+> **Owner decision update (2026-12-30):** Under [DEV-决策-036](../../docs/开发/决策/DEV-决策-036-内部软件跨租户访问与GoalChat权限验收口径-2026-12-30.md), Idevance is internal company software and strict cross-tenant isolation is not a default product requirement. Cross-tenant access by itself is not a defect. Do not require cross-tenant non-disclosure tests, dedicated tenant ACL / database-role isolation, or backend ACL closure solely for tenant isolation as an AC-UI-220 / DEV-TASK-177 acceptance gate. This does not waive business correctness or make AC-UI-220 automatically PASS.
+
+> **Independent verification evidence (2026-12-30):** The OwnerScope Product-first implementation was independently checked at frontend branch HEAD `6571310f49d4e18d60e68ecf9884731514205f47`; 4 focused test files / 105 tests, typecheck, ESLint and Prettier passed. See [independent verification report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-OWNERSCOPE-PRODUCT-FIRST-INDEPENDENT-VERIFICATION-2026-12-30.md). The remaining AC-UI-220 question is the actual application route/context entry boundary noted by that report's F-02, not cross-tenant isolation.
 - Frontend branch: `feat/dev-task-177-goal-chat-v04-vue3`
 - Current implementation is provisional against DEV-TASK-176 PR #95; HTTP contract revision 6 remains pending review.
 - This matrix is an implementation review snapshot, not acceptance evidence. Tests listed below are authored but not executed.
@@ -26,7 +31,7 @@
 | AC-UI-217 Authority boundary | Working cognition is labelled separately and displays provider authority/version; Goals and Outputs remain separate projections. | Workspace projection test. | Partially implemented; add explicit non-authoritative presentation assertions. |
 | AC-UI-218 Execution waiting | A queued/running Execution returned by append disables further sends; after reload, the latest message's `execution_id` in the loaded Timeline is used to fetch its current status. User can manually refresh; no timer or streaming endpoint is invented. | Manual refresh and latest-Execution reload-recovery tests authored. | Partial: tests not executed; recovery depends on the latest message/Execution ID being present in the loaded Timeline page; no polling cadence is accepted. |
 | AC-UI-219 Terminal protection | Reads GoalChat lifecycle state; active-only Complete/Cancel actions; terminal state locks composer and write controls. | Lifecycle adapter tests and workbench panel visibility test authored. | Implemented provisionally; tests not executed; verify terminal behavior against accepted HTTP contract/live backend. |
-| AC-UI-220 OwnerScope refusal | GoalChat list requests use current Project/Product OwnerScope; authorization remains server-owned. | List view scope behavior; no denial integration test. | Partial; verify 403/404 behavior against backend and avoid local authorization inference. |
+| AC-UI-220 OwnerScope refusal | OwnerScope derives Product first, otherwise Project, otherwise unavailable, per DEV-决策-035. Strict cross-tenant isolation is not required under DEV-决策-036. | Independent verification at frontend HEAD `6571310f`; 4 files / 105 focused tests plus typecheck, ESLint and Prettier passed. | Partial only for the actual application Product-context route boundary (independent report F-02); 403/404 non-disclosure, cross-tenant isolation and dedicated tenant ACL closure are not mandatory acceptance conditions. |
 | AC-UI-221 Timeline pagination/filter/refresh | Uses provider order and opaque cursor unchanged; deduplicates by `entry_kind+sequence`; filter changes start at first page; `invalid_cursor` resets to first page. | Provider order, cursor passthrough, duplicate-page, filter reset and invalid-cursor tests. | Implemented in UI; tests not executed; concurrent append integration remains pending. |
 | AC-UI-222 `legacy_inactive` read-only | Subject tree and Context Reference source show the historical label; Subject writes are gated by provider `writable` plus active lifecycle status. | Read-only control test and Context Reference legacy-source-status test. | Implemented in UI; confirm against accepted provider contract and live backend. |
 
@@ -35,7 +40,7 @@
 ## Current blockers and boundaries
 
 1. Provider HTTP revision-6 remains pending Project Control/Owner review. The adapter is provisional against DEV-TASK-176 PR #95.
-2. PR #95 remains OPEN/Draft/Unmerged; Timeline ACL closure is still outstanding.
+2. PR #95 remains OPEN/Draft/Unmerged. Under DEV-决策-036, dedicated Timeline tenant ACL closure is not a DEV-TASK-177 gate solely for strict cross-tenant isolation; contract compatibility and backend availability remain separate integration dependencies.
 3. Frontend tests, typecheck, lint, i18n/UI/token checks and build have not been executed in this environment. No pass is claimed.
 4. Pending user actions are not rendered because no supported provider projection exists. Output discovery is surfaced. Sender-side Handoff is now surfaced only after GoalChat Completed, using retained Outputs and Goal selections; `submitted` is labeled sender-side only and never presented as receiver receipt or acceptance.
 5. No backend/schema/migration/protocol changes, PR creation, merge, release or deployment were performed.
