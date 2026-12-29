@@ -128,3 +128,10 @@ No backend/schema/migration/protocol changes, database or production data access
 - Tests have **not been executed**; local checkout is blocked by unavailable GitHub network access in this environment and no Actions run exists for the latest branch commit. Typecheck, lint, format and production build remain pending.
 - Output-level reference/adopt and unretained draft recovery remain open capability gaps; no API is invented for either.
 - Detailed evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
+
+
+## AC-UI-214 post-abolishment history — 2026-12-30
+
+- Extended the Subject abolishment regression test to verify the archived child remains navigable after the successful operation, displays its read-only status and historical timeline, and disables the composer.
+- Test is authored but not executed; AC-UI-214 remains implemented pending test execution and real-backend lifecycle integration evidence.
+- See [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
