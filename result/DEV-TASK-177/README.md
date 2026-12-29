@@ -143,3 +143,11 @@ No backend/schema/migration/protocol changes, database or production data access
 - Test authored but not executed. No exact-HEAD Actions run or commit status check exists; local Vitest/typecheck/lint/format/build remain pending.
 - This is frontend route-race regression coverage only. AC-UI-220 still requires basic server-side authorization evidence. DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**.
 - Details: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
+
+
+## AC-UI-217 authority-boundary regression — 2026-12-30
+
+- Added a focused frontend test for Working Cognition vs formal Domain Objects, asserting separate section labels, cognition summary, authority/version and a formal Domain Object with its own authority version.
+- AC-UI-210 recovery test already exists and verifies an unpointed SubjectDiscussion can be reopened without Subject creation or pointer mutation; the central matrix now reflects it.
+- Frontend test commit: `95c1c961473e1abbe21f15c85f5f295f9224c8e7`. Test authored but not executed; no exact-HEAD Actions or local validation pass is claimed.
+- AC-UI-220 remains **PARTIAL** pending basic server-side allow/deny evidence. DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**.
