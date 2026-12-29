@@ -127,6 +127,7 @@ No backend/schema/migration/protocol changes, database or production data access
 - Added zh-CN/en copy and a focused workbench test. Product route tests were also authored for V0.4 list mounting, Product-first scope and Product route parameter reload.
 - Tests have **not been executed**; local checkout is blocked by unavailable GitHub network access in this environment and no Actions run exists for the latest branch commit. Typecheck, lint, format and production build remain pending.
 - Output-level reference/adopt remains unavailable because no such provider operation is exposed. Same-tab reload recovery for known unretained Output IDs is implemented through tab-scoped sessionStorage plus authorized detail reads; no provider collection/listing route exists, so this is not general draft discovery.
+- Retained Output edit uses the provisional `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}` implementation route. The current HTTP contract candidate summarizes Output CRUD but does not enumerate this exact route and its request/response DTO; final provider-contract conformance remains unverified.
 - Detailed evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
 
 
