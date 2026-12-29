@@ -43,7 +43,7 @@ Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the l
 - U-6: references persist once created; there is no context-reference removal endpoint or semantic.
 - GoalChat/Subject/Discussion use the accepted independent HCI-01 model; do not reuse legacy MainConversation/Root Subject/fork persistence.
 - Vue 3 `Idevance/ai-pm-frontend` is the only active frontend direction; do not edit frontend repos.
-- No direct timeline writes; all writes go through `append_discussion_timeline_entry`. No legacy GUC credential.
+- Application services must use `append_discussion_timeline_entry` for normal timeline allocation; do not add an alternate application write path or legacy GUC credential. **This is currently an application convention, not a database ACL guarantee**: migration 0087 does not yet prevent the configured runtime DB role from directly inserting timeline rows. Do not claim otherwise. The exact runtime/migration role topology must be established before adding `SECURITY DEFINER`, dedicated function ownership or GRANT/REVOKE changes; track this as an open AC-176-02 / AC-176-05 gap.
 - No production DB, Alpha deployment, production data, release, merge, or protocol-file changes.
 - Do not touch PR #82 or `feat/goal-chat-alpha-subject-adjustments`.
 - No non-Goal-chat domains, `pm-domain`, or `pm-infrastructure` changes.
@@ -65,3 +65,16 @@ The Owner explicitly clarified that the system has no users and no historical da
 ## Owner clarification — GoalChat messaging infrastructure (2026-12-29)
 
 RabbitMQ is available in the wider platform, but **GoalChat does not use RabbitMQ at this stage**. Do not add RabbitMQ consumers/producers, queues, routing keys, or a parallel dispatch path merely because the infrastructure exists. Keep GoalChat Execution on its existing PostgreSQL-backed claim/lease/fencing worker. Continue using the existing transactional outbox only where the established integration contract requires it. Reconsider RabbitMQ only if a concrete GoalChat integration requirement makes it necessary and the Owner approves the change.
+
+
+## Verified database ACL limitation — Owner follow-up (2026-12-29)
+
+Source inspection of migration 0087 confirmed that the append function and immutable-history triggers exist, but the migration does not create/assign a dedicated function-owner role, revoke direct timeline INSERT from the runtime role, or grant EXECUTE on a privileged append function. Current repository evidence shows `pm-api` uses the configured `DATABASE_URL` role and does not establish a separate runtime/migration role topology.
+
+Therefore:
+- Treat unified append as the required **application write path**, not as a database-enforced capability boundary.
+- AC-176-02 and the ACL part of AC-176-05 remain open; do not mark them passed.
+- Do not introduce role provisioning or SECURITY DEFINER changes by assumption. First establish the actual deployment role topology, then implement and test the smallest valid ACL boundary under those roles.
+- The immutable triggers and relational constraints remain useful, but they do not block a role with INSERT privilege from creating a timeline row directly.
+
+The finding is source-level only; no PostgreSQL connection or privilege test was run.
