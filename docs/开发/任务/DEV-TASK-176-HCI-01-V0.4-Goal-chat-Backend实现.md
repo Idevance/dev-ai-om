@@ -232,3 +232,22 @@ Both were corrected on the implementation branch:
 - `baf54fc17a8fd304904b021a037721c657ae2e90`: rename the unused tuple binding to `_subject_id`.
 
 The updated branch HEAD is `baf54fc17a8fd304904b021a037721c657ae2e90`. Exact-head PR CI run [#52445328437](https://github.com/Idevance/ai-pm/actions/runs/52445328437) (run 99) was created for this HEAD and was pending at the time of this record. Run 98 remains a failed historical run; its failure is not treated as current-head validation. No ACL/schema change was made in this fix.
+
+
+## 17. Exact-HEAD CI follow-up — compile fixed; formatting remains blocked (2026-12-29)
+
+The implementation branch received the helper-name correction at commit `3d82064cc2ddc61aceba2b86e95b962f2a2005f8`. The corrected test helper is named `create_two_derived_subjects`, matching its call sites.
+
+Exact-head PR CI Run [#52463995264](https://github.com/Idevance/ai-pm/actions/runs/52463995264) (run number 103) targets this exact branch HEAD. Observed results:
+- Public-registry workspace build: **PASS**.
+- Workspace Clippy: **PASS**.
+- SQLx migration-version uniqueness check: **PASS**.
+- PA08-06 Prometheus alert-rule validation: **PASS**.
+- Linux workspace doctests: **PASS**.
+- Windows infrastructure unit tests and Windows Runner/Worker compilation checks: **PASS**.
+- Rust formatting check: **FAIL**. The CI rustfmt check reports formatting differences across the 21 changed Rust files; this is a formatting failure, not a compile or Clippy failure.
+- Linux full workspace test archive: still running at the latest observation; no test result is claimed.
+
+The run is therefore **NOT PASS / VALIDATION INCOMPLETE**. No follow-up formatting commit has been made: this execution environment has no local checkout or installed Rust toolchain/rustfmt, and the available GitHub file API cannot itself run rustfmt. Do not hand-edit a large set of formatter-only changes without running the formatter. The next implementation action is to run the repository-pinned formatting command against the branch, commit only the resulting formatting changes, then re-run exact-head CI and inspect the full Linux test result.
+
+PR #95 remains OPEN / Draft / Unmerged. No merge, production database operation, deployment or release is authorized. The Timeline database ACL gap documented in §13 remains unresolved and is not covered by these CI results.
