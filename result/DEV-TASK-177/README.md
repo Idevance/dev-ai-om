@@ -6,8 +6,8 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest implementation HEAD: `46b1f288d34784248cb1dc9fc2bd107a18843ce6`
-- Branch comparison: **133 commits ahead, 0 behind; 12 changed files**
+- Latest implementation HEAD: `2b0bc97283be71c69418c0bf7a19e514fd9ca004`
+- Branch comparison: **140 commits ahead, 0 behind; 12 changed files**
 - Updated: 2026-12-29
 
 ## Delivered
@@ -23,7 +23,7 @@
 8. Initial Execution status display; queued/running state disables further sends in-session and can be refreshed manually through the existing Execution detail endpoint. No timer cadence or streaming endpoint has been invented.
 9. Chinese/English locale entries and API, list, workbench and router tests.
 10. Explicit Goal confirmation from Subject Workspace via the provider `POST /goals/{goal_id}/confirm` operation; pending/confirmed state is reflected immediately after the provider response.
-11. Added typed API adapters and focused API tests for Goal confirmation, Output creation and Output retention. In an active SubjectDiscussion, users can select source messages, create a persisted draft Output with explicit Subject/message provenance, then explicitly retain it; retained results appear in the Subject Workspace. Unretained drafts are held in the current view only because the provider exposes no unretained-Output collection route.
+11. Added typed API adapters and focused API tests for Goal confirmation, Output creation and Output retention. In an active SubjectDiscussion, users can select source messages, create a persisted draft Output with explicit Subject/message provenance, then explicitly retain it; retained results appear in the Subject Workspace. Unretained drafts are held in the current view only because the provider exposes no unretained-Output collection route. Added authorization-filtered retained Output discovery with minimal metadata results and a separately authorized full-detail read.
 
 ## Latest review/remediation slice
 
@@ -50,7 +50,7 @@
 
 ## Remaining work
 
-1. Close the remaining UI matrix gaps: unretained Output draft recovery/editing, Output discovery and sender-side candidate Handoff UI where semantics are explicit; do not invent Output reference/adopt actions. Then address terminal-state presentation and Execution recovery only where supported by an accepted contract.
+1. Close the remaining UI matrix gaps: unretained Output draft recovery/editing, sender-side candidate Handoff UI where semantics are explicit; do not invent Output reference/adopt actions. Then address terminal-state presentation and Execution recovery only where supported by an accepted contract.
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
