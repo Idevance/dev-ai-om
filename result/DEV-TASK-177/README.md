@@ -176,3 +176,12 @@ The earlier DEV-TASK-177 route-audit and AC-UI-217 notes incorrectly described t
 ## AC-UI-217 formal Domain Object Inspector — implementation update (2026-12-30)
 
 The Vue 3 DEV-TASK-177 branch now implements the formal Domain Object click-to-inspect flow using the existing detail GET route and the same `ResolvedDomainObject` projection as list. The Inspector presents all authoritative fields; no new DTO/field is requested. Adapter route and Workbench interaction tests are authored but unexecuted. Full local validation and real-backend integration remain pending, so DEV-TASK-177 remains IN PROGRESS — NOT COMPLETED.
+
+
+## Exact frontend revision — Domain Object Inspector follow-up (2026-12-30)
+
+- Repository: `Idevance/ai-pm-frontend`
+- Branch: `feat/dev-task-177-goal-chat-v04-vue3`
+- Exact frontend HEAD: `aab9a573e5bc99769cccc33bb54a853cc465b57d`
+- The Inspector adapter, UI, zh-CN/en labels and focused tests are present at this branch revision. GitHub reports no commit status checks and no push workflow runs for this exact HEAD. No test/typecheck/lint/format/build pass is claimed.
+- The branch comparison against frontend `main` is divergent (235 commits ahead, 5 behind at comparison time); no rebase, PR, merge or deployment was performed.
