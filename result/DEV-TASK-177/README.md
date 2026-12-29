@@ -6,7 +6,7 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `96e2f95d05b06746574c21bfe8939ca088a95d13`
+- Latest recorded implementation HEAD: `f5be4b90baf8db38a804a8d553003a1bb7004c60`
 - Updated: 2026-12-29
 
 ## Current delivery
@@ -17,9 +17,10 @@
 3. Added V0.4 GoalChat list and Discussion workbench views.
 4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/v04/:goalChatId?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
 5. Added Chinese/English locale keys and API/list/workbench/router tests.
-6. Added the first Subject lifecycle slice: Subject creation, API adapter methods for official-name confirmation, independent pointer writes/clears, and abolishment preview/confirmation; the workbench now creates a Subject and opens its new SubjectDiscussion after creation.
+6. Added Subject creation (nested under the active Subject), official-name confirmation, independent Current Direction / Final Conclusion pointer set and clear controls, and abolishment preview/confirmation. The UI blocks confirmation while preview reports in-flight Executions.
+7. Added Context Reference creation from timeline messages and navigation from a reference to its source Discussion. No removal/revocation UI was added.
 
-- Current branch comparison: 25 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
+- Current branch comparison: 39 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
 
 ## Validation status
 
@@ -32,7 +33,9 @@
 ## Remaining implementation scope
 
 - Complete AC-UI-201…AC-UI-222 mapping and tests.
-- Wire official-name confirmation, pointer controls, and abolishment preview/confirmation into the workbench (API adapter methods are now present).
+- Context Panel projections, Outputs and provenance presentation.
+- Execution waiting states against the provider candidate; no streaming endpoint or polling cadence has been invented.
+- Focused accessibility/i18n coverage and local validation.
 - Independent current-direction/final-conclusion pointer actions.
 - Abolishment preview, confirmation and in-flight Execution rejection presentation.
 - Context Reference creation and source navigation; no removal/revocation UI.
