@@ -161,3 +161,12 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 | 2026-12-30 | Implementation | Added retained Output editing via the existing provisional PUT Output resource route. UI payload is limited to title/content/current maturity; provenance remains immutable. Added zh-CN/en copy and focused workbench test; tests and local static/build validation remain pending. | [Frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md); frontend commits `b0c771c`, `6a88c60`, `4398a4d`, locale commits `de266a2`, `32892c4`. |
 
 | 2026-12-30 | Implementation | Extended AC-UI-214 regression coverage for successful Subject abolishment: return to parent, re-enter archived child, retain historical timeline and enforce read-only composer. Test authored; execution and real-backend integration remain pending. | [Frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md); frontend test commit `633ffdc`. |
+
+
+## 2026-12-30 implementation follow-up — Product stale-response test
+
+- Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` advanced to `82d1d9d99666763999cacdd360e8630542b6c234`.
+- Added a regression test for the Product route request-version guard: a delayed response for the previous Product must not overwrite the profile after navigation to another Product.
+- Test authored only; exact-HEAD GitHub Actions lookup returned no workflow runs or status checks. Local Vitest, typecheck, ESLint, Prettier and build remain unexecuted.
+- No backend, HTTP contract, PR, merge, release or deployment action was taken. Task remains **IN PROGRESS — NOT COMPLETED**.
+- Evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
