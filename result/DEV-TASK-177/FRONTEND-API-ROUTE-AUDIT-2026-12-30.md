@@ -85,7 +85,7 @@ These operations exist on the DEV-TASK-176 backend branch but are not called by 
 | Backend operation | Current adapter status | Note |
 |---|---|---|
 | GET `.../discussions/{did}/context-references` | Not called | Timeline already returns reference entries; separate projection may remain unused intentionally. |
-| POST `.../goals` | No `createGoalV04` helper | Potential Goal creation capability gap; Workbench imports list/update/confirm only. Confirm against UI acceptance criteria before adding. |
+| POST `/v1/pm/goal-chats/{gcid}/goals` | No `createGoalV04` helper; V0.4 Workbench does not parse/render `metadata.goal_chat_envelope.goal_proposals` | **Confirmed AC-UI-02 gap.** HCI-01 requires LLM Goal proposals to be viewable, editable and explicitly confirmable. Backend emits proposal metadata and provides Pending Goal create, update and confirm operations; V0.4 UI currently only edits/confirms already persisted Goals. Implement proposal presentation + explicit create-as-Pending before edit/confirm. Do not auto-create or auto-confirm. |
 | GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Detail operation not currently consumed. |
 | POST `.../subjects/{sid}/domain-objects/activate` | Not called | Activation mutation not currently consumed. |
 | POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Deactivation mutation not currently consumed. |
@@ -97,6 +97,14 @@ These operations exist on the DEV-TASK-176 backend branch but are not called by 
 | PATCH `.../collaboration-mode` | Not called | Creation supports collaboration_mode; no runtime mode-switch helper. |
 
 These are coverage observations, not automatic defects. Each needs mapping to an accepted HCI-01 acceptance criterion before implementation is added.
+
+## 4A. Accepted Goal proposal workflow gap (AC-UI-02)
+
+- HCI-01 Alpha developer handoff §3.3 and UI interaction specification AC-UI-02 require the user to view, edit and explicitly confirm a Goal proposed by the LLM. Ordinary conversational agreement is not confirmation.
+- DEV-TASK-176 greenfield `crates/pm-application/src/goal_chat/orchestration.rs` emits `goal_proposals` inside `team_reply.metadata.goal_chat_envelope`. The V0.4 timeline DTO already carries generic message `metadata`, but the current V0.4 Workbench does not read/render this envelope. Frontend source search found no `goal_proposals` / `goal_chat_envelope` handling on the V0.4 implementation branch.
+- Backend route `POST /v1/pm/goal-chats/{gcid}/goals` accepts the Goal fields (`title`, `description`, `background`, `expected_outcome`) and creates a Pending Goal with a 201 `{goal}` response. `PUT .../goals/{goal_id}` updates the editable fields; `POST .../goals/{goal_id}/confirm` is the explicit confirmation action. Frontend already implements list/update/confirm but not create.
+- Therefore AC-UI-202 is **PARTIAL**, not implemented: the UI can edit/confirm a persisted Pending Goal but cannot turn the LLM proposal into that persisted Goal. The missing create route is not merely optional API surface; it blocks the accepted proposal-to-confirm journey.
+- Safe implementation boundary: render only provider-returned team-reply proposal metadata; user action explicitly creates a Pending Goal; then retain separate edit and Confirm actions. Never auto-create or auto-confirm from model output or ordinary conversation. Because create has no documented idempotency key, design response-loss/retry duplicate protection before implementation.
 
 ## 5. Contract documentation gaps
 
@@ -115,8 +123,8 @@ These are coverage observations, not automatic defects. Each needs mapping to an
 ## 7. Recommended next actions
 
 1. Have the provider-owned contract owner reconcile the route/DTO details from DEV-TASK-176 into the provider-owned contract and central IVP through the authorized governance process; do not edit the provider contract from the frontend task.
-2. Confirm whether Goal creation is in the accepted HCI-01 UI scope. If yes, add a typed `createGoalV04` adapter + UI/test; if no, record the exclusion against the relevant AC.
-3. Map the 10 other unconsumed backend operations to ACs and either explicitly mark them out of scope or add only those required by the accepted UI.
+2. Implement the confirmed AC-UI-02 Goal proposal journey: render provider `goal_proposals`, explicitly create a Pending Goal on user action, then allow edit and separate explicit confirmation. Define safe retry behavior because create has no idempotency key.
+3. Map the 10 other unconsumed backend operations to ACs and either explicitly mark them out of scope or add only those required by accepted criteria.
 4. Keep Output edit as implementation-route matched, but contract approval pending.
 5. Execute frontend tests/typecheck/lint/build against the exact frontend HEAD when a runnable environment is available. This route audit is static source comparison only.
 
