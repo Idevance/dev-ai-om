@@ -85,7 +85,7 @@ The initial audit found 11 backend operations not called by the frontend baselin
 | Backend operation | Current adapter status | Disposition |
 |---|---|---|
 | GET `.../discussions/{did}/context-references` | Not called | No separate call required: the unified Timeline already returns Context Reference entries and source metadata. |
-| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Owner-confirmed UI spec §7.2B requires click-to-inspect full details. Current list UI has no inspect action; backend detail returns the same `ResolvedDomainObject` fields as list and no separate detail body. This remains a provider DTO/contract clarification plus UI gap; do not fabricate detail from cognition. |
+| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Owner-confirmed UI spec §7.2B requires click-to-inspect full details. The Domain Context data contract V0.1 §2.3 defines the authoritative object view fields as `ref`, `title`, `summary`, `lifecycle_status`, `authority_version`, `last_updated_at`, `availability`, and `unavailable_reason`, and specifies a shared resolution path for list and detail. The backend detail route returns the same `ResolvedDomainObject` projection as list; a separate detail DTO/field is not required by the cited contract. The remaining frontend question is whether the UI provides the required inspect interaction and presents the full existing authoritative field set. If not, that is a frontend interaction/presentation gap, not a provider DTO gap. Keep fixture/demo objects out of real business data. |
 | POST `.../subjects/{sid}/domain-objects/activate` | Not called | No Activate action is defined in the Owner-confirmed HCI-01 UI V1.0 §7.2 or current DEV-TASK-177 AC matrix. Activate/Deactivate appears in a proposed visualization design only; keep out of current scope pending acceptance. |
 | POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Same disposition as Activate; not a current accepted UI action. |
 | GET `.../subjects/{sid}/activations` | Not called | The current list endpoint returns active Domain Object projections; separate activation snapshot is only needed if the proposed visualization/activation-state UI is accepted. |
@@ -121,7 +121,7 @@ The initial audit found 11 backend operations not called by the frontend baselin
 
 1. Have the provider-owned contract owner reconcile the route/DTO details from DEV-TASK-176 into the provider-owned contract and central IVP through the authorized governance process; do not edit the provider contract from the frontend task.
 2. Execute the focused Goal proposal adapter/Workbench tests, then typecheck/lint/format/build on the exact implementation HEAD. Runtime integration remains pending.
-3. Resolve the Domain Object detail DTO/UI gap with the provider contract owner; separately decide whether DEV-TASK-179 member-collaboration controls are to be ported into V0.4.
+3. Inspect the current Domain Object Explorer UI against HCI-01 UI V1.0 §7.2B and Domain Context data contract V0.1 §2.3: verify click-to-inspect and display of the full existing authoritative fields. Treat any missing inspect behavior/fields as a frontend gap, not a missing detail DTO. Separately track the unresolved source/membership semantics for the unified Domain Object collection; do not equate it with the active Subject activation list. Decide separately whether DEV-TASK-179 member-collaboration controls are to be ported into V0.4.
 4. Keep Output edit as implementation-route matched, but contract approval pending.
 5. Map the nine remaining unconsumed operations as recorded in §4; do not automatically port proposed activation UI or separate member-collaboration controls.
 
@@ -154,3 +154,14 @@ The original static route audit remains valid as an implementation-to-implementa
 - Added API test for exact query route and Workbench test proving no full read occurs before explicit expansion. Tests are authored, not executed.
 - The provider's separate Domain Object detail route remains unresolved: the backend returns the same `ResolvedDomainObject` shape as list and exposes no separate detail body. Owner-confirmed UI spec §7.2B expects click-to-inspect full details; the frontend currently shows list summary only. Provider DTO/contract clarification is needed before the UI can fulfill that expectation without inventing detail.
 - Latest frontend HEAD at this follow-up: `8b34411766cc313be5ac9b8f3d147a07994eea95`. No Actions run or commit status exists for this exact HEAD. Tests, typecheck, lint, formatting and build remain unexecuted.
+
+
+## Correction — Domain Object detail interpretation (2026-12-30)
+
+The earlier wording in §4 and §10 that classified the absence of a separate Domain Object `detail` field/DTO as a provider contract gap was incorrect and is superseded by this correction.
+
+- HCI-01 UI V1.0 §7.2B requires click-to-inspect full object details and clear authority/source context; it does not require a distinct `detail` property or a second DTO.
+- Domain Context data contract V0.1 §2.3 defines the authoritative object view as `ref`, `title`, `summary`, `lifecycle_status`, `authority_version`, `last_updated_at`, `availability`, and `unavailable_reason`; list and Inspector use the same resolution path and preserve object identity.
+- The backend detail route returning the same `ResolvedDomainObject` field set as list is therefore compatible with that documented data model. The actionable check is frontend behavior: whether an object can be selected and the Inspector exposes the complete existing authoritative view. Any missing interaction or display is a frontend gap.
+- Keep the distinct issue of unified Explorer collection membership/source semantics open: the complete Explorer object collection must not be conflated with the Subject activation list. Resolve its source/relationship contract separately if the current evidence does not establish it.
+- Figma demo identifiers/fixtures are examples only and must not be rendered as real business objects. Empty or unavailable provider data must be represented honestly.
