@@ -3,9 +3,9 @@
 - Task ID: `DEV-TASK-177`
 - Goal: `DEV-GOAL-001`
 - Type: **IMPLEMENTATION + VALIDATION + DOCUMENTATION**
-- Status: **Proposed**
-- Authorization: **Not Authorized**
-- Last Updated: `2026-12-27`
+- Status: **In Progress**
+- Authorization: **Owner Authorized — 2026-12-29**
+- Last Updated: `2026-12-29`
 - Owner: Idevance Project Owner
 - Project Control / design-contract coordination: Project Control Session
 - Target repository: [`Idevance/ai-pm-frontend`](https://github.com/Idevance/ai-pm-frontend) — Vue 3 唯一主线前端
@@ -13,7 +13,7 @@
 - Result Directory: `result/DEV-TASK-177/`（执行激活后创建索引）
 - Owner direction: [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) / [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)
 
-> **登记状态说明（2026-12-27）：** Owner 明确要求正式登记。本次仅登记 Task，未收到“激活/开始实现”的明确授权；因此保持 `Proposed / Not Authorized`。Task 注册、Issue 创建和任务文件提交均不构成代码实现授权。
+> **激活状态说明（2026-12-29）：** Owner 明确回复“我认为可以开发了 go”，DEV-TASK-177 由 Proposed 转为 In Progress / Owner Authorized。授权范围为本任务 §3、§6；不包含 §4 禁止事项。真实后端集成仍以接受的 provider-owned HTTP 契约及后端可用性为准；DEV-TASK-176 PR #95 尚未合并且 ACL 仍有验收缺口。
 
 ## 1. Objective
 
@@ -126,16 +126,16 @@ Frontend work that does not depend on backend endpoints may be scheduled after t
 
 ## 10. Authorization boundary
 
-**Current authorization: Not Authorized.**
+**Current authorization: Owner Authorized — 2026-12-29.**
 
-This registration permits only the governance/documentation operations required to register the Task. It does not permit:
-- implementation or source changes in `Idevance/ai-pm-frontend`;
+Owner's explicit “我认为可以开发了 go” activates implementation within the scope and deliverables of this Task. It permits implementation/source changes in `Idevance/ai-pm-frontend` on a dedicated branch, focused tests and documentation updates. It does not permit:
+- implementation or source changes outside the Task scope in `Idevance/ai-pm-frontend`;
 - changes to backend, schema, API, migrations or protocols;
 - runtime/database/production data access or migration;
 - creating an implementation branch or PR in the frontend repository;
 - merge, release or deployment.
 
-Activation requires an explicit Owner instruction after the dispatch gates are satisfied. Any later authorization must state its exact scope and permitted operations.
+Activation was explicitly granted by the Owner on 2026-12-29. The activation-time baseline audit is recorded in `docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md` in the frontend repository. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved; frontend implementation is limited to the Owner-accepted provider-owned HTTP design baseline, while real backend integration remains gated on the backend implementation and ACL closure.
 
 ## 11. Status log
 
