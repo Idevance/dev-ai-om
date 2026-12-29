@@ -215,10 +215,18 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 
 ## 2026-12-30 follow-up — AC-UI-202 Goal proposal implementation
 
-- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `735a077a80e49e81dd445adc1414f6d677b6d6ef`.
+- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `c18f94665c51852c4be5e0e45f5e7146264b51c4`.
 - Added `createGoalV04` for the provider `POST /v1/pm/goal-chats/{goal_chat_id}/goals` route.
 - V0.4 Workbench now scans provider-ordered opaque Timeline pages for the latest team reply, reads `metadata.goal_chat_envelope.goal_proposals`, and renders proposal fields in the Goal panel. The user must explicitly choose “Create as Goal”; this creates a Pending Goal. Existing edit and explicit Confirm actions remain separate. No LLM proposal is auto-persisted or auto-confirmed.
 - Retry behavior: because the provider create operation has no idempotency key, an errored POST triggers a Goal-list reconciliation and compares newly-seen Goal IDs plus all proposal fields. If a matching new Goal exists, it is adopted into the local projection; if reconciliation itself fails, the proposal action is disabled for the current view to avoid a blind retry. This is client-side best effort, not a server-side idempotency guarantee.
 - Added adapter route/response test, Workbench test proving explicit user action is required and confirmation is not automatic, later-Timeline-page proposal regression test, and EN/zh-CN retry error messages.
 - Current exact HEAD has no GitHub Actions runs and no commit statuses. Vitest, typecheck, ESLint, Prettier, i18n/UI checks and production build remain unexecuted. Runtime integration is not claimed.
 - Central matrix and result index updated. AC-UI-202 implementation is present; it is not marked validated or accepted until test execution and provider integration evidence are available.
+
+## 2026-12-30 follow-up — AC-UI-217 full Working Cognition expansion
+
+- Owner-confirmed UI spec §7.2A requires a summary-first Working Cognition view with explicit full-content expansion. Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` now adds `getSubjectCognitionV04` and calls `GET /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/cognition?include=full` only after the user expands the section.
+- The full response renders provider cognition notes and object summary/detail fields while retaining the non-authoritative authority marker/version. Subject/GoalChat request-version guards prevent stale full-content responses from replacing the active drawer.
+- Added API route test and Workbench test proving the full read is not called before explicit expansion. Tests are authored, not executed.
+- Remaining AC-UI-217 gap: Owner-confirmed UI spec §7.2B requires click-to-inspect formal Domain Object details. Current list projection is shown, but the provider detail route returns the same `ResolvedDomainObject` fields as list and exposes no separate detail body. This requires provider DTO/contract clarification; frontend must not infer detail from Working Cognition.
+- Current frontend HEAD: `c18f94665c51852c4be5e0e45f5e7146264b51c4`; exact HEAD has no Actions run/status. No test/typecheck/lint/build execution is claimed.
