@@ -97,11 +97,13 @@ V1 目标是一个可读、可点、可溯源的**声明式/准静态服务调�
 |---|---|---|---|
 | 2026-12-30 | 控制会话 | 登记任务契约（Proposed / Not Authorized） | 本文件；dev-ai-om main 登记提交 |
 | 2026-12-30 | Owner | 「那么可以执行了」激活 Wave 1；授权 DEV-TASK-183 Phase A 设计前置 | Owner 会话指令 |
+| 2026-12-30 | 控制会话 | Phase A 设计候选 V0.1 交付（数据模型/API/授权/前端路由/服务调用图模型；基线与 OD 见文内） | [设计候选](../设计/产品级Visualizations-服务调用图-设计候选-V0.1.md)、[result/DEV-TASK-183/README.md](../../result/DEV-TASK-183/README.md) |
 
 ## 11. Status log
 
 - 2026-12-30: Created as **Proposed / Not Authorized**。Owner 会话确认产品级 Visualizations 方向与统一 VizSpec/前端渲染、AI-PM 自管 product scope、artifact-service 不感知业务归属的分层原则；仅登记任务契约，未授权设计/代码实施。Actor：控制会话。
 - 2026-12-30: Owner「那么可以执行了」激活 Wave 1；Status → **In Progress**，Authorization → **Authorized（Phase A design only）**；Phase B 实现仍未授权。Actor：Owner。
+- 2026-12-30: 交付 Phase A 设计候选 V0.1（`docs/设计/产品级Visualizations-服务调用图-设计候选-V0.1.md`，DRAFT，待独立评审与 Owner 批准）：推荐 `viz.product_artifact` 独立 product scope 表 + `/v1/pm/products/{product_id}/visualizations/...` 只读 API + `require_product_member` 授权 + `/product/:productId/visualizations` 复用 G6/表格/溯源组件；V1 不依赖 artifact-service SeeCode/SVG；记录 OD-1…OD-5。未修改任何实现仓库。Actor：控制会话。
 
 ## 12. Completion / closure
 
