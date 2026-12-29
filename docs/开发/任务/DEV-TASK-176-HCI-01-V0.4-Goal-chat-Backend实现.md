@@ -208,3 +208,14 @@ A fresh GitHub check of Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229
 - The current execution environment has no checked-out `Idevance/ai-pm` worktree and no configured PostgreSQL test service/credentials. GitHub source inspection alone cannot run Cargo compilation, migration rehearsal or database integration tests.
 
 **Validation disposition:** compile, focused tests, empty-database migration rehearsal, full regression suite and exact-HEAD CI are all **NOT RUN** (not PASS). Do not open an implementation PR or claim implementation readiness until these execution checks are available and completed. No code or migration was changed by this validation preflight.
+
+## 15. Draft PR opened for exact-HEAD validation (2026-12-29)
+
+The validation preflight established that the repository's `.github/workflows/ci.yml` is triggered by `pull_request` and `workflow_dispatch`; the current GitHub integration exposes no workflow-dispatch action. To obtain exact-HEAD CI evidence without treating local execution as available, a validation-only Draft PR was opened:
+
+- [PR #95](https://github.com/Idevance/ai-pm/pull/95), head `feat/dev-task-176-v04-greenfield-20261229` at `268665068fc32bc9ed68ebac6df12457628b3fcb`, base `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
+- PR state: OPEN / Draft / Unmerged. It is not approval to merge and does not satisfy independent review or Owner Acceptance.
+- Immediately after creation, GitHub Actions lookup returned no `pull_request` workflow runs for the exact head and the combined commit status remained empty. CI execution is therefore still **NOT RUN / NOT OBSERVED**, not PASS.
+- No code or migration changed as part of opening the PR. The previously recorded source-level Timeline ACL gap remains open. No production DB, deployment, release, or RabbitMQ GoalChat integration was performed.
+
+The earlier statement in §14 that no implementation PR exists is superseded by this §15 record. Validation remains incomplete until exact-head CI and required database evidence are available.
