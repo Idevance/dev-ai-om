@@ -106,3 +106,12 @@
 - Added `getDomainObjectV04` for the existing GET detail route. Inspector displays the complete existing authoritative projection, not invented detail content.
 - Added request-version invalidation on Subject switch/Inspector close and focused API + Workbench regression tests. Tests are authored, not executed; no validation pass is claimed.
 - The missing separate detail DTO interpretation is superseded: this is a frontend interaction/presentation implementation using the existing provider projection.
+
+
+## Exact frontend revision — Domain Object Inspector follow-up (2026-12-30)
+
+- Repository: `Idevance/ai-pm-frontend`
+- Branch: `feat/dev-task-177-goal-chat-v04-vue3`
+- Exact frontend HEAD: `aab9a573e5bc99769cccc33bb54a853cc465b57d`
+- The Inspector adapter, UI, zh-CN/en labels and focused tests are present at this branch revision. GitHub reports no commit status checks and no push workflow runs for this exact HEAD. No test/typecheck/lint/format/build pass is claimed.
+- The branch comparison against frontend `main` is divergent (235 commits ahead, 5 behind at comparison time); no rebase, PR, merge or deployment was performed.
