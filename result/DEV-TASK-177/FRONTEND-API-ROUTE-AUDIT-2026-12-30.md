@@ -174,3 +174,12 @@ The earlier wording in §4 and §10 that classified the absence of a separate Do
 - Subject change and inspector close invalidate pending detail requests; a late response cannot replace the selected Subject's Inspector.
 - Added adapter route-encoding coverage and a Workbench interaction test. Both are authored but not executed. Typecheck, lint, formatting, full suite, build and live-backend integration remain pending.
 - This closes the source-level frontend inspect interaction gap. AC-UI-217 remains pending validation and runtime integration; no provider DTO gap is claimed.
+
+
+## Exact frontend revision — Domain Object Inspector follow-up (2026-12-30)
+
+- Repository: `Idevance/ai-pm-frontend`
+- Branch: `feat/dev-task-177-goal-chat-v04-vue3`
+- Exact frontend HEAD: `aab9a573e5bc99769cccc33bb54a853cc465b57d`
+- The Inspector adapter, UI, zh-CN/en labels and focused tests are present at this branch revision. GitHub reports no commit status checks and no push workflow runs for this exact HEAD. No test/typecheck/lint/format/build pass is claimed.
+- The branch comparison against frontend `main` is divergent (235 commits ahead, 5 behind at comparison time); no rebase, PR, merge or deployment was performed.
