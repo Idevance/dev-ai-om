@@ -63,3 +63,32 @@ Do not treat skipped CI jobs as passing. Do not conflate green CI with the unres
 The candidate is suitable for an independent technical review of the implemented behavior **with the ACL gap explicitly disclosed**. It is not ready for merge or overall Task acceptance while AC-176-02 remains open. Any remediation must be reviewed again at its resulting exact SHA.
 
 No merge, deployment, release, production database access, or production migration is authorized by this note.
+
+## Revalidation update — 2026-12-29, final candidate source inspection
+
+This update revalidates the preparation record against GitHub at the pinned candidate; it does not convert this document into the independent review itself.
+
+### Exact-head and change-scope recheck
+
+- PR #95 remains OPEN / Draft / Unmerged; GitHub reports `mergeable=true`. Mergeability is not approval.
+- PR head remains exactly `fe1697b5c8a2122b15d0322c524e5faf943bd258`.
+- PR changed-file inventory: 22 files, all in the GoalChat application/API implementation and tests plus migration 0087. No frontend, RabbitMQ, or unrelated domain path appears in the changed-file inventory.
+- Exact-head CI remains Run #106 / `52472911817`, completed / success. Combined commit status endpoint has no separate status entries; the Actions run is the available check evidence.
+- No PR issue comments or review submissions were present at recheck.
+
+### Additional source checks completed
+
+- Re-read the complete migration 0087 and the core V0.4 service paths for GoalChat creation, Subject creation, message append, timeline paging, ContextReference creation, pointer updates, abolishment and worker finalization.
+- The source implements the accepted core shape: one GoalDiscussion per GoalChat, one SubjectDiscussion per Subject, a single cross-kind timeline sequence, deferred timeline-child binding in the caller transaction, persistent ContextReference without a removal route, and execution anchoring to the source Discussion.
+- Service entry points inspected call OwnerScope authorization, which checks an active human principal and applicable Project/Product membership before returning GoalChat data or allowing the operation.
+- The cursor implementation binds the encoded cursor to GoalChat, Discussion and effective kind filter, validates version/UUID/sequence, and pages by sequence.
+- The abolishment path checks queued/running executions, marks Subject abolished and its SubjectDiscussion archived, and clears only pointers on the direct parent. The corresponding service code uses the GoalChat-first transaction lock order.
+- These are source-level observations, not a complete acceptance-matrix pass. The reviewer still needs to verify the full diff and the accepted HTTP/traceability artifacts, and inspect test adequacy for the concurrency and lifecycle claims.
+
+### Confirmed blocker remains unchanged
+
+The migration function remains a normal invoker-rights function with no restricted owner or explicit application-role ACL boundary. The migration does not revoke direct Timeline DML or sequence-state mutation from the application role. The API still executes SQLx migrations using its `DATABASE_URL` pool; the Worker also uses `DATABASE_URL`. Therefore the source does not prove AC-176-02 or the corresponding AC-176-05 catalog/ACL assertion. This is a substantive acceptance blocker, not a CI failure.
+
+### Review handoff
+
+The exact candidate is suitable for a full technical review only with this blocker explicitly disclosed. The next reviewer must issue findings against the full 22-file diff and pin every finding to the exact SHA. No approval, merge, deployment, production database action or overall Task acceptance is implied by this preparation update.
