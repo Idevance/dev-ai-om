@@ -170,3 +170,11 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - Test authored only; exact-HEAD GitHub Actions lookup returned no workflow runs or status checks. Local Vitest, typecheck, ESLint, Prettier and build remain unexecuted.
 - No backend, HTTP contract, PR, merge, release or deployment action was taken. Task remains **IN PROGRESS — NOT COMPLETED**.
 - Evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
+
+
+## 2026-12-30 follow-up — AC-UI-217 authority boundary
+
+- Added a focused frontend regression test for separate Working Cognition and formal Domain Objects presentation, including cognition summary, authority/version and formal object authority version.
+- Rechecked AC-UI-210: current frontend tests already verify reopening an unpointed SubjectDiscussion does not create a Subject or mutate either pointer; the central matrix was corrected.
+- Frontend test commit: `95c1c961473e1abbe21f15c85f5f295f9224c8e7`. Test authored only; no execution or typecheck/lint/format/build pass is claimed.
+- Task remains **IN PROGRESS — NOT COMPLETED**. No backend, HTTP contract, PR, merge, release or deployment action was taken.
