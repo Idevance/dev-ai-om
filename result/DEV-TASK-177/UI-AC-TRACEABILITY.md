@@ -35,5 +35,5 @@
 1. Provider HTTP revision-6 remains pending Project Control/Owner review. The adapter is provisional against DEV-TASK-176 PR #95.
 2. PR #95 remains OPEN/Draft/Unmerged; Timeline ACL closure is still outstanding.
 3. Frontend tests, typecheck, lint, i18n/UI/token checks and build have not been executed in this environment. No pass is claimed.
-4. Pending user actions are not rendered because no supported provider projection exists. Output discovery is now surfaced. Sender-side candidate Handoff is supported by backend routes but not yet surfaced in the V0.4 workbench; Handoff is permitted only after GoalChat is Completed.
+4. Pending user actions are not rendered because no supported provider projection exists. Output discovery is surfaced. Sender-side Handoff is now surfaced only after GoalChat Completed, using retained Outputs and Goal selections; `submitted` is labeled sender-side only and never presented as receiver receipt or acceptance.
 5. No backend/schema/migration/protocol changes, PR creation, merge, release or deployment were performed.
