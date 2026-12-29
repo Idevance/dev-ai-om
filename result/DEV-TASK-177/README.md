@@ -6,7 +6,7 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `f4e3c5ea7a04cae4ec44ed94d09cd899bf9028e0`
+- Latest recorded implementation HEAD: `469ab58baca266540533fe1271b842bee07d684b`
 - Updated: 2026-12-29
 
 ## Current delivery
@@ -18,15 +18,15 @@
 4. Added an isolated V0.4 navigation entry and workbench route. The legacy `/goal-chat` list and `/goal-chat/:goalChatId` workbench remain registered. V0.4 currently uses `/goal-chat/v04` and `/goal-chat/v04/:goalChatId?discussion=...` as a transition-safe route namespace pending a separately accepted legacy cutover.
 5. Added Chinese/English locale keys and API/list/workbench/router tests.
 
-- Current branch comparison: 18 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
+- Current branch comparison: 19 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
 
 ## Validation status
 
-- Source-level route and provider DTO alignment inspected against the Owner-accepted provider-owned HTTP design baseline.
+- Source-level route and DTO alignment inspected against the DEV-TASK-176 PR #95 implementation candidate. The provider-owned HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review; the earlier accepted baseline blob `fae469d8…` is not silently treated as the current V0.4 contract. The current adapter is provisional.
 - Unit tests have been authored but **not executed** in this environment.
 - Frontend GitHub Actions workflow remains paused under repository `AGENTS.md`; no CI run is available and no CI success is claimed.
 - Frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build remain unverified.
-- Real backend integration remains gated: DEV-TASK-176 PR #95 is still OPEN/Draft/Unmerged and the Timeline ACL acceptance gap remains open.
+- Real backend integration remains gated: provider contract revision-6 review/acceptance is pending, DEV-TASK-176 PR #95 is still OPEN/Draft/Unmerged, and the Timeline ACL acceptance gap remains open.
 
 ## Remaining implementation scope
 
@@ -36,9 +36,9 @@
 - Abolishment preview, confirmation and in-flight Execution rejection presentation.
 - Context Reference creation and source navigation; no removal/revocation UI.
 - Context Panel details, Outputs and ownership/provenance presentation.
-- Execution polling/waiting states per accepted contract; no invented streaming endpoint.
+- Execution waiting states against the provider candidate; any polling schedule remains a separate candidate decision, with no invented streaming endpoint.
 - Focused accessibility/i18n coverage and local validation.
-- Provider integration validation only after backend availability and ACL closure.
+- Provider integration validation only after provider contract review/acceptance, backend availability and ACL closure.
 
 ## Boundaries
 
