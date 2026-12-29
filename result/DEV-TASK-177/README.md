@@ -77,3 +77,13 @@ No backend/schema/migration/protocol changes, database or production data access
 - Draft editing remains unavailable because the frontend has no Output update adapter/UI. Output-level reference/adopt is still unsupported. Recovery is best-effort if session storage is unavailable or the server denies/deletes a draft.
 - API/workbench tests for both recovery paths were authored but not executed. No typecheck/lint/build/test pass is claimed; frontend CI remains paused in `AGENTS.md`, and no workflow run exists for this HEAD.
 - Exact frontend HEAD: `dda7cc9271026e5744c1f78a38aea391965fde23`; 167 ahead / 0 behind `main`; no PR created.
+
+
+## Owner conditional acceptance — 2026-12-29
+
+- Independent review disposition: **ACCEPT WITH CONDITIONS**.
+- Owner accepted the M-1 opaque-cursor recovery scan approach and its known scan-cost limitation for long Discussions.
+- Owner accepted the absence of real backend integration as a current delivery limitation only. This does **not** satisfy AC-177-14 or establish API conformance; real integration remains open.
+- H-2 reconciliation: the task document and Issue #71 already recorded Owner authorization. The stale `Proposed / Not Authorized` wording in the project registry was corrected.
+- Overall task remains **IN PROGRESS — NOT COMPLETED**. Remaining UI AC gaps, validation, Project Control review, whole-implementation Owner acceptance, and contract/backend integration gates remain open.
+- Full decision record: [OWNER-CONDITIONAL-ACCEPTANCE-2026-12-29.md](OWNER-CONDITIONAL-ACCEPTANCE-2026-12-29.md).
