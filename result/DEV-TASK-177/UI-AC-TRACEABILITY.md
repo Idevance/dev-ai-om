@@ -30,6 +30,8 @@
 | AC-UI-221 Timeline pagination/filter/refresh | Uses provider order and opaque cursor unchanged; deduplicates by `entry_kind+sequence`; filter changes start at first page; `invalid_cursor` resets to first page. | Provider order, cursor passthrough, duplicate-page, filter reset and invalid-cursor tests. | Implemented in UI; tests not executed; concurrent append integration remains pending. |
 | AC-UI-222 `legacy_inactive` read-only | Subject tree and Context Reference source show the historical label; Subject writes are gated by provider `writable` plus active lifecycle status. | Read-only control test and Context Reference legacy-source-status test. | Implemented in UI; confirm against accepted provider contract and live backend. |
 
+| AC-UI-223 GoalChat lifecycle and sender-side Handoff | Displays provider status; explicit Complete/Cancel while active; handoff creation/list/mark-submitted only when Completed; submitted is sender-side state only. | API route adapter tests; workbench active/completed visibility tests authored. | Implemented provisionally; tests not executed; backend PR #95 and HTTP contract remain unaccepted/unmerged. |
+
 ## Current blockers and boundaries
 
 1. Provider HTTP revision-6 remains pending Project Control/Owner review. The adapter is provisional against DEV-TASK-176 PR #95.
