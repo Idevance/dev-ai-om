@@ -135,7 +135,7 @@ Owner's explicit “我认为可以开发了 go” activates implementation with
 - creating an implementation branch or PR in the frontend repository;
 - merge, release or deployment.
 
-Activation was explicitly granted by the Owner on 2026-12-29. The activation-time baseline audit is recorded in `docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md` in the frontend repository. The central IVP delta remains PROPOSAL/DRAFT and is not represented as approved; frontend implementation is limited to the Owner-accepted provider-owned HTTP design baseline, while real backend integration remains gated on the backend implementation and ACL closure.
+Activation was explicitly granted by the Owner on 2026-12-29. The activation-time baseline audit is recorded in `docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md` in the frontend repository. This Owner instruction authorizes parallel frontend implementation; it does not mark every dispatch gate as satisfied. In particular, the provider-owned HTTP contract revision-6 blob `ba3af590…` remains pending Project Control/Owner review; the earlier accepted baseline blob `fae469d8…` is not silently replaced. The central IVP delta also remains PROPOSAL/DRAFT. The frontend adapter may be developed provisionally against the DEV-TASK-176 PR #95 implementation candidate, with all such assumptions recorded; no current V0.4 HTTP contract or central IVP acceptance is claimed. Real backend integration and final contract conformance remain gated on the required review/acceptance and backend ACL closure.
 
 ## 11. Status log
 
