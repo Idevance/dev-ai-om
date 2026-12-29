@@ -6,9 +6,10 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest implementation HEAD: `2b0bc97283be71c69418c0bf7a19e514fd9ca004`
-- Branch comparison: **141 commits ahead, 0 behind; 12 changed files**
-- Updated: 2026-12-29
+- Latest implementation HEAD (OwnerScope Product-first slice): `6571310f49d4e18d60e68ecf9884731514205f47`
+- OwnerScope code/test commit: `3640de46490a2154c70d1409a70301fefd319f95`; documentation commit: `6571310f49d4e18d60e68ecf9884731514205f47`
+- The 2026-12-30 independent verification report confirms remote HEAD = local HEAD and a clean worktree; do not reuse the older branch-ahead count above as current.
+- Updated: 2026-12-30
 
 ## Delivered
 
@@ -44,7 +45,7 @@
 - Unit tests are authored but **not executed** in this environment. No test, typecheck, lint, i18n/UI/token check or build pass is claimed.
 - Exact-head GitHub Actions lookup for earlier frontend HEAD `a32f83b77f383112db4c55107cec2548b69aac1b` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
 - Provider HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review. The earlier accepted baseline blob `fae469d8…` is not silently replaced. The current API adapter remains provisional against DEV-TASK-176 PR #95.
-- DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged; its Timeline ACL acceptance gap remains open. Real backend integration and final contract conformance remain gated.
+- DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged. The former strict Timeline tenant ACL closure condition is superseded for DEV-TASK-177 by DEV-决策-036; real backend integration and final contract conformance remain gated by accepted contract and backend availability.
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
 - In-flight Execution state is enforced for the append response in the current session and can be manually refreshed. Full restoration/polling after reload remains a contract/UI gap; no cadence was invented.
 
@@ -87,3 +88,15 @@ No backend/schema/migration/protocol changes, database or production data access
 - H-2 reconciliation: the task document and Issue #71 already recorded Owner authorization. The stale `Proposed / Not Authorized` wording in the project registry was corrected.
 - Overall task remains **IN PROGRESS — NOT COMPLETED**. Remaining UI AC gaps, validation, Project Control review, whole-implementation Owner acceptance, and contract/backend integration gates remain open.
 - Full decision record: [OWNER-CONDITIONAL-ACCEPTANCE-2026-12-29.md](OWNER-CONDITIONAL-ACCEPTANCE-2026-12-29.md).
+
+
+## Owner decision and independent verification update — 2026-12-30
+
+- Owner decision: [DEV-决策-036](../../docs/开发/决策/DEV-决策-036-内部软件跨租户访问与GoalChat权限验收口径-2026-12-30.md). Idevance is internal company software; strict cross-tenant isolation is not a default product requirement. Cross-tenant access alone is not a defect. Dedicated tenant ACL / database-role isolation and cross-tenant non-disclosure tests are not mandatory DEV-TASK-177 / AC-UI-220 gates.
+- This decision does not waive business correctness, API-contract conformance, or correct handling of service errors. It does not automatically mark AC-UI-220 PASS.
+- OwnerScope Product-first implementation: code/test commit `3640de46490a2154c70d1409a70301fefd319f95`; docs commit / current verified frontend HEAD `6571310f49d4e18d60e68ecf9884731514205f47`.
+- Independent verification: ACCEPT WITH CONDITIONS. The verifier reran 4 focused test files / 105 tests, typecheck, ESLint and Prettier successfully. No frontend code changes were made during verification.
+- Remaining condition F-01 (governance archive synchronization) is addressed by this update and the synchronized [UI AC traceability matrix](UI-AC-TRACEABILITY.md).
+- Remaining F-02 is the actual application route/context entry boundary: the verification found that the real Product route currently renders the legacy GoalChat view rather than the V0.4 ListView. This remains a product-scope clarification / possible separate route integration item; it is not a cross-tenant permission blocker.
+- AC-UI-220: OwnerScope decision gap is closed; strict cross-tenant isolation, 403/404 non-disclosure and dedicated tenant ACL closure are not required under DEV-决策-036. Keep the criterion Partial only while the actual route/context entry boundary or another explicitly scoped functional gap remains unresolved.
+- DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR creation, merge, release or deployment is implied by this governance update.
