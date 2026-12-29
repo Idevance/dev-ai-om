@@ -55,7 +55,7 @@
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
-5. Reconcile the adapter against the accepted provider HTTP contract and run real backend integration only after contract acceptance, backend availability and Timeline ACL closure.
+5. Reconcile the adapter against the accepted provider HTTP contract and run real backend integration only after contract acceptance and backend availability. Strict cross-tenant / dedicated tenant ACL closure is not a prerequisite under DEV-决策-036.
 6. Submit the branch for Project Control review and then Owner acceptance as separate gates.
 
 ## Boundaries
