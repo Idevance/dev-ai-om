@@ -6,8 +6,8 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest implementation HEAD: `af0ac31815e4e70fcf48441d5b65f92d49496256`
-- Branch comparison: **111 commits ahead, 0 behind; 12 changed files**
+- Latest implementation HEAD: `ea5e68726835d5b7cb55585ecca54c9e9537c077`
+- Branch comparison: **115 commits ahead, 0 behind; 12 changed files**
 - Updated: 2026-12-29
 
 ## Delivered
@@ -40,7 +40,7 @@
 ## Validation and integration status
 
 - Unit tests are authored but **not executed** in this environment. No test, typecheck, lint, i18n/UI/token check or build pass is claimed.
-- Exact-head GitHub Actions lookup for `af0ac31815e4e70fcf48441d5b65f92d49496256` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
+- Exact-head GitHub Actions lookup for `ea5e68726835d5b7cb55585ecca54c9e9537c077` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
 - Provider HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review. The earlier accepted baseline blob `fae469d8…` is not silently replaced. The current API adapter remains provisional against DEV-TASK-176 PR #95.
 - DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged; its Timeline ACL acceptance gap remains open. Real backend integration and final contract conformance remain gated.
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
