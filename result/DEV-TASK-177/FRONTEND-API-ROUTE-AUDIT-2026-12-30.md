@@ -13,7 +13,7 @@
 
 ## 1. Executive result
 
-1. The V0.4 frontend adapter contains **33 HTTP operations**. Every operation's HTTP method and resolved path matches a route mounted by the DEV-TASK-176 greenfield backend branch. **No method/path mismatch was found** in this adapter-to-branch comparison.
+1. The initial V0.4 frontend adapter baseline at `ec5bf313` contained **33 HTTP operations**. Every operation's HTTP method and resolved path matched a route mounted by the DEV-TASK-176 greenfield backend branch; **no method/path mismatch was found**. Follow-up implementation added two more matching operations: `POST .../goals` and `GET .../cognition?include=full` (current adapter total: 35 operations).
 2. The previously questioned Output update route is present in that backend branch: `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}`. The frontend adapter uses the same method and path. The backend request DTO is `UpdateOutputRequest { title, content, maturity? }`, matching the frontend `UpdateOutputV04Request`. Its response is wrapped as `{ output }`, matching the adapter.
 3. The provider-owned HTTP contract candidate does **not** enumerate every retained route and DTO at route level. It describes several families only (GoalChat, Goal, Output, Workspace/Domain Context, cognition/refresh, discovery, Handoff, lifecycle, Execution). Therefore route existence/path compatibility is evidenced by the backend implementation branch, but complete approved-contract conformance cannot be claimed from the current DRAFT contract.
 4. The central IVP explicitly remains pending full route-level extraction. This audit supplies consumer-to-provider implementation evidence; it does not approve or amend the provider-owned contract.
