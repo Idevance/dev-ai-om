@@ -6,7 +6,7 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest recorded implementation HEAD: `9f5fad394acc2aec628bb2b34c4c9f33731d48b5`
+- Latest recorded implementation HEAD: `5db4c6193cf163f5a320f5ccfc25b59694db0209`
 - Updated: 2026-12-29
 
 ## Current delivery
@@ -19,10 +19,10 @@
 5. Added Chinese/English locale keys and API/list/workbench/router tests.
 6. Added Subject creation (nested under the active Subject), official-name confirmation, independent Current Direction / Final Conclusion pointer set and clear controls, and abolishment preview/confirmation. The UI blocks confirmation while preview reports in-flight Executions.
 7. Added Context Reference creation from timeline messages and navigation from a reference to its source Discussion. No removal/revocation UI was added.
-8. Added Subject Workspace projection rendering for retained Outputs, provenance/source-message counts, Goals and non-authoritative working cognition.
+8. Added Subject Workspace projection rendering for retained Outputs, source Discussion and source-message provenance, Goals and non-authoritative working cognition.
 9. Message submission now displays the initial Execution status returned by the append response; no polling cadence or streaming endpoint has been invented.
 
-- Current branch comparison: 50 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
+- Current branch comparison: 54 commits ahead of base, 0 behind; 12 changed files. No PR has been opened yet.
 
 ## Validation status
 
