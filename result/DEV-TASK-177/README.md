@@ -76,4 +76,4 @@ No backend/schema/migration/protocol changes, database or production data access
 - Unretained Output drafts now persist only their resource IDs in tab-scoped `sessionStorage`. On returning/reloading the same tab, the UI fetches each resource through the existing authorized Output detail route and restores only still-unretained Outputs belonging to the active Subject. Draft content is not copied into browser storage.
 - Draft editing remains unavailable because the frontend has no Output update adapter/UI. Output-level reference/adopt is still unsupported. Recovery is best-effort if session storage is unavailable or the server denies/deletes a draft.
 - API/workbench tests for both recovery paths were authored but not executed. No typecheck/lint/build/test pass is claimed; frontend CI remains paused in `AGENTS.md`, and no workflow run exists for this HEAD.
-- Exact frontend HEAD: `d61ba12a8be30a59df6b6a439616964dc157f086`; 166 ahead / 0 behind `main`; no PR created.
+- Exact frontend HEAD: `dda7cc9271026e5744c1f78a38aea391965fde23`; 167 ahead / 0 behind `main`; no PR created.
