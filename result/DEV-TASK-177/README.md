@@ -49,7 +49,7 @@
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
 - In-flight Execution state is enforced for the append response in the current session and can be manually refreshed. Full restoration/polling after reload remains a contract/UI gap; no cadence was invented.
 
-## AC-UI-202 Goal proposal workflow gap — 2026-12-30
+## AC-UI-202 Goal proposal workflow — implementation follow-up 2026-12-30
 
 - HCI-01 AC-UI-02 requires a user to view, edit and explicitly confirm an LLM-proposed Goal. The backend emits `team_reply.metadata.goal_chat_envelope.goal_proposals` and exposes `POST .../goals` (create Pending), `PUT .../goals/{goal_id}` (edit) and `POST .../goals/{goal_id}/confirm` (explicit confirmation).
 - Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` @ `8b34411766cc313be5ac9b8f3d147a07994eea95` now adds `createGoalV04`, parses/renders provider team-reply Goal proposals across Timeline pages, creates Pending Goals only after explicit user action, and preserves separate edit and Confirm actions. API, explicit-action, response-loss reconciliation and later-page regression tests are authored.
