@@ -251,3 +251,95 @@ Exact-head PR CI Run [#52463995264](https://github.com/Idevance/ai-pm/actions/ru
 The run is therefore **NOT PASS / VALIDATION INCOMPLETE**. No follow-up formatting commit has been made: this execution environment has no local checkout or installed Rust toolchain/rustfmt, and the available GitHub file API cannot itself run rustfmt. Do not hand-edit a large set of formatter-only changes without running the formatter. The next implementation action is to run the repository-pinned formatting command against the branch, commit only the resulting formatting changes, then re-run exact-head CI and inspect the full Linux test result.
 
 PR #95 remains OPEN / Draft / Unmerged. No merge, production database operation, deployment or release is authorized. The Timeline database ACL gap documented in §13 remains unresolved and is not covered by these CI results.
+
+## 18. Format repair, migration/runtime fixes and exact-HEAD green CI (2026-12-29)
+
+This section records the implementation-execution round that starts from the §17 formatting failure. Historical sections above are preserved unchanged.
+
+### 18.1 Head sequence and scope
+
+- Starting HEAD: `3d82064cc2ddc61aceba2b86e95b962f2a2005f8` (helper `create_two_derived_subjects` naming fix).
+- Final HEAD after this round: `fe1697b5c8a2122b15d0322c524e5faf943bd258`.
+- PR [#95](https://github.com/Idevance/ai-pm/pull/95) remains **OPEN / Draft / Unmerged**, base `master@99134509afce69afc7e01bebadf0f25c8b4d8500`; its head now points at `fe1697b5`. No merge, deployment, release, production database connection/migration, or RabbitMQ-for-GoalChat change was performed.
+
+Commits pushed on `feat/dev-task-176-v04-greenfield-20261229`:
+
+1. `516221c8abd2b02076aa472511b5dd016c454d53` — rustfmt-only changes for 19 of the 21 PR-changed Rust files, using the CI changed-files invocation.
+2. `c7923e485207fdaafbf7d994ef3be94c0ad9ee6b` — minimal migration `0087_goal_chat_v04_discussion_model.sql` executability fixes (DDL ordering only; no privilege/ACL change).
+3. `fe1697b5c8a2122b15d0322c524e5faf943bd258` — runtime SQL string escaping, a test-fixture transaction boundary, and a nullable-boolean decode fix.
+
+### 18.2 Format gate
+
+The repository CI does not gate on `cargo fmt --all`; `.github/workflows/ci.yml` / `scripts/ci/rustfmt_changed.py` run, for the Rust files changed against the merge-base, the equivalent of:
+
+```
+rustfmt --edition 2021 --check --config skip_children=true,reorder_modules=false <changed .rs files>
+```
+
+- At `3d82064c` this reproduced the §17 failure. Applying the same invocation without `--check` produced commit `516221c8`; the CI-equivalent check then passed and `git diff --check` was clean.
+- `cargo fmt --all -- --check` is **not** clean, but its residual diff is module reordering only in files outside this PR's change set (`apps/pm-api/src/lib.rs`, `crates/pm-ai/src/lib.rs`, identical to `master`) plus `goal_chat/mod.rs` module ordering that the CI config explicitly disables (`reorder_modules=false`). Those writes were intentionally not made, to avoid unrelated changes.
+- After the later `fe1697b5` source edits, the same changed-file rustfmt check and `git diff --check` were re-run locally and passed.
+
+### 18.3 Exact-HEAD CI runs and failures fixed
+
+- Run [#52463995264](https://github.com/Idevance/ai-pm/actions/runs/52463995264) (#103) at `3d82064c`: Rust formatting **FAIL** (historical; see §17).
+- Run [#52465026677](https://github.com/Idevance/ai-pm/actions/runs/52465026677) at `516221c8`: build/static jobs passed, but all Linux test shards failed while applying migration 0087 (`42601 syntax error at or near "RENAME"`, migration version 87).
+
+Migration 0087 DDL fixes in `c7923e48` (empty local PostgreSQL 16 database then applied all 87 migrations successfully):
+
+- Split `ALTER TABLE ... RENAME COLUMN ...` into its own statement; PostgreSQL RENAME cannot be comma-combined with other ALTER actions.
+- Drop `goal_chat.execution.fk_execution_source_message` before rebuilding the `message` unique constraint it depended on, and remove the duplicate later drop; the new FK is re-created after both tables are re-anchored.
+- Remove `ALTER ... DROP NOT NULL` on columns added in the same `ALTER TABLE` statement (the new columns are already nullable; the XOR shape constraint remains).
+- Remove an explicit `DROP INDEX uq_execution_one_active_per_subject`; that index was already dropped automatically when its indexed column was dropped.
+
+- Run [#52467919271](https://github.com/Idevance/ai-pm/actions/runs/52467919271) at `c7923e48`: all build/static/doctest/Windows/archive jobs passed, while the four Linux test shards executed and reported **2111 tests run, 2070 passed, 41 failed**. The dominant root causes were reproduced locally and fixed in `fe1697b5`:
+  1. **SQL line-continuation escaping (`42601`).** V0.4 goal-chat SQL strings contained doubled trailing backslashes (`\\`). Inside ordinary Rust string literals the first backslash escaped the second, sending a literal `\` to PostgreSQL while preserving the newline; the first failing statement was `SELECT status FROM goal_chat.goal_chat \ ...` at character 40. This broke the shared message-append/timeline/execution path used by `goal_chat_execution`, `goal_chat_member_team` and the pm-api GoalChat HTTP tests. Commit `fe1697b5` normalized 179 such continuations (`discussion.rs` 153, `execution.rs` 25, `goal_chat_execution.rs` 1); no business logic was changed by this normalization.
+  2. **Deferred timeline FK in a test fixture.** `insert_history_message` called `append_discussion_timeline_entry` and then inserted the message on separate auto-commit connections. `fk_timeline_entry_message` is `DEFERRABLE INITIALLY DEFERRED`, so the timeline statement's commit correctly failed before the message row existed. The fixture now performs both writes in one transaction and commits after the message insert. No assertion was removed or weakened.
+  3. **NULL boolean decode in subject abolish preview.** `abolish_preview` decoded `current_direction_child_subject_id = $4` / `final_conclusion_child_subject_id = $4` into non-null `bool`; SQL three-valued logic yields NULL when a pointer column is NULL (`ColumnDecode UnexpectedNullError`, surfaced as HTTP 500). Both expressions are now `COALESCE(..., FALSE)`. `abolish_subject` already read pointers as `Option<Uuid>` and needed no change.
+
+Local focused verification before push (Windows host, disposable PostgreSQL 16 container on `127.0.0.1:55432`): pm-application targets `execution_read` 4, `goal_chat_cognition_refresh` 20, `goal_chat_domain_context` 11, `goal_chat_execution` 12, `goal_chat_member_team` 20, `goal_chat_v04_migration` 1 — **68 passed, 0 failed**; pm-api targets `pm_goal_chat` 1, `pm_goal_chat_domain_context` 5, `pm_goal_chat_member_team_ops` 1, `pm_goal_chat_s3` 6, `pm_goal_chat_s45` 5 — **18 passed, 0 failed**. These are focused local checks; the authoritative full-platform result is the Linux CI run below.
+
+### 18.4 Final exact-HEAD CI result — Run #106 green
+
+Run [#52472911817](https://github.com/Idevance/ai-pm/actions/runs/52472911817) (run number 106, event `pull_request`) targets exact head SHA `fe1697b5c8a2122b15d0322c524e5faf943bd258` and concluded **success**.
+
+| Job | Result |
+| --- | --- |
+| Change impact triage | success (selected tier 2) |
+| Full CI (tier 2) / public-registry-build | success |
+| Full CI (tier 2) / linux-test-archive | success |
+| Full CI (tier 2) / Linux workspace doctests | success |
+| Full CI (tier 2) / windows-mirror-lock | success |
+| Full CI (tier 2) / Linux full tests shard 1/4 | success |
+| Full CI (tier 2) / Linux full tests shard 2/4 | success |
+| Full CI (tier 2) / Linux full tests shard 3/4 | success |
+| Full CI (tier 2) / Linux full tests shard 4/4 | success |
+| Tier 1 affected-closure quick/Windows/Rust-test jobs | skipped by triage (not failures) |
+
+The public-registry-build steps all succeeded: locked dependency metadata, Digua crates resolution, workspace build, workspace Clippy, SQLx migration-version uniqueness, PA08-06 Prometheus rules, and **Check Rust formatting for changed files**. The Windows job passed pm-infrastructure unit tests and Runner/Worker compilation checks; the test-archive job built and archived the complete workspace test suite.
+
+Linux full test counts from the four nextest shard logs (same SHA, `fe1697b5`, GitHub Actions Linux):
+
+| Shard | Tests run | Passed | Failed | Filter-skipped |
+| --- | ---: | ---: | ---: | ---: |
+| 1/4 | 547 | 547 | 0 | 1565 |
+| 2/4 | 523 | 523 | 0 | 1589 |
+| 3/4 | 512 | 512 | 0 | 1600 |
+| 4/4 | 529 | 529 | 0 | 1583 |
+| **Total** | **2111** | **2111** | **0** | **6337** |
+
+The 6337 skipped entries are nextest partition/filter counts across shards (each binary is partitioned), not `#[ignore]` tests and not failures. Expected negative-path PostgreSQL constraint errors still appear in the captured server logs of passing tests; they are intentional assertions, not job failures.
+
+### 18.5 Unresolved: Timeline runtime ACL gap (unchanged, still open)
+
+The known gap from §13 is **not** closed by this round. The migration edits above only repaired DDL executability and constraint ordering; they did not change function ownership, `SECURITY DEFINER`, `GRANT`/`REVOKE`, or the runtime role topology.
+
+- `goal_chat.append_discussion_timeline_entry` remains the application's normal append function, but there is still no proof that the runtime application role is denied direct `INSERT`/sequence writes on `goal_chat.discussion_timeline_entry`.
+- `pm-api` and `pm-worker` use the same `DATABASE_URL`; `pm-api` also runs SQLx migrations over that connection. Adding `SECURITY DEFINER`, changing the function owner, or issuing `GRANT`/`REVOKE` alone therefore does not establish a runtime privilege boundary while the migration DDL role and runtime DML role are the same principal.
+- Minimal viable path, to be done as a separate scoped change: (1) separate a migration/DDL credential from the pm-api/pm-worker runtime DML credential; (2) revoke direct timeline-table and sequence write privileges from the runtime role while granting `EXECUTE` on the append function (and align any other required tables/functions); (3) add a real role-based test proving direct timeline `INSERT`/sequence update is denied while the append function succeeds. Until that evidence exists, **AC-176-02 must not be reported as passed**.
+
+### 18.6 Disposition
+
+At `fe1697b5`, the specific blockers assigned in this execution round are cleared: changed-file Rust formatting passes, all applicable exact-HEAD CI jobs are green, and the complete Linux test archive executed with a real **2111 passed / 0 failed** result. PR #95 remains Draft and unmerged.
+
+This is **not** overall DEV-TASK-176 acceptance or merge authorization: the Timeline runtime ACL/AC-176-02 gap remains open (§13/§18.5), independent review and Owner acceptance are still required, and no deployment, release, production database operation, or GoalChat RabbitMQ integration was performed. The branch can be handed back for the next review/workflow step with the CI evidence above; merge and phase-exit decisions remain with the Owner.
