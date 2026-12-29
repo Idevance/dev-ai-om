@@ -21,9 +21,9 @@
 
 实现应建立在当前 Vue 3 应用架构上，避免将历史 React 架构、组件、PR 或测试作为依赖或能力证据；同时保留现有 Alpha Goal-chat 实现的历史可追溯性，不在未获批准的迁移/替换方案下直接删除旧实现。
 
-## 2. Dispatch gates — all required before activation
+## 2. Design and API gates — remain applicable to conformance and integration
 
-本 Task 当前为 Proposed。以下条件全部满足并经项目控制会话核验后，才可提交 Owner 激活决定：
+Owner 已于 2026-12-29 明确授权 DEV-TASK-177 开始前端并行实现。以下门禁并未因此被视为全部满足；它们继续约束最终设计符合性、API 契约符合性和真实后端集成，不反向取消已授予的前端实现授权：
 
 1. **HCI-01 V0.4 设计接受门：** DEV-TASK-174 的静态设计复审已 PASS，但完整 V0.4 设计尚未记录 Owner 最终接受。须先完成该接受门；静态复审 PASS 不等于 Owner 接受。
 2. **Vue 3 UI 规范接受门：** 必须有一份位于 `Idevance/dev-ai-om/main` 的规范 Vue 3 UI 交互规范，明确与 DEV-决策-031/032 对齐，并由 Owner 接受。历史 PR #70 分支中的 UI V2.1 候选不是 main 上的规范输入；不得把其 Draft 状态或分支内容当作已接受规范。旧 React PR #7 不得作为 Vue 3 Shell、路由分离或测试能力的证据。
@@ -106,14 +106,14 @@
 
 | Dependency | Relationship |
 |---|---|
-| DEV-TASK-174 final Owner design acceptance | Hard activation prerequisite |
-| Canonical Vue 3 UI interaction specification, Owner accepted | Hard activation prerequisite |
-| Accepted provider-owned HTTP API contract + IVP-AI-PM-HTTP-001 alignment | Hard prerequisite for API-dependent implementation and integration |
+| DEV-TASK-174 final Owner design acceptance | Required for final design-conformance acceptance; parallel implementation is Owner-authorized |
+| Canonical Vue 3 UI interaction specification, Owner accepted | Required for final UI-conformance acceptance; do not treat an unaccepted candidate as canonical |
+| Accepted provider-owned HTTP API contract + IVP-AI-PM-HTTP-001 alignment | Hard prerequisite for final API conformance and real backend integration; provisional frontend adapter work is allowed with assumptions recorded |
 | DEV-TASK-176 Backend (proposed, not registered/activated by this Task) | Separate provider workstream; no assumption of implementation or merge |
 | DEV-TASK-175 / DEV-TASK-178 React UI work | Paused by DEV-决策-031; not a dependency |
 | Current `ai-pm-frontend` source audit | Must be refreshed at activation |
 
-Frontend work that does not depend on backend endpoints may be scheduled after the design gates and explicit activation. API-dependent work and integration must wait for the accepted provider contract and available backend implementation. This Task does not create or activate DEV-TASK-176.
+Owner has explicitly authorized parallel frontend implementation. API-dependent UI and adapters may be developed provisionally against the DEV-TASK-176 PR #95 implementation candidate with all assumptions recorded. Final API conformance and real backend integration must wait for accepted provider contract, available backend implementation and Timeline ACL closure. This Task does not create or activate DEV-TASK-176.
 
 ## 9. Risk and rollback
 
@@ -132,7 +132,7 @@ Owner's explicit “我认为可以开发了 go” activates implementation with
 - implementation or source changes outside the Task scope in `Idevance/ai-pm-frontend`;
 - changes to backend, schema, API, migrations or protocols;
 - runtime/database/production data access or migration;
-- creating an implementation branch or PR in the frontend repository;
+- creating a pull request in the frontend repository (a dedicated implementation branch is within the current authorization);
 - merge, release or deployment.
 
 Activation was explicitly granted by the Owner on 2026-12-29. The activation-time baseline audit is recorded in `docs/reports/DEV-TASK-177-ACTIVATION-BASELINE-2026-12-29.md` in the frontend repository. This Owner instruction authorizes parallel frontend implementation; it does not mark every dispatch gate as satisfied. In particular, the provider-owned HTTP contract revision-6 blob `ba3af590…` remains pending Project Control/Owner review; the earlier accepted baseline blob `fae469d8…` is not silently replaced. The central IVP delta also remains PROPOSAL/DRAFT. The frontend adapter may be developed provisionally against the DEV-TASK-176 PR #95 implementation candidate, with all such assumptions recorded; no current V0.4 HTTP contract or central IVP acceptance is claimed. Real backend integration and final contract conformance remain gated on the required review/acceptance and backend ACL closure.
@@ -142,4 +142,7 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-27 | Project Control Session | Registered DEV-TASK-177 as Proposed / Not Authorized per Owner instruction; created governance Issue #71; no implementation authorization inferred | [Issue #71](https://github.com/Idevance/dev-ai-om/issues/71); dev-ai-om main registration commit |
+| 2026-12-29 | Owner | Explicitly authorized parallel frontend implementation: “我认为可以开发了 go”; task transitioned to In Progress / Owner Authorized, with contract acceptance and backend integration remaining separate gates | Issue #71 activation comment; activation baseline report in `Idevance/ai-pm-frontend` |
+| 2026-12-29 | Implementation | Delivered V0.4 API/list/workbench baseline and Subject lifecycle, Context Reference, Workspace and Execution initial-status UI on dedicated branch; validation not yet executed | [Result index](../../result/DEV-TASK-177/README.md); frontend branch `feat/dev-task-177-goal-chat-v04-vue3` |
+| 2026-12-29 | Implementation review | Added async navigation guards, visible Subject lifecycle controls, read-only action gates, source provenance, and corrected provisional DTO mismatches found against DEV-TASK-176 PR #95; exact-head CI unavailable | Frontend latest HEAD `97d9fa062c05be5e12fb9f6db09f4b5923bac2ca`; tests authored, not executed |
 
