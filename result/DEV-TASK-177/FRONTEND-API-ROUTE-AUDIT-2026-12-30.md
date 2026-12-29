@@ -138,11 +138,11 @@ The initial audit found 11 backend operations not called by the frontend baselin
 After the read-only audit, the V0.4 frontend branch received a bounded implementation follow-up:
 
 - Frontend branch: `feat/dev-task-177-goal-chat-v04-vue3`
-- Current HEAD at documentation update: `c18f94665c51852c4be5e0e45f5e7146264b51c4`
+- Current HEAD at documentation update: `8b34411766cc313be5ac9b8f3d147a07994eea95`
 - Added `createGoalV04` adapter for `POST /v1/pm/goal-chats/{gcid}/goals`.
 - Workbench now extracts the latest team-reply `metadata.goal_chat_envelope.goal_proposals` by walking all opaque Timeline pages, renders proposal fields, and only creates a Pending Goal after explicit user action. The separate edit and Confirm actions remain unchanged; no LLM proposal is automatically persisted or confirmed.
 - After a create error, the UI reloads Goals and checks for a newly-created record matching the proposal before permitting retry. If reconciliation read also fails, that proposal action is disabled for the current view to avoid a blind duplicate POST. The backend create endpoint has no idempotency key; this remains best-effort client reconciliation, not server idempotency.
-- Added API route test, Workbench explicit-action test, later-Timeline-page proposal regression test, and EN/zh-CN error messages.
+- Added API route test, Workbench explicit-action and response-loss reconciliation tests, later-Timeline-page proposal regression test, and EN/zh-CN error messages.
 - Validation: exact HEAD has no GitHub Actions run and no commit statuses. Vitest, typecheck, lint, formatting and build have not been executed; no runtime integration is claimed.
 
 The original static route audit remains valid as an implementation-to-implementation comparison. This follow-up does not change the provider-owned DRAFT contract or approve its route/DTO details.
@@ -153,4 +153,4 @@ The original static route audit remains valid as an implementation-to-implementa
 - Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` now adds `getSubjectCognitionV04(..., true)` and an explicit expand/collapse control in the Subject Domain Context drawer. Full content is fetched only after the user expands; request version guards prevent a late response from a previous Subject/GoalChat replacing current content.
 - Added API test for exact query route and Workbench test proving no full read occurs before explicit expansion. Tests are authored, not executed.
 - The provider's separate Domain Object detail route remains unresolved: the backend returns the same `ResolvedDomainObject` shape as list and exposes no separate detail body. Owner-confirmed UI spec §7.2B expects click-to-inspect full details; the frontend currently shows list summary only. Provider DTO/contract clarification is needed before the UI can fulfill that expectation without inventing detail.
-- Latest frontend HEAD at this follow-up: `c18f94665c51852c4be5e0e45f5e7146264b51c4`. No Actions run or commit status exists for this exact HEAD. Tests, typecheck, lint, formatting and build remain unexecuted.
+- Latest frontend HEAD at this follow-up: `8b34411766cc313be5ac9b8f3d147a07994eea95`. No Actions run or commit status exists for this exact HEAD. Tests, typecheck, lint, formatting and build remain unexecuted.
