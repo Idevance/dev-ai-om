@@ -135,3 +135,11 @@ No backend/schema/migration/protocol changes, database or production data access
 - Extended the Subject abolishment regression test to verify the archived child remains navigable after the successful operation, displays its read-only status and historical timeline, and disables the composer.
 - Test is authored but not executed; AC-UI-214 remains implemented pending test execution and real-backend lifecycle integration evidence.
 - See [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
+
+
+## Product route stale-response regression — 2026-12-30
+
+- Frontend branch advanced to `82d1d9d99666763999cacdd360e8630542b6c234` with a focused test for stale Product profile responses after route navigation.
+- Test authored but not executed. No exact-HEAD Actions run or commit status check exists; local Vitest/typecheck/lint/format/build remain pending.
+- This is frontend route-race regression coverage only. AC-UI-220 still requires basic server-side authorization evidence. DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**.
+- Details: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
