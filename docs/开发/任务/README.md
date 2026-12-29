@@ -428,3 +428,11 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 |---|---|---|---|
 | [DEV-TASK-180 — CUT 客户端 SDK 与 KB / ProjC CUT 消费实现（Idevance/congition）](DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Progress · Owner Authorized（仅 WP-A 设计前置）** — Owner 2026-12-28「授权」激活，Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)；授权范围仅 WP-A（CUT 客户端 SDK 设计说明、KB CUT 线路契约草案 `protocol/IVP-AI-PM-KB-CUT-001.md` Draft、独立评审请求）；实现 WP-B/C/D/E 待 WP-A 经独立评审 + Owner 批准后另行授权 | WP-A 设计候选产出 → 独立评审 → Owner 批准；之后才讨论 WP-B/C/D/E 实现授权 |
 | [DEV-TASK-181 — CUT 创建/分发与 AI 团队认知角色源码分析（Idevance/ai-pm）](DEV-TASK-181-CUT创建分发与认知角色源码分析-ai-pm.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Progress · Owner Authorized（仅 WP-A 设计前置）** — Owner 2026-12-28「授权」激活，Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)；授权范围仅 WP-A（CUT 领域对象与生命周期设计、认知角色源码分析出 CUT 草案设计、独立评审请求）；实现 WP-B/WP-C 待 WP-A 经独立评审 + Owner 批准后另行授权 | WP-A 设计候选产出 → 独立评审 → Owner 批准；依赖 DEV-TASK-180 的 CUT SDK（实现阶段接线） |
+
+## Product-level Visualizations & service-call graph — 2026-12-30
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-182 — 项目级 Visualizations 前端入口补齐（ai-pm-frontend）](DEV-TASK-182-Visualizations前端入口补齐.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Proposed · Not Authorized** — Owner 2026-12-30 会话确认补入口方向；登记不等于实施授权 | Owner 明确激活 → 刷新 ai-pm-frontend main 基线 → Graph 页签跳转/空错态/测试；不涉及后端 |
+| [DEV-TASK-183 — 产品级 Visualizations 服务调用图（AI-PM product scope）](DEV-TASK-183-产品级Visualizations服务调用图.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **Proposed · Not Authorized** — Owner 2026-12-30 会话确认产品级与统一代码方向；Phase A 设计先行，Phase B 另授权 | Owner 激活 → Phase A 设计候选 → 独立评审 → Owner 批准 → Phase B；复用 VizSpec/前端组件，AI-PM 自管 product scope，不改 artifact-service |
+| [DEV-TASK-184 — Artifact Service scope-free 分层改造（tenant + artifact_id）](DEV-TASK-184-ArtifactService-Scope-Free分层改造.md) | DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **Proposed · Not Authorized（条件性后续）** — 仅当产品级/其他上层必须复用 artifact-service 生成/版本管线且 Owner 明确激活才启动 | 激活前置 = DEV-TASK-183 Phase A 决策 + Owner 授权；先设计再实现，禁止向 artifact-service 添加 product_id |
