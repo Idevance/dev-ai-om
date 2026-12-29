@@ -215,7 +215,7 @@ The validation preflight established that the repository's `.github/workflows/ci
 
 - [PR #95](https://github.com/Idevance/ai-pm/pull/95), head `feat/dev-task-176-v04-greenfield-20261229` at `268665068fc32bc9ed68ebac6df12457628b3fcb`, base `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
 - PR state: OPEN / Draft / Unmerged. It is not approval to merge and does not satisfy independent review or Owner Acceptance.
-- Immediately after creation, GitHub Actions lookup returned no `pull_request` workflow runs for the exact head and the combined commit status remained empty. CI execution is therefore still **NOT RUN / NOT OBSERVED**, not PASS.
+- GitHub Actions subsequently registered exact-head Tiered CI Run [#52445111318](https://github.com/Idevance/ai-pm/actions/runs/52445111318) (run number 98), event `pull_request`, head `268665068fc32bc9ed68ebac6df12457628b3fcb`. The latest job check showed `Change impact triage` in progress; no result is yet available. CI is **IN PROGRESS**, not PASS.
 - No code or migration changed as part of opening the PR. The previously recorded source-level Timeline ACL gap remains open. No production DB, deployment, release, or RabbitMQ GoalChat integration was performed.
 
 The earlier statement in §14 that no implementation PR exists is superseded by this §15 record. Validation remains incomplete until exact-head CI and required database evidence are available.
