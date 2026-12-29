@@ -45,7 +45,7 @@
 - Unit tests are authored but **not executed** in this environment. No test, typecheck, lint, i18n/UI/token check or build pass is claimed.
 - Exact-head GitHub Actions lookup for earlier frontend HEAD `a32f83b77f383112db4c55107cec2548b69aac1b` returned no push workflow runs; frontend CI remains paused per repository `AGENTS.md`.
 - Provider HTTP revision-6 blob `ba3af590…` remains pending Project Control/Owner review. The earlier accepted baseline blob `fae469d8…` is not silently replaced. The current API adapter remains provisional against DEV-TASK-176 PR #95.
-- DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged. The former strict Timeline tenant ACL closure condition is superseded for DEV-TASK-177 by DEV-决策-036; real backend integration and final contract conformance remain gated by accepted contract and backend availability.
+- DEV-TASK-176 PR #95 remains OPEN / Draft / Unmerged. Basic server-side OwnerScope/resource-ownership isolation remains required under the clarified DEV-决策-036; dedicated DB roles, split credentials, comprehensive RLS or complex ACL architecture are not required. Real backend integration and final contract conformance remain gated by accepted contract and backend availability.
 - Pending user actions remain explicitly unavailable because the current provider projection does not expose a supported field/endpoint. No API was invented.
 - In-flight Execution state is enforced for the append response in the current session and can be manually refreshed. Full restoration/polling after reload remains a contract/UI gap; no cadence was invented.
 
@@ -55,7 +55,7 @@
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
-5. Reconcile the adapter against the accepted provider HTTP contract and run real backend integration only after contract acceptance and backend availability. Strict cross-tenant / dedicated tenant ACL closure is not a prerequisite under DEV-决策-036.
+5. Reconcile the adapter against the accepted provider HTTP contract and run real backend integration only after contract acceptance and backend availability. Basic server-side tenant isolation is required under DEV-决策-036; dedicated DB roles, split credentials, comprehensive RLS or complex ACL architecture are not prerequisites.
 6. Submit the branch for Project Control review and then Owner acceptance as separate gates.
 
 ## Boundaries
@@ -92,11 +92,20 @@ No backend/schema/migration/protocol changes, database or production data access
 
 ## Owner decision and independent verification update — 2026-12-30
 
-- Owner decision: [DEV-决策-036](../../docs/开发/决策/DEV-决策-036-内部软件跨租户访问与GoalChat权限验收口径-2026-12-30.md). Idevance is internal company software; strict cross-tenant isolation is not a default product requirement. Cross-tenant access alone is not a defect. Dedicated tenant ACL / database-role isolation and cross-tenant non-disclosure tests are not mandatory DEV-TASK-177 / AC-UI-220 gates.
+- Owner decision: [DEV-决策-036](../../docs/开发/决策/DEV-决策-036-内部软件跨租户访问与GoalChat权限验收口径-2026-12-30.md). Idevance is internal company software and requires basic tenant isolation: unauthorized cross-OwnerScope reads/writes must be rejected server-side. The implementation need not use dedicated DB roles, split credentials, comprehensive RLS, complex ACL hierarchies or high-assurance non-disclosure mechanisms.
 - This decision does not waive business correctness, API-contract conformance, or correct handling of service errors. It does not automatically mark AC-UI-220 PASS.
 - OwnerScope Product-first implementation: code/test commit `3640de46490a2154c70d1409a70301fefd319f95`; docs commit / current verified frontend HEAD `6571310f49d4e18d60e68ecf9884731514205f47`.
 - Independent verification: ACCEPT WITH CONDITIONS. The verifier reran 4 focused test files / 105 tests, typecheck, ESLint and Prettier successfully. No frontend code changes were made during verification.
 - Remaining condition F-01 (governance archive synchronization) is addressed by this update and the synchronized [UI AC traceability matrix](UI-AC-TRACEABILITY.md).
 - Remaining F-02 is the actual application route/context entry boundary: the verification found that the real Product route currently renders the legacy GoalChat view rather than the V0.4 ListView. This remains a product-scope clarification / possible separate route integration item; it is not a cross-tenant permission blocker.
-- AC-UI-220: OwnerScope decision gap is closed; strict cross-tenant isolation, 403/404 non-disclosure and dedicated tenant ACL closure are not required under DEV-决策-036. Keep the criterion Partial only while the actual route/context entry boundary or another explicitly scoped functional gap remains unresolved.
+- AC-UI-220: OwnerScope decision gap is closed; basic server-side OwnerScope/resource-ownership isolation remains required; dedicated DB roles, split credentials, comprehensive RLS and strict 403/404 non-disclosure are not required under DEV-决策-036. Keep the criterion Partial only while the actual route/context entry boundary or another explicitly scoped functional gap remains unresolved.
 - DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR creation, merge, release or deployment is implied by this governance update.
+
+
+## Owner clarification — DEV-决策-036 revised, 2026-12-30
+
+- Corrected interpretation: tenant isolation **is required**, but the implementation need not be high-assurance or over-engineered.
+- Unauthorized cross-OwnerScope reads/writes must be rejected by the server. Frontend OwnerScope derivation is not itself an authorization check.
+- No mandatory dedicated database roles, split DB credentials, comprehensive RLS, complex ACL hierarchy or strict 403/404 information-hiding regime.
+- AC-UI-220 remains **PARTIAL** until both the Product-context route boundary (F-02) and basic server-side allow/deny evidence are resolved. Mock-only tests do not prove live server enforcement.
+- This revision supersedes the earlier 2026-12-30 interpretation that cross-tenant access itself was acceptable without isolation.
