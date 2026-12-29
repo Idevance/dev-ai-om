@@ -219,3 +219,16 @@ The validation preflight established that the repository's `.github/workflows/ci
 - No code or migration changed as part of opening the PR. The previously recorded source-level Timeline ACL gap remains open. No production DB, deployment, release, or RabbitMQ GoalChat integration was performed.
 
 The earlier statement in §14 that no implementation PR exists is superseded by this §15 record. Validation remains incomplete until exact-head CI and required database evidence are available.
+
+## 16. CI failure triage and compile fix (2026-12-29)
+
+The first exact-head run [#52445111318](https://github.com/Idevance/ai-pm/actions/runs/52445111318) (run 98, initial HEAD `268665068fc32bc9ed68ebac6df12457628b3fcb`) exposed a compile error:
+
+- `crates/pm-application/src/goal_chat/orchestration.rs:1632`: use of `history` while the `run_single_member_task` parameter was named `_history` (around line 1510), producing Rust E0425.
+- `crates/pm-application/src/goal_chat/discussion.rs:1068`: unused `subject_id` binding warning.
+
+Both were corrected on the implementation branch:
+- `883243326d0ed86ec829d5e48f48539187006a3c`: rename `_history` to `history` in the member task signature.
+- `baf54fc17a8fd304904b021a037721c657ae2e90`: rename the unused tuple binding to `_subject_id`.
+
+The updated branch HEAD is `baf54fc17a8fd304904b021a037721c657ae2e90`. Exact-head PR CI run [#52445328437](https://github.com/Idevance/ai-pm/actions/runs/52445328437) (run 99) was created for this HEAD and was pending at the time of this record. Run 98 remains a failed historical run; its failure is not treated as current-head validation. No ACL/schema change was made in this fix.
