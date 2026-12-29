@@ -80,12 +80,12 @@ All paths below are resolved from the adapter's `base(goalChatId)` and `discussi
 
 ## 4. Backend operations not consumed by the current adapter — disposition
 
-The initial audit found 11 backend operations not called by the frontend baseline. Two are now consumed by follow-up work: Goal creation (§9) and full Subject cognition read (§10). Nine operations remain unconsumed:
+The initial audit found 11 backend operations not called by the frontend baseline. Two are now consumed by follow-up work: Goal creation (§9) and full Subject cognition read (§10). Eight operations remain unconsumed:
 
 | Backend operation | Current adapter status | Disposition |
 |---|---|---|
 | GET `.../discussions/{did}/context-references` | Not called | No separate call required: the unified Timeline already returns Context Reference entries and source metadata. |
-| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Owner-confirmed UI spec §7.2B requires click-to-inspect full details. The Domain Context data contract V0.1 §2.3 defines the authoritative object view fields as `ref`, `title`, `summary`, `lifecycle_status`, `authority_version`, `last_updated_at`, `availability`, and `unavailable_reason`, and specifies a shared resolution path for list and detail. The backend detail route returns the same `ResolvedDomainObject` projection as list; a separate detail DTO/field is not required by the cited contract. The remaining frontend question is whether the UI provides the required inspect interaction and presents the full existing authoritative field set. If not, that is a frontend interaction/presentation gap, not a provider DTO gap. Keep fixture/demo objects out of real business data. |
+| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | **Consumed** by `getDomainObjectV04` and the formal Domain Object Inspector. | Adapter encodes each reference segment and reads the existing `ResolvedDomainObject` projection; Inspector displays ref, title, summary, lifecycle, authority version, update time, availability and unavailable reason. No separate detail DTO/field is required. A focused adapter route test and Workbench interaction test are authored; execution pending. Demo fixtures remain excluded from real business data. |
 | POST `.../subjects/{sid}/domain-objects/activate` | Not called | No Activate action is defined in the Owner-confirmed HCI-01 UI V1.0 §7.2 or current DEV-TASK-177 AC matrix. Activate/Deactivate appears in a proposed visualization design only; keep out of current scope pending acceptance. |
 | POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Same disposition as Activate; not a current accepted UI action. |
 | GET `.../subjects/{sid}/activations` | Not called | The current list endpoint returns active Domain Object projections; separate activation snapshot is only needed if the proposed visualization/activation-state UI is accepted. |
@@ -165,3 +165,12 @@ The earlier wording in §4 and §10 that classified the absence of a separate Do
 - The backend detail route returning the same `ResolvedDomainObject` field set as list is therefore compatible with that documented data model. The actionable check is frontend behavior: whether an object can be selected and the Inspector exposes the complete existing authoritative view. Any missing interaction or display is a frontend gap.
 - Keep the distinct issue of unified Explorer collection membership/source semantics open: the complete Explorer object collection must not be conflated with the Subject activation list. Resolve its source/relationship contract separately if the current evidence does not establish it.
 - Figma demo identifiers/fixtures are examples only and must not be rendered as real business objects. Empty or unavailable provider data must be represented honestly.
+
+
+## AC-UI-217 formal Domain Object Inspector implementation follow-up — 2026-12-30
+
+- Frontend branch `feat/dev-task-177-goal-chat-v04-vue3` now adds `getDomainObjectV04(goalChatId, subjectId, ref)` using the existing GET route `/v1/pm/goal-chats/{gcid}/subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}`. Each path segment is URL-encoded independently.
+- The formal Domain Object list now has an explicit Inspect action. It fetches the selected object from the provider detail route and renders the full existing authoritative projection: reference, title, summary, lifecycle status, authority version, last-updated timestamp, availability and unavailable reason. It does not synthesize detail from Working Cognition or list summary.
+- Subject change and inspector close invalidate pending detail requests; a late response cannot replace the selected Subject's Inspector.
+- Added adapter route-encoding coverage and a Workbench interaction test. Both are authored but not executed. Typecheck, lint, formatting, full suite, build and live-backend integration remain pending.
+- This closes the source-level frontend inspect interaction gap. AC-UI-217 remains pending validation and runtime integration; no provider DTO gap is claimed.
