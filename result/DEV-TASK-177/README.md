@@ -6,8 +6,8 @@
 - Target repository: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3)
 - Base: `main@20c5ab8aebaa7b70d3773b1d164a0d9164f1b039`
-- Latest implementation HEAD: `a32f83b77f383112db4c55107cec2548b69aac1b`
-- Branch comparison: **119 commits ahead, 0 behind; 12 changed files**
+- Latest implementation HEAD: `bb477635709adc2531602c37ae03c93050978a3a`
+- Branch comparison: **126 commits ahead, 0 behind; 12 changed files**
 - Updated: 2026-12-29
 
 ## Delivered
@@ -22,6 +22,8 @@
 7. Subject Workspace projection for retained Outputs, source Discussion/source-message provenance, Goals and non-authoritative working cognition.
 8. Initial Execution status display; queued/running state disables further sends in-session and can be refreshed manually through the existing Execution detail endpoint. No timer cadence or streaming endpoint has been invented.
 9. Chinese/English locale entries and API, list, workbench and router tests.
+10. Explicit Goal confirmation from Subject Workspace via the provider `POST /goals/{goal_id}/confirm` operation; pending/confirmed state is reflected immediately after the provider response.
+11. Added typed API adapters and focused API tests for Goal confirmation and Output retention. The retain action is not exposed as a UI control yet: the current Workspace projection lists retained Outputs only, and no collection route for unretained Output drafts is available.
 
 ## Latest review/remediation slice
 
@@ -35,7 +37,7 @@
 ## UI acceptance traceability
 
 - Working matrix: [UI-AC-TRACEABILITY.md](UI-AC-TRACEABILITY.md).
-- Remaining gaps include Goal confirmation, Output retain/reference/adopt/handoff actions, full terminal-state presentation, complete Execution recovery/polling behavior, and several explicit tests. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
+- Remaining gaps include Output retain UI (provider endpoint exists but current Workspace projection lists retained Outputs only), Output reference/adopt/handoff UI, full terminal-state presentation, complete Execution recovery/polling behavior, and several explicit tests. The matrix distinguishes implemented, partial and unimplemented criteria; it is not an acceptance claim.
 
 ## Validation and integration status
 
@@ -48,7 +50,7 @@
 
 ## Remaining work
 
-1. Close the remaining UI matrix gaps: Goal confirmation, Output actions, terminal-state presentation, and full Execution recovery/polling behavior only where supported by an accepted contract.
+1. Close the remaining UI matrix gaps: Output action workflows (retain UI needs an unretained Output listing/projection; reference/adopt/handoff need exact supported semantics), terminal-state presentation, and full Execution recovery/polling behavior only where supported by an accepted contract.
 2. Complete accessibility and keyboard-navigation review, plus i18n/UI-token/static checks.
 3. Complete the remaining test matrix and add explicit tests for currently partial criteria.
 4. Run frozen install, typecheck, lint, unit tests, i18n/UI/token checks and production build in a real local environment when available.
