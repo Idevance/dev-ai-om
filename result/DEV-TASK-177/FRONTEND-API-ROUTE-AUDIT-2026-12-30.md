@@ -1,0 +1,129 @@
+# DEV-TASK-177 — GoalChat V0.4 frontend adapter / provider route audit
+
+- Date: 2026-12-30
+- Status: **READ-ONLY ROUTE AUDIT COMPLETE — CONTRACT DOCUMENTATION INCOMPLETE**
+- Frontend branch: `Idevance/ai-pm-frontend:feat/dev-task-177-goal-chat-v04-vue3`
+- Frontend HEAD: `ec5bf313be8b03f6d2ce0d4f1699321cd08697b6`
+- Frontend adapter: `apps/web/src/api/goalchat-v04.ts`, blob `3728d93b6a0e4ddd2699027a61567458b88f05e6`
+- Backend implementation reference: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`
+- Backend branch HEAD: `fe1697b5c8a2122b15d0322c524e5faf943bd258`
+- Backend router: `apps/pm-api/src/pm_goal_chat.rs`, blob `0cee3d0a63dcbea50799ac72a6ada03a1bc49731`
+- Provider-owned HTTP contract candidate: `result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md`, blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf`, status **DRAFT**
+- Central protocol: `protocol/IVP-AI-PM-HTTP-001.md`, blob `2314743e6f9dc2ba8d65414b8c93f9f0bd4c864f`, status **Existing implementation inventory / full route-level extraction pending**
+
+## 1. Executive result
+
+1. The V0.4 frontend adapter contains **33 HTTP operations**. Every operation's HTTP method and resolved path matches a route mounted by the DEV-TASK-176 greenfield backend branch. **No method/path mismatch was found** in this adapter-to-branch comparison.
+2. The previously questioned Output update route is present in that backend branch: `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}`. The frontend adapter uses the same method and path. The backend request DTO is `UpdateOutputRequest { title, content, maturity? }`, matching the frontend `UpdateOutputV04Request`. Its response is wrapped as `{ output }`, matching the adapter.
+3. The provider-owned HTTP contract candidate does **not** enumerate every retained route and DTO at route level. It describes several families only (GoalChat, Goal, Output, Workspace/Domain Context, cognition/refresh, discovery, Handoff, lifecycle, Execution). Therefore route existence/path compatibility is evidenced by the backend implementation branch, but complete approved-contract conformance cannot be claimed from the current DRAFT contract.
+4. The central IVP explicitly remains pending full route-level extraction. This audit supplies consumer-to-provider implementation evidence; it does not approve or amend the provider-owned contract.
+5. Backend `master` remains at `01018163477c9207749a06847404909e24c319ab` and its mounted router is the older Alpha surface. The V0.4 routes are on the DEV-TASK-176 greenfield branch, not yet on backend master. The frontend must not treat the branch-only routes as deployed/available in the master runtime.
+6. The frontend adapter does not expose every backend operation. Some omissions are intentional UI scope (for example, references are consumed through the unified timeline); the Goal create operation is a potential consumer-surface gap because the backend exposes it but this adapter and current Workbench import list do not.
+
+## 2. Frontend operation-to-backend route mapping
+
+All paths below are resolved from the adapter's `base(goalChatId)` and `discussionBase(goalChatId, discussionId)` helpers. “Match” means method and path are present in the DEV-TASK-176 backend router.
+
+| # | Frontend operation | HTTP route | Backend route | Result |
+|---:|---|---|---|---|
+| 1 | `createGoalChatV04` | POST `/v1/pm/goal-chats` | `create_goal_chat` | Match |
+| 2 | `listGoalChatsV04` | GET `/v1/pm/goal-chats?owner_scope_kind=&owner_scope_id=` | `list_goal_chats` | Match |
+| 3 | `getGoalChatV04` | GET `/v1/pm/goal-chats/{gcid}` | `get_goal_chat` | Match |
+| 4 | `listDiscussions` | GET `/v1/pm/goal-chats/{gcid}/discussions` | `list_discussions` | Match |
+| 5 | `getDiscussion` | GET `/v1/pm/goal-chats/{gcid}/discussions/{did}` | `get_discussion` | Match |
+| 6 | `listSubjects` | GET `/v1/pm/goal-chats/{gcid}/subjects` | `list_subjects` | Match |
+| 7 | `createSubject` | POST `/v1/pm/goal-chats/{gcid}/subjects` | `create_subject` | Match |
+| 8 | `confirmSubjectName` | PUT `/v1/pm/goal-chats/{gcid}/subjects/{sid}/name` | `set_subject_name` | Match |
+| 9 | `setSubjectPointer` (current direction) | PUT `/v1/pm/goal-chats/{gcid}/subjects/{sid}/current-direction` | `set_current_direction` | Match |
+| 10 | `setSubjectPointer` (final conclusion) | PUT `/v1/pm/goal-chats/{gcid}/subjects/{sid}/final-conclusion` | `set_final_conclusion` | Match |
+| 11 | `previewSubjectAbolition` | GET `/v1/pm/goal-chats/{gcid}/subjects/{sid}/abolish-preview` | `abolish_preview` | Match |
+| 12 | `abolishSubject` | POST `/v1/pm/goal-chats/{gcid}/subjects/{sid}/abolish` | `abolish_subject` | Match |
+| 13 | `discoverOutputsV04` | GET `/v1/pm/goal-chat-outputs/discover?q=&limit=` | `discover_outputs` | Match |
+| 14 | `getOutputV04` | GET `/v1/pm/goal-chats/{gcid}/outputs/{oid}` | `get_output` | Match |
+| 15 | `createOutputV04` | POST `/v1/pm/goal-chats/{gcid}/outputs` | `create_output` | Match |
+| 16 | `updateOutputV04` | PUT `/v1/pm/goal-chats/{gcid}/outputs/{oid}` | `update_output` | Match |
+| 17 | `retainOutputV04` | POST `/v1/pm/goal-chats/{gcid}/outputs/{oid}/retain` | `retain_output` | Match |
+| 18 | `listGoalsV04` | GET `/v1/pm/goal-chats/{gcid}/goals` | `list_goals` | Match |
+| 19 | `updateGoalV04` | PUT `/v1/pm/goal-chats/{gcid}/goals/{goal_id}` | `update_goal` | Match |
+| 20 | `confirmGoalV04` | POST `/v1/pm/goal-chats/{gcid}/goals/{goal_id}/confirm` | `confirm_goal` | Match |
+| 21 | `getSubjectWorkspace` | GET `/v1/pm/goal-chats/{gcid}/subjects/{sid}/workspace` | `get_workspace` | Match |
+| 22 | `listDomainObjectsV04` | GET `/v1/pm/goal-chats/{gcid}/subjects/{sid}/domain-objects` | `list_domain_objects` | Match |
+| 23 | `listCognitionRefreshesV04` | GET `/v1/pm/goal-chats/{gcid}/subjects/{sid}/cognition/refresh` | `list_cognition_refreshes` | Match |
+| 24 | `requestCognitionRefreshV04` | POST `/v1/pm/goal-chats/{gcid}/subjects/{sid}/cognition/refresh` | `request_cognition_refresh` | Match |
+| 25 | `listTimeline` | GET `/v1/pm/goal-chats/{gcid}/discussions/{did}/timeline?limit=&cursor=&kind=` | `list_discussion_timeline` | Match |
+| 26 | `getExecutionV04` | GET `/v1/pm/goal-chats/{gcid}/executions/{eid}` | `get_execution` | Match |
+| 27 | `appendDiscussionMessage` | POST `/v1/pm/goal-chats/{gcid}/discussions/{did}/messages` | `append_discussion_message` | Match |
+| 28 | `createContextReference` | POST `/v1/pm/goal-chats/{gcid}/discussions/{did}/context-references` | `create_context_reference` | Match |
+| 29 | `completeGoalChatV04` | POST `/v1/pm/goal-chats/{gcid}/complete` | `complete_goal_chat` | Match |
+| 30 | `cancelGoalChatV04` | POST `/v1/pm/goal-chats/{gcid}/cancel` | `cancel_goal_chat` | Match |
+| 31 | `listHandoffsV04` | GET `/v1/pm/goal-chats/{gcid}/handoffs` | `list_handoffs` | Match |
+| 32 | `createHandoffV04` | POST `/v1/pm/goal-chats/{gcid}/handoffs` | `create_handoff` | Match |
+| 33 | `markHandoffSubmittedV04` | POST `/v1/pm/goal-chats/{gcid}/handoffs/{handoff_id}/mark-submitted` | `mark_handoff_submitted` | Match |
+
+## 3. DTO / response spot checks
+
+| Operation | Frontend expectation | Backend implementation evidence | Assessment |
+|---|---|---|---|
+| Create Subject | `{ subject, subject_discussion_id, replay }` | Handler returns these three fields | Match |
+| List Subjects | `{ subjects }` | V0.4 handler returns `{ "subjects": subjects }` | Match |
+| List Discussions | direct `{ goal_discussion, subject_discussions }` | Handler returns the same two top-level fields | Match |
+| Get Discussion | `{ discussion }` | Handler wraps detail as `{ "discussion": view }` | Match |
+| Append Message | `{ message, execution, replay }` | Application outcome contains message/execution/replay | Match; request may omit metadata/attachments because backend defaults them |
+| Create Context Reference | `{ reference }` | Handler returns reference plus idempotent replay metadata | Compatible; frontend's reference model allows optional `existing` |
+| Create Output | `{ output }`; request includes source Subject/message IDs and content fields | Handler accepts `CreateOutputRequest` and wraps `output` | Shape compatible; final field constraints remain provider-contract documentation work |
+| Update Output | `{ output }`; request `title`, `content`, optional `maturity` | Backend `UpdateOutputRequest` has the same fields and wraps `output` | Match |
+| Subject Workspace | direct `{ outputs, cognition, goals }` | Handler returns these three top-level fields | Match |
+| Domain Objects | direct `{ objects, integrity }` | Handler returns these fields | Match |
+| Cognition Refresh | GET `{ items }`; POST `{ refresh }` | Handlers return `items` and `refresh`; POST status is 202 Accepted | Shape match; caller should continue to treat refresh as asynchronous |
+| GoalChat | `{ goal_chat }`; view has `goal_discussion_id`, owner scope and collaboration mode | V0.4 view exposes corresponding fields | Match on inspected fields |
+| Handoff | `{ handoff }` / `{ items }` | Handlers return those wrappers | Shape match on inspected fields |
+
+## 4. Backend operations not currently consumed by this adapter
+
+These operations exist on the DEV-TASK-176 backend branch but are not called by `goalchat-v04.ts`:
+
+| Backend operation | Current adapter status | Note |
+|---|---|---|
+| GET `.../discussions/{did}/context-references` | Not called | Timeline already returns reference entries; separate projection may remain unused intentionally. |
+| POST `.../goals` | No `createGoalV04` helper | Potential Goal creation capability gap; Workbench imports list/update/confirm only. Confirm against UI acceptance criteria before adding. |
+| GET `.../subjects/{sid}/domain-objects/{authority}/{object_type}/{object_id}` | Not called | Detail operation not currently consumed. |
+| POST `.../subjects/{sid}/domain-objects/activate` | Not called | Activation mutation not currently consumed. |
+| POST `.../subjects/{sid}/domain-objects/deactivate` | Not called | Deactivation mutation not currently consumed. |
+| GET `.../subjects/{sid}/activations` | Not called | Snapshot operation not currently consumed. |
+| GET `.../subjects/{sid}/cognition` | Not called | Workbench reads cognition from Subject Workspace. |
+| GET `.../subjects/{sid}/cognition/refresh/{refresh_id}` | Not called | Workbench lists refreshes; no per-refresh detail call. |
+| GET `.../executions/{eid}/assignments` | Not called | Member participation detail not currently consumed. |
+| POST `.../executions/{eid}/cancel` | Not called | Execution-level cancellation not currently consumed by this adapter. |
+| PATCH `.../collaboration-mode` | Not called | Creation supports collaboration_mode; no runtime mode-switch helper. |
+
+These are coverage observations, not automatic defects. Each needs mapping to an accepted HCI-01 acceptance criterion before implementation is added.
+
+## 5. Contract documentation gaps
+
+- Candidate §3.1–§3.8 explicitly documents the new Discussion/Subject V0.4 routes.
+- Candidate §1 only summarizes retained route families: GoalChat create/list/detail; Goal list/create/update/confirm; Output create/get/update/retain; discovery; Workspace/Domain Context/cognition/refresh; Handoff; GoalChat complete/cancel; Execution detail/assignments/cancel; collaboration-mode. It does not provide a complete exact path + request DTO + response DTO + status/error table for those families.
+- In particular, the Output update path exists in the DEV-TASK-176 implementation branch and matches the frontend adapter, but the current provider contract candidate does not spell out that exact route or DTO.
+- The contract candidate remains DRAFT. The Owner-accepted Backend baseline recorded in its header points to the older blob `fae469d8...`; this later candidate blob has not thereby become Owner-accepted.
+- Central `IVP-AI-PM-HTTP-001.md` §5 itself requires mapping frontend API calls to exact backend operations and capturing fields/nullability/status/error behavior before the protocol is considered complete.
+
+## 6. Version and integration boundary
+
+- Backend `master` HEAD at audit time: `01018163477c9207749a06847404909e24c319ab`. Its `pm_goal_chat.rs` router still contains the earlier Alpha endpoints (fork/select/subject messages), not the V0.4 Discussion routes.
+- V0.4 route compatibility above is against backend branch `fe1697b5...`, not backend master or a deployed environment.
+- This report does not claim backend branch merge, runtime availability, successful live requests, or API contract approval.
+
+## 7. Recommended next actions
+
+1. Have the provider-owned contract owner reconcile the route/DTO details from DEV-TASK-176 into the provider-owned contract and central IVP through the authorized governance process; do not edit the provider contract from the frontend task.
+2. Confirm whether Goal creation is in the accepted HCI-01 UI scope. If yes, add a typed `createGoalV04` adapter + UI/test; if no, record the exclusion against the relevant AC.
+3. Map the 10 other unconsumed backend operations to ACs and either explicitly mark them out of scope or add only those required by the accepted UI.
+4. Keep Output edit as implementation-route matched, but contract approval pending.
+5. Execute frontend tests/typecheck/lint/build against the exact frontend HEAD when a runnable environment is available. This route audit is static source comparison only.
+
+## 8. Non-actions
+
+- No frontend or backend code changed.
+- No backend branch was merged.
+- No PR was created or merged.
+- No release or deployment was performed.
+- No API request was made against a running environment.
