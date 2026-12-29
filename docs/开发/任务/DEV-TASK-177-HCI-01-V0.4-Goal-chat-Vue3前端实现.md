@@ -215,7 +215,7 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 
 ## 2026-12-30 follow-up — AC-UI-202 Goal proposal implementation
 
-- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `c18f94665c51852c4be5e0e45f5e7146264b51c4`.
+- Implemented on `Idevance/ai-pm-frontend` branch `feat/dev-task-177-goal-chat-v04-vue3`, current HEAD `8b34411766cc313be5ac9b8f3d147a07994eea95`.
 - Added `createGoalV04` for the provider `POST /v1/pm/goal-chats/{goal_chat_id}/goals` route.
 - V0.4 Workbench now scans provider-ordered opaque Timeline pages for the latest team reply, reads `metadata.goal_chat_envelope.goal_proposals`, and renders proposal fields in the Goal panel. The user must explicitly choose “Create as Goal”; this creates a Pending Goal. Existing edit and explicit Confirm actions remain separate. No LLM proposal is auto-persisted or auto-confirmed.
 - Retry behavior: because the provider create operation has no idempotency key, an errored POST triggers a Goal-list reconciliation and compares newly-seen Goal IDs plus all proposal fields. If a matching new Goal exists, it is adopted into the local projection; if reconciliation itself fails, the proposal action is disabled for the current view to avoid a blind retry. This is client-side best effort, not a server-side idempotency guarantee.
@@ -229,4 +229,4 @@ Activation was explicitly granted by the Owner on 2026-12-29. The activation-tim
 - The full response renders provider cognition notes and object summary/detail fields while retaining the non-authoritative authority marker/version. Subject/GoalChat request-version guards prevent stale full-content responses from replacing the active drawer.
 - Added API route test and Workbench test proving the full read is not called before explicit expansion. Tests are authored, not executed.
 - Remaining AC-UI-217 gap: Owner-confirmed UI spec §7.2B requires click-to-inspect formal Domain Object details. Current list projection is shown, but the provider detail route returns the same `ResolvedDomainObject` fields as list and exposes no separate detail body. This requires provider DTO/contract clarification; frontend must not infer detail from Working Cognition.
-- Current frontend HEAD: `c18f94665c51852c4be5e0e45f5e7146264b51c4`; exact HEAD has no Actions run/status. No test/typecheck/lint/build execution is claimed.
+- Current frontend HEAD: `8b34411766cc313be5ac9b8f3d147a07994eea95`; exact HEAD has no Actions run/status. No test/typecheck/lint/build execution is claimed.
