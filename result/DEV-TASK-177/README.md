@@ -118,3 +118,13 @@ No backend/schema/migration/protocol changes, database or production data access
 - Implementation branch: [feat/dev-task-177-goal-chat-v04-vue3](https://github.com/Idevance/ai-pm-frontend/tree/feat/dev-task-177-goal-chat-v04-vue3). Evidence: [implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
 - Validation remains pending: no local Vitest/typecheck/ESLint/Prettier/build or browser/real-backend E2E pass is claimed. AC-UI-220 remains Partial until basic server-side allow/deny evidence exists; this frontend route change alone does not prove authorization.
 - DEV-TASK-177 remains **IN PROGRESS — NOT COMPLETED**. No PR, merge, release or deployment was performed.
+
+
+## AC-UI-216 retained Output editing — 2026-12-30
+
+- Added frontend `updateOutputV04` adapter for the existing provisional PUT Output resource route and an explicit edit/save flow for retained Outputs in the active writable Subject Workspace.
+- The update payload is limited to title, content and current maturity. Provenance and source-message lineage are not editable from the UI.
+- Added zh-CN/en copy and a focused workbench test. Product route tests were also authored for V0.4 list mounting, Product-first scope and Product route parameter reload.
+- Tests have **not been executed**; local checkout is blocked by unavailable GitHub network access in this environment and no Actions run exists for the latest branch commit. Typecheck, lint, format and production build remain pending.
+- Output-level reference/adopt and unretained draft recovery remain open capability gaps; no API is invented for either.
+- Detailed evidence: [frontend implementation report](https://github.com/Idevance/ai-pm-frontend/blob/feat/dev-task-177-goal-chat-v04-vue3/docs/reports/DEV-TASK-177-PRODUCT-GOAL-CHAT-V04-ROUTE-INTEGRATION-2026-12-30.md).
