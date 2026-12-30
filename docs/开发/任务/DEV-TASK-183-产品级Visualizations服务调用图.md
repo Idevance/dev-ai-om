@@ -3,18 +3,21 @@
 - Task ID: `DEV-TASK-183`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW`（分阶段；Phase A 设计经独立评审 + Owner 批准后才进入 Phase B 实现）
-- Status: **In Progress**
-- Authorization: **Authorized（Phase A design only）— Owner 2026-12-30「那么可以执行了」激活 Wave 1；Phase B 实现未授权**
+- Status: **In Progress（Phase B 本地实现与验证完成，待独立评审/Owner 验收）**
+- Authorization: **Authorized（Phase A design + Phase B implementation）— Owner 2026-12-30「那么可以执行了」激活 Wave 1；Owner 2026-12-30「go」授权推进 Phase B 本地实现。禁止 push/PR/合并/部署/发布，未修改 artifact-service**
 - Last Updated: `2026-12-30`
 - Owner: Idevance Project Owner
 - Target repository: `Idevance/ai-pm`（primary）、`Idevance/ai-pm-frontend`（复用渲染/页面组件）；设计基线归 `Idevance/dev-ai-om`
-- Execution Links: None — not yet dispatched
+- Execution Links: `ai-pm master@3b54a714`（`feat(viz): add product-scoped service call graph API`，本地）；`ai-pm-frontend feat/dev-task-183-product-visualizations@1eafd33`（`feat(viz): add product service call graph view`，本地）— 均未 push/PR
 - Result Directory: `result/DEV-TASK-183/`
 - Related：既有项目级可视化实现（`ai-pm/migrations/0020_visualization_artifact.sql`、`ai-pm/migrations/0061_viz_artifact_service_ref.sql`、`ai-pm/apps/pm-api/src/viz_handlers.rs`、`ai-pm-frontend/apps/web/src/views/project/visualizations/VisualizationsView.vue`）；分层决策见本文件 §4 与 §9；条件性后续任务 [DEV-TASK-184](DEV-TASK-184-ArtifactService-Scope-Free分层改造.md)
 - Source baseline（2026-12-30 登记时实读）：
   - `Idevance/dev-ai-om` `main@866ebfda`
   - `Idevance/ai-pm` 本地快照 `feat/cognition-explorer-projc-bff@46806497f39f4e22f6785d1bb27ee6527b2c55ed`（非 master；激活时重新核验 master）
   - `Idevance/ai-pm-frontend` 本地快照 `feat/dev-task-177-goal-chat-v04-vue3@69b842148f4347d50e24a2b295af34bc82929dbb`（非 main；激活时重新核验 main）
+- Phase B 实施基线（2026-12-30 fetch/实施时）：
+  - `Idevance/ai-pm` `origin/master@ac8edfac` + 本地提交 `3b54a714`
+  - `Idevance/ai-pm-frontend` `origin/main@b47250a` + 独立 worktree `C:\projects\idevance\wt-dev-task-183-product-viz` 分支 `feat/dev-task-183-product-visualizations@1eafd33`（基于 origin/main，独立于 DEV-TASK-182 分支）
 
 ## 1. Objective
 
@@ -86,8 +89,8 @@ V1 目标是一个可读、可点、可溯源的**声明式/准静态服务调�
 
 ## 9. Authorization boundary
 
-- Authorized actions：仅限 Phase A 设计前置（现状核查、设计候选编写、整理独立评审请求）；Owner 2026-12-30「那么可以执行了」激活 Wave 1。
-- Prohibited actions：Phase B 未授权——不得写代码、迁移、改 API 或前端；不得修改 artifact-service；不得合并、部署、发布；不得将静态服务调用图声称为实时调用链。
+- Authorized actions：Phase A 设计前置 + Owner 2026-12-30「go」授权的 Phase B 本地实现（`ai-pm` 迁移/API/测试、`ai-pm-frontend` 产品页/入口/测试、证据归档）。
+- Prohibited actions：不得修改 artifact-service；不得 push/开 PR/合并/部署/发布；不得将静态服务调用图声称为实时调用链；Phase B 实现不等于设计已通过独立评审，也不等于 Owner 最终验收。
 - Authorization source：Owner 2026-12-30 会话确认产品级 Visualizations 方向与分层原则，并于「那么可以执行了」激活 Wave 1（仅 182 实现 + 183 Phase A 设计）。
 - Stop conditions：需要变更已确认分层（例如向 artifact-service 加 product scope）；产品级授权模型无法安全收敛；需要真实运行时 telemetry 或跨仓库协议变更。
 
@@ -98,13 +101,16 @@ V1 目标是一个可读、可点、可溯源的**声明式/准静态服务调�
 | 2026-12-30 | 控制会话 | 登记任务契约（Proposed / Not Authorized） | 本文件；dev-ai-om main 登记提交 |
 | 2026-12-30 | Owner | 「那么可以执行了」激活 Wave 1；授权 DEV-TASK-183 Phase A 设计前置 | Owner 会话指令 |
 | 2026-12-30 | 控制会话 | Phase A 设计候选 V0.1 交付（数据模型/API/授权/前端路由/服务调用图模型；基线与 OD 见文内） | [设计候选](../设计/产品级Visualizations-服务调用图-设计候选-V0.1.md)、[result/DEV-TASK-183/README.md](../../result/DEV-TASK-183/README.md) |
+| 2026-12-30 | Owner | 「go」授权推进 Phase B 本地实现 | Owner 会话指令 |
+| 2026-12-30 | 控制会话 | 完成 Phase B 本地实现：AI-PM `0087_product_visualizations.sql` + 产品级只读 API/内置服务调用图 + 授权隔离测试；ai-pm-frontend 产品导航/路由/服务调用图页 + G6/VizTracePanel 复用 + 边 metadata | `ai-pm master@3b54a714`、`ai-pm-frontend feat/dev-task-183-product-visualizations@1eafd33`；[result/DEV-TASK-183/README.md](../../result/DEV-TASK-183/README.md) |
 
 ## 11. Status log
 
 - 2026-12-30: Created as **Proposed / Not Authorized**。Owner 会话确认产品级 Visualizations 方向与统一 VizSpec/前端渲染、AI-PM 自管 product scope、artifact-service 不感知业务归属的分层原则；仅登记任务契约，未授权设计/代码实施。Actor：控制会话。
 - 2026-12-30: Owner「那么可以执行了」激活 Wave 1；Status → **In Progress**，Authorization → **Authorized（Phase A design only）**；Phase B 实现仍未授权。Actor：Owner。
 - 2026-12-30: 交付 Phase A 设计候选 V0.1（`docs/设计/产品级Visualizations-服务调用图-设计候选-V0.1.md`，DRAFT，待独立评审与 Owner 批准）：推荐 `viz.product_artifact` 独立 product scope 表 + `/v1/pm/products/{product_id}/visualizations/...` 只读 API + `require_product_member` 授权 + `/product/:productId/visualizations` 复用 G6/表格/溯源组件；V1 不依赖 artifact-service SeeCode/SVG；记录 OD-1…OD-5。未修改任何实现仓库。Actor：控制会话。
+- 2026-12-30: Owner「go」后进入 Phase B 本地实现并完成验证：AI-PM 新建 `viz.product_artifact`（迁移 0087），新增 `GET /v1/pm/products/{product_id}/visualizations/{slots,artifacts/{artifact_id},service-call-graph}`，以 `require_product_member` + tenant/product 归属校验（404 同形）；产品级 `service-call-graph` 优先读表、缺省回退内置声明式拓扑（source=builtin），采用方案 A 为 `VizEdge` 增加可选 `metadata`；前端新增产品工作区「服务调用图」导航与 `/products/:productId/visualizations` 页面，复用 `LiveGraphView` 显式 spec 模式/G6/表格降级/`VizTracePanel` 边详情。测试：后端产品 API 集成 3 passed、产品图单测 2 passed、既有 viz 迁移 7 passed；前端目标测试 29 passed + 既有 viz 组件回归 15 passed，typecheck/eslint 通过，i18n 命名空间对齐（hardcode 检查仍为存量 Button 注释失败）。未 push/PR/合并/部署，未改 artifact-service；独立评审与 Owner 验收尚未完成。Actor：控制会话。
 
 ## 12. Completion / closure
 
-未完成。Phase A 设计批准不等于 Phase B 实现授权；实现需单独激活与验收。
+未完成。Phase B 本地实现与验证已完成，但独立评审、Owner 验收与合并/部署均未完成；本文件不宣告任务完成。

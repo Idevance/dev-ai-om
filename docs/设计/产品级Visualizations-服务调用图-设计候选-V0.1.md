@@ -9,6 +9,11 @@
   - `Idevance/ai-pm` `master@4b606ec1`（本地源快照 `feat/cognition-explorer-projc-bff@46806497` 与相关路径无差异；激活实现时重新核验）
   - `Idevance/ai-pm-frontend` `main@ba44887`（DEV-TASK-182 实现分支 `feat/dev-task-182-visualizations-entry@d6ed533` 未合并，仅作入口现状参考）
   - `Idevance/artifact-service` `main@3737ce10f814a77106a454a4e6bd7a1ab4cc9272`（本地 ZIP 快照，无 `.git`）
+- Phase B 实现记录（2026-12-30，Owner「go」授权本地实现；**设计文档状态仍为 DRAFT，不替代独立评审/Owner 设计验收**）：
+  - 实现基线：`ai-pm origin/master@ac8edfac` + 本地提交 `3b54a714`；`ai-pm-frontend origin/main@b47250a` + 分支 `feat/dev-task-183-product-visualizations@1eafd33`（均未 push/PR）
+  - 采纳候选：独立 `viz.product_artifact`（迁移 `ai-pm/migrations/0087_product_visualizations.sql`）；OD-1 方案 A（`VizEdge.metadata` 可选扩展）；OD-3 只读 V1；OD-4 不依赖 SeeCode/SVG；产品路由落位为 `/products/:productId/visualizations`（沿用既有产品工作区 IA）。
+  - OD-2 实现口径：`GET .../visualizations/service-call-graph` 优先读 `viz.product_artifact` 最新行，缺省回退 AI-PM 内置声明式拓扑（`source=builtin`），不伪造示例数据；后续可用产品级存储行覆盖。
+  - 验证证据与残留限制见 `result/DEV-TASK-183/README.md`；独立评审、Owner 验收、合并/部署均未完成。
 
 ## 1. 结论摘要
 
