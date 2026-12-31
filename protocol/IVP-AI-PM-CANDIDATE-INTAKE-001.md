@@ -1,7 +1,7 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.8 — Phase-1 server-side Candidate Intake implemented in `Idevance/ai-pm`; implementation-level bindings recorded in §23; not activated, not Owner-accepted**
-- 版本：`0.2.8`
+- 状态：**Draft 0.2.9 — Phase-1 Candidate Intake 与 Phase-2 Handoff Receipt → CUT 草案入口在 `Idevance/ai-pm` 已实现；实现级绑定见 §23、§24；not activated, not Owner-accepted**
+- 版本：`0.2.9`
 - 创建/更新日期：`2026-12-31`
 - Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约见 §20（DEV-TASK-102），实现前源码核验见 §21（DEV-TASK-103）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
@@ -766,6 +766,87 @@ Owner 侧会话内直接下达的实现任务指令（未分配任务编号，�
 2. 机器可读 schema（provider-owned JSON Schema）与 CUT/Task/Cognition 后续
   阶段：不在 Phase-1（§20.7）。
 
+## 24. 阶段 2 实现级绑定记录（2026-12-31，Handoff Receipt → CUT 草案与确认入口）
+
+本节记录 `Idevance/ai-pm` 中已实现的 Phase-2 最小闭环：已受理的 handoff receipt
+可读取并生成 0..n 条既有 `cognition.cut` draft，用户在现有 CUT 流程中逐条确认。
+**协议仍是 Draft；未激活；未经 Owner 验收；不宣称 Task/WorkPackage/Run 创建，
+不自动确认、冻结或分发 CUT。** 实现依据为 Owner 侧会话内直接下达的实现任务指令
+（未分配任务编号，本节不伪造 DEV-TASK ID）。
+
+### 24.1 存储与来源绑定
+
+- Migration：`ai-pm/migrations/0092_candidate_intake_cut_draft_batch.sql`
+  （与本次实现一同提交于 `Idevance/ai-pm` `master`
+  `a39ab848c6eadb15fd93da8187ab1ca29a6bfbac`）。
+- 聚合表：`candidate_intake.cut_draft_batch`，以
+  `UNIQUE (tenant_id, receipt_id)` 实现同一 receipt 的生成批次幂等与并发仲裁；
+  `candidate_intake.cut_draft_link` 关联批次与既有 `cognition.cut`（按
+  `ordinal` 排序）。
+- 生成结果写入既有 `cognition.cut`，状态固定为 `draft`；不放宽
+  `cognition.cut` 既有确认/冻结守卫，不新增第二套 CUT 系统。
+- 实现级来源枚举：`source_kind = 'candidate_intake_handoff'`；
+  `source_ref` 含 `receipt_id`、`handoff_id`、`goal_chat_id`、
+  `owner_scope_kind`、`owner_scope_id`、`batch_id`、`ordinal`、
+  `contract_version`、`content_fingerprint`。该枚举与字段是本实现绑定，
+  `IVP-AI-PM-COGNITION-CUT-001`（Proposed）尚未冻结对应 wire/schema，
+  不宣称已获 CUT 协议 Owner 接受。
+
+### 24.2 服务端 API 与行为（实现级）
+
+- `GET /v1/pm/goal-chats/{goal_chat_id}/handoffs/{handoff_id}/cut-drafts`
+  读取已受理 receipt 的草案生成状态与 CUT 列表。
+- `POST /v1/pm/goal-chats/{goal_chat_id}/handoffs/{handoff_id}/cut-drafts`
+  触发从该 receipt 的不可变 `package_payload` 生成 CUT 草案。
+- 响应形状（实现级，尚未冻结）：
+  `{receipt, generation: {state: "not_generated" | "generated", generated_at}, items: [CutRecord]}`。
+- 授权：沿用阶段 1 的 Goal-chat 可见性校验与 Candidate Intake 精确 OwnerScope
+  规则；Project/Product 均要求 owning-Team active human membership；不可见、
+  跨租户或非成员返回 404，非 human 或非交互通道返回 403。
+- 错误语义：已受理但绑定不一致 → `409 candidate_intake_receipt_binding_mismatch`；
+  未受理（`prepared` 或中间态）→ `409 candidate_intake_receipt_not_accepted`；
+  模型未配置 → 503；上游生成失败 → 502。模型/生成失败不写库、不回滚已
+  `accepted` 的 receipt，可重试。
+- 受理与生成解耦：`mark-submitted` / Candidate Intake 的既有受理事务不变；
+  生成批次由独立请求触发。0 条草案是合法结果（批次 `generated`，`items: []`）；
+  重复/并发 POST 由唯一约束仲裁并返回既有结果，不重复调用模型、不产生重复 CUT；
+  重复请求不再重复落审计。
+- 确认路径：生成只产生 `draft`，绝不自动确认/冻结/分发；用户逐条确认仍走既有
+  `POST /v1/pm/cuts/{cut_id}/confirm` 的冻结与三服务分发流程。
+- 审计：仅首次成功生成批次写一条
+  `goal_chat_candidate_intake_cut_drafts_generated`；Project →
+  `governance.audit_log`，Product → `governance.tenant_audit_log`。
+
+### 24.3 前端入口（实现级）
+
+- Goal-chat V0.4 生命周期面板在 `accepted` handoff 记录增加「查看 / 生成 CUT
+  草案」入口，展示生成中、失败重试、0 条空状态与草案卡片，并提供逐条确认/放弃；
+  Product scope 提供前往产品资源页 CUT 列表的链接。
+- 产品资源页 `ResourceCutComposer` 将 `source_kind = candidate_intake_handoff`
+  且属于当前 Product 的 CUT 纳入现有列表/确认 UI，不新建独立 CUT 管理页。
+- 文案明确：已受理 ≠ CUT 已创建 ≠ CUT 已确认 ≠ 已分派；草案须由用户逐条确认。
+
+### 24.4 实现证据（已执行）
+
+- 后端基线：`Idevance/ai-pm` `master` @
+  `a39ab848c6eadb15fd93da8187ab1ca29a6bfbac`；migration 0092。
+- 实测：`pm-application --test handoff_cut_draft` 9/9；`pm-api --test
+  candidate_intake_cut_drafts` 5/5；`candidate_intake` 13/13；`pm-api --test
+  cut_api --test pm_goal_chat_s45` 4+5；`pm-api --lib cut_generation` 3/3。
+- 前端基线：`Idevance/ai-pm-frontend` `main` @ `7fcfec9`（含并发 shadcn Button
+  提交 `d75f98a`）；相关 vitest 85/85（GoalChatV04LifecyclePanel 7、
+  ResourceCutComposer 4、GoalChatV04WorkbenchView 74）；typecheck/eslint/
+  package boundaries/i18n 检查通过。
+
+### 24.5 尚余事项
+
+1. HTTP 协议 `IVP-AI-PM-HTTP-001` 目前未登记 `/v1/pm/cuts*` 路线；
+   阶段 2 新路由暂按本协议实现级绑定记录，HTTP 路由表统一登记待补。
+2. `IVP-AI-PM-COGNITION-CUT-001` 仍是 Proposed；`source_kind` 枚举与
+   `source_ref` 字段待 CUT 协议正式冻结时统一收敛。
+3. Task/WorkPackage/Run 创建与执行分派不在本次范围，尚未实现。
+
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.2.8 | 2026-12-31 | Phase-1 server-side intake implemented and recorded: `candidate_intake.handoff_receipt` aggregate (0091), server-authoritative JCS+SHA-256 fingerprint with sender-snapshot verification, Goal-chat mark-submitted wiring with two-phase accepted-state recovery, Project/Product owning-Team authorization with scope-specific atomic audit; idempotency/conflict/concurrency per §22.3 | 语义不变；物理绑定落定为实现证据；`goal_chat.handoff` 直接采用 prepared/accepted 两态，不做旧 submitted 兼容；未激活、未 Owner 验收 | Implementation session under direct Owner instruction (no task ID assigned); evidence: §23.6 test run on `ai-pm` commit `3cf5fa1cd` |
+| 0.2.9 | 2026-12-31 | Phase-2 minimal loop implemented and recorded: accepted receipt → 0..n `cognition.cut` drafts via `/v1/pm/goal-chats/{goal_chat_id}/handoffs/{handoff_id}/cut-drafts` (0092 batch/link), `source_kind = candidate_intake_handoff`, idempotent generation decoupled from intake, frontend Goal-chat entry and product resource CUT list integration; confirm/freeze/dispatch reuse existing CUT flow | 语义不变；阶段 2 路由/响应/来源枚举记录为未冻结实现级绑定；不改动阶段 1 receipt 语义；未自动确认/分发；未创建 Task/WorkPackage/Run；未激活、未 Owner 验收 | Implementation session under direct Owner instruction (no task ID assigned); evidence: §24.4 test run on `ai-pm` commit `a39ab848c` and `ai-pm-frontend` commit `7fcfec9` |
