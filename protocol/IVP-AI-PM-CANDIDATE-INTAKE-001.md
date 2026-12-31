@@ -1,8 +1,8 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.7 — minimum persistence aggregate and idempotency semantics designed; not activated, not implementation-ready**
-- 版本：`0.2.7`
-- 创建/更新日期：`2026-12-21`
+- 状态：**Draft 0.2.8 — Phase-1 server-side Candidate Intake implemented in `Idevance/ai-pm`; implementation-level bindings recorded in §23; not activated, not Owner-accepted**
+- 版本：`0.2.8`
+- 创建/更新日期：`2026-12-31`
 - Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约见 §20（DEV-TASK-102），实现前源码核验见 §21（DEV-TASK-103）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
 - 消费方负责人：Goal-chat（AI-PM System 内部独立领域模块）
@@ -644,3 +644,128 @@ Receipt 至少应保留至支持的幂等恢复窗口结束，并满足适用审
 Fingerprint 只证明包完整性与重试一致性，不证明 UI 展示与源消息语义对应（SEL-01）。Receipt 已存在时，重试读取仍不得绕过当前读取授权或泄露包内容。
 
 本节不授权代码、DTO、schema、migration、测试或运行时实现。DEV-TASK-104 完成仅代表设计候选形成；实现需独立授权。
+
+
+## 23. 阶段 1 实现级绑定记录（2026-12-31，Goal-chat → AI-PM 受理链路）
+
+本节记录 `Idevance/ai-pm` 中已实现的 Phase-1 服务端受理链路（Candidate Intake
+持久化受理、Receipt、幂等、审计与可信人授权校验）。**协议仍是 Draft；未激活；
+未经 Owner 验收；本节不宣称协议 enabled，不宣称 CUT/Task 能力。** 实现依据为
+Owner 侧会话内直接下达的实现任务指令（未分配任务编号，本节不伪造 DEV-TASK ID）。
+
+### 23.1 持久化聚合（对应 §20.5 / §22）
+
+- Migration：`ai-pm/migrations/0091_candidate_intake_receipt.sql`（与本次实现
+  一同提交于 `Idevance/ai-pm` `master` `3cf5fa1cd93075dd54cb1d077641b5fbfb0bbabe`）。
+- 表：`candidate_intake.handoff_receipt`（新 schema `candidate_intake`，表示
+  AI-PM Candidate Intake 权威；与 Goal-chat 领域 schema `goal_chat` 分离）。
+- 字段（§22.2 语义 → 物理列）：`id`(uuid PK, AI-PM 分配 receipt_id)、
+  `tenant_id`(uuid FK core.tenant)、`handoff_id`(uuid)、
+  `source_goal_chat_id`(uuid, 复合 FK → goal_chat.goal_chat)、
+  `owner_project_id`/`owner_product_id`(XOR CHECK + 复合 FK → core.project /
+  core.product 同租户锚)、`actor_principal_id`(uuid FK core.principal)、
+  `submit_operation`(text, CHECK 固定 `'submit_candidate_handoff'`)、
+  `contract_version`(text)、`content_fingerprint`(bytea, CHECK 32B)、
+  `package_payload`(jsonb, CHECK object)、`accepted_at`(timestamptz DEFAULT now())。
+- 唯一性仲裁（§22.3）：`UNIQUE (tenant_id, handoff_id)` +
+  `UNIQUE (tenant_id, id)`（供 goal_chat.handoff 复合 FK 引用）。不同租户可复用
+  同一 `handoff_id`；租户复合 FK + 应用层 tenant 过滤实现隔离。
+- Retention（§22.5）：Alpha 不设自动删除/归档；精确保留期限仍待 Owner 裁决。
+
+### 23.2 Fingerprint 实现（对应 §20.4）
+
+- 服务端权威指纹 `content_fingerprint` = SHA-256(RFC 8785 JCS canonical
+  envelope)，库 `serde_json_canonicalizer`（与现有 goal_chat fingerprint 惯例
+  一致）。envelope 覆盖全部语义绑定：contract 标识
+  `ai-pm-candidate-intake-submit-v1`、`submit_operation`、`tenant_id`、
+  `handoff_id`、`source_goal_chat_id`、`owner_scope_kind/id`、
+  `actor_principal_id`、`contract_version`、完整 `package_payload`。
+- 与 sender 指纹的映射：`goal_chat.handoff.fingerprint`（sender）=
+  SHA-256(JCS(package_snapshot))，仅证明 sender 快照完整性；受理前服务端复算
+  比对，不一致 → Conflict（快照防篡改校验）。`content_fingerprint`（server）
+  是幂等比较与受理凭据的权威指纹。SEL-01 边界不变。
+- payload 上限（实现级绑定）：序列化字节 ≤ 4 MiB（`MAX_PACKAGE_BYTES`），超限
+  Validation 拒绝，不受理。
+
+### 23.3 快照映射与校验（goal-chat-handoff-v1 → 逻辑包字段）
+
+- `contract` ≙ `contract_version`（必须 `goal-chat-handoff-v1`）；
+- `goal_chat_id` ≙ `source_goal_chat_id`（与行绑定一致）；
+- `owner_scope_kind` ≙ OwnerScope kind（与行 XOR 绑定一致）；
+- `selected_outputs` / `selected_goals` ≙ selected outcomes + candidate
+  materials + provenance（含 source_message_ids 与 discussion 引用；AI-PM 原样
+  保留，不重解释 Goal-chat 语义）；
+- selection evidence ≙ sender handoff 记录本身（不可变快照 + actor 绑定）。
+
+### 23.4 授权与受理事务（对应 §20.2/§20.3/§21）
+
+- 可信上下文：`pm_application::candidate_intake::TrustedHumanContext`，仅由
+  pm-api 适配层从 `AuthedPrincipal` 构造（与 `AuditActor` 同一信任模型）；
+  handler 先行 `require_human_decision_context`（interactive/off + 查库
+  `kind='human'`）。
+- 服务内独立 fail-closed 顺序：① 交互通道（auth_mode）→ ② 精确 OwnerScope
+  （Project：同租户未删除 + owning-Team active human membership；Product：
+  exact identity + `status='normal'` + owning-Team active human membership，
+  不依赖 `product_member` 角色）→ ③ actor 绑定（handoff.actor == ctx，非成员
+  已在 ② 以 404 拦截，不泄露存在性）→ ④ principal human/active 查库复验 →
+  ⑤ 幂等仲裁/插入（同事务）。
+- 受理 + scope 审计在同一数据库事务原子提交；commit 成功才返回 receipt
+  （§20.5）。授权并发/TOCTOU fencing 沿用 Owner 已确认的排除决策
+  （0076 记载 S0 V0.3 §8）：授权校验在受理事务内快照读完成，不加显式行锁；
+  replay 重新执行当前授权（AUTH-08）。
+- 审计路径（§22.4）：Project → `governance.audit_log`
+  （`pm_write::append_audit_with_after`）；Product → `governance.tenant_audit_log`
+  （`product::audit` helper 提升为 `pub(crate)` 复用；target 指 receipt，
+  product/scope 细节在 after_data）。action：`goal_chat_candidate_intake_accepted`
+  / `goal_chat_candidate_intake_replayed`；不复制候选包。
+
+### 23.5 Goal-chat 提交接线与恢复（对应 §20.6 / HCI G-6 §6.5）
+
+- REST `POST /v1/pm/goal-chats/{id}/handoffs/{hid}/mark-submitted` 升级为
+  Candidate Intake 触发（受控 in-process adapter；无独立服务/public endpoint/
+  service-JWT/grant store）。
+- 两阶段：阶段 A = intake 事务（receipt + audit 原子）；阶段 B =
+  `goal_chat::lifecycle::record_handoff_receipt` 单独事务把 handoff 落
+  `accepted` + `receipt_id`。阶段 B 未完成（中间态）由同 `handoff_id` 重试经
+  幂等 replay 恢复，唯一约束保证至多一份 receipt。阶段 A 失败 → 整体回滚，
+  handoff 保持可重试态，不返回虚假成功。
+- `goal_chat.handoff` 状态机（migration 0091）：新增 `receipt_id` 列，状态约束
+  由 0076 的 `prepared/submitted` 替换为 `prepared`（无 receipt）与 `accepted`
+  （`submitted_at` 与 `receipt_id` 均非空）两态；不保留旧 `submitted` 兼容态。
+  本仓库无存量业务数据，按 `ai-pm/AGENTS.md` 第 1 条直接采用新契约。
+- 幂等比较（§22.3）：actor、content_fingerprint、source_goal_chat_id、
+  owner_scope kind/id、contract_version 全部一致才返回原 receipt；任一不同 →
+  Conflict。并发首次提交依赖唯一约束，败者读取胜者并做同样绑定比较。
+- Goal-chat API 响应兼容：`{handoff, receipt}`（新增 `receipt` 对象与
+  `handoff.receipt_id` 字段；前端 mock 驱动的既有测试不受影响，i18n 新增
+  `goalchat.handoffState.accepted` 词条）。
+
+### 23.6 实现证据（已执行）
+
+- 仓库/基线：`Idevance/ai-pm` `master` @ `3cf5fa1cd93075dd54cb1d077641b5fbfb0bbabe`
+  （本次 9 个文件提交 `3cf5fa1cd`；前序会话遗留的 5 个测试文件未触碰、未提交）。
+- `cargo check --workspace`：通过。`cargo clippy -p pm-application -p pm-api`：
+  candidate_intake 相关告警清零。
+- `cargo test -p pm-application --test candidate_intake`：13/13 通过
+  （首次受理/重放/绑定冲突/并发唯一约束仲裁/跨租户隔离/非 interactive/非
+  human/inactive/成员撤销 fail-closed/Project Member Owner 责任行不授权/
+  Product owning-Team 规则与 tenant 审计/快照防篡改零写入/两阶段中间态恢复/
+  actor 不匹配不泄露）。测试库：本地 dev Postgres
+  （`aipm-dev-postgres`），`sqlx::test(migrations = "../../migrations")`，
+  migration 0091 已随测试实际应用。
+- `cargo test -p pm-api --test pm_goal_chat_s45`：5/5 通过（端到端：创建 →
+  complete → handoff → mark-submitted → accepted + receipt 幂等重放）。
+- Goal-chat 相关回归：`pm-application` 6 个 goal_chat 测试文件 64/64 通过；
+  `pm-api` `pm_goal_chat`/`pm_goal_chat_domain_context`/
+  `pm_goal_chat_member_team_ops`/`pm_goal_chat_s3` 共 14/14 通过。
+
+### 23.7 尚余事项
+
+1. Receipt/幂等恢复窗口的精确保留期限、payload 归档策略：仍待 Owner 裁决
+  （§22.5）。
+2. 机器可读 schema（provider-owned JSON Schema）与 CUT/Task/Cognition 后续
+  阶段：不在 Phase-1（§20.7）。
+
+| 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
+|---|---|---|---|---|
+| 0.2.8 | 2026-12-31 | Phase-1 server-side intake implemented and recorded: `candidate_intake.handoff_receipt` aggregate (0091), server-authoritative JCS+SHA-256 fingerprint with sender-snapshot verification, Goal-chat mark-submitted wiring with two-phase accepted-state recovery, Project/Product owning-Team authorization with scope-specific atomic audit; idempotency/conflict/concurrency per §22.3 | 语义不变；物理绑定落定为实现证据；`goal_chat.handoff` 直接采用 prepared/accepted 两态，不做旧 submitted 兼容；未激活、未 Owner 验收 | Implementation session under direct Owner instruction (no task ID assigned); evidence: §23.6 test run on `ai-pm` commit `3cf5fa1cd` |
