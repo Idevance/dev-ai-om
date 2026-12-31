@@ -19,6 +19,7 @@
   1. **权限 = 产品级开放**：Product 有效成员对该 Product 下任意关联 Project 的 PC / ProjC / KB 均可读取；允许**只读代码**以确认实际情况。
   2. 全部按建议执行：首期先做「自动上下文包」，受控只读轮只开 1 轮白名单；读取按请求用户重新授权；受控读取单独放行（不沿用旧 discovery 禁令）；「新增任务」按本候选 §6.3 定义。
   3. 注：上述指示的正式决策记录编号（`DEV-决策-XXX`）与 IV-ACCESS-001 修订待控制会话/独立任务落盘；本候选先按该指示书写。
+  4. **已落盘（2026-12-31）**：正式决策记录 = [DEV-决策-037](../开发/决策/DEV-决策-037-GoalChat-产品级认知只读访问裁决-2026-12-31.md)；规范修订 = `IV-ACCESS-001` §6 修订 1（R1-1…R1-8）；OD-1 读取线路 = `protocol/IVP-PC-SERVICE-001.md`、`protocol/IVP-PROJC-SERVICE-001.md`、`protocol/IVP-KB-SERVICE-001.md`（Draft 0.1.0，登记现有只读面，未经评审/批准）。
 - 来源基线（写入时）：`Idevance/dev-ai-om` main `58c6e94b`；现状证据来自只读源码核验（`Idevance/ai-pm` 本地工作树 `a39ab848c`，非主线钉住；评审时须重新钉精确 SHA）。
 
 ---
@@ -270,11 +271,11 @@
 
 | 编号 | 事项 | 处置建议 |
 |---|---|---|
-| OD-1 | 跨服务读取协议登记（预留位 `IVP-KB/PC/PROJC-SERVICE-001`）与请求用户委托 token 机制 | 另立协议设计任务；本候选只定义逻辑授权与校验 |
-| OD-2 | KB / PC / ProjC provider 读侧是否支持 user-scope 读 | 实现前核验；不支持则该 source 标 `user_delegation_unsupported` |
+| OD-1 | 跨服务读取协议登记（预留位 `IVP-KB/PC/PROJC-SERVICE-001`）与请求用户委托 token 机制 | **已落盘（2026-12-31）**：三份只读线路草稿 `IVP-PC/PROJC/KB-SERVICE-001` 0.1.0（登记 congition `f2172a7` 现有只读面；未经评审）；用户级委托仍为各文档 Q-1，待评审定案 |
+| OD-2 | KB / PC / ProjC provider 读侧是否支持 user-scope 读 | **已核验（2026-12-31）**：不支持——三服务 `auth.rs` 仅校验 Service JWT（`sub`/`aud`/`exp`）+ 可选 tenant，无用户身份；首期按 R1-7 在 AI-PM 侧授权，manifest 标注 |
 | OD-3 | 代码读取的权威归属（ai-pm 仓库存储 vs ProjC 仓库证据契约）与默认 ref 解析策略 | 建议默认解析为精确 commit 并记录；归属由独立设计裁决 |
 | OD-4 | 「未关闭」状态枚举（delivery 域） | 实现任务落枚举 |
-| OD-5 | Owner 2026-12-31 指示的正式决策记录编号与 IV-ACCESS-001 修订 | 控制会话/独立任务落盘 |
+| OD-5 | Owner 2026-12-31 指示的正式决策记录编号与 IV-ACCESS-001 修订 | **已落盘（2026-12-31）**：`DEV-决策-037` + `IV-ACCESS-001` §6 修订 1（R1-1…R1-8） |
 | OD-6 | 自动包与读取轮字符上限调参 | 实现任务定，不阻塞设计 |
 
 ---
