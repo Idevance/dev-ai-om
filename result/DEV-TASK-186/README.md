@@ -1,6 +1,6 @@
 # DEV-TASK-186 — Result Archive（认知只读线路协议 0.1.1 修订与审计证据）
 
-- Status: **In Review（修订草案与证据已产出，待定向复核 / Owner 批准）**
+- Status: **In Review（协议 0.1.1 已获独立复核 APPROVED — READY FOR IMPLEMENTATION；实现与测试交付已产出，待 Owner 验收 / 推送与 PR 授权）**
 - Owner: Idevance Project Owner
 - Created: 2027-01-01
 - 任务文件：[docs/开发/任务/DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md](../../docs/开发/任务/DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md)
@@ -17,6 +17,7 @@
 | [probe-tests/audit_probe_pc.rs](probe-tests/audit_probe_pc.rs) | PC 顺序/参数/游标探针（未写入 congition） | 2027-01-01 | 本目录 | 2 passed（`probe_pc_stage_order`、`probe_pc_ids_anchor_and_cursor_binding`） |
 | [probe-tests/audit_probe_projc.rs](probe-tests/audit_probe_projc.rs) | ProjC 顺序/标识/游标探针 | 2027-01-01 | 本目录 | 2 passed（`probe_projc_stage_order`、`probe_projc_ids_and_cursor_scope`） |
 | [probe-tests/audit_probe_kb.rs](probe-tests/audit_probe_kb.rs) | KB 顺序/`document_id` 文法/游标探针 | 2027-01-01 | 本目录 | 2 passed（`probe_kb_stage_order`、`probe_kb_document_id_grammar_and_cursor_binding`） |
+| [IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md](IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md) | 协议 0.1.1 落实交付报告：差异清单（D-1/D-2）、修改文件、逐协议符合性、测试清单与结果、G-01…G-12 状态、待裁 R-1…R-3、congition 分支与 HEAD | 2027-01-01 | `congition` 分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `6166942`；报告分支 `docs/dev-task-186-implementation-report` | 已产出；本地提交未推送、未开 PR；**实现交付 ≠ 合并授权** |
 
 ## 基线与验证摘要
 
