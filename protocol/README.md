@@ -2,7 +2,7 @@
 
 - 状态：**提议中的全仓库协议治理基线**
 - 负责人：Idevance 架构治理
-- 最后更新：2026-12-28
+- 最后更新：2027-01-01
 
 ## 目的
 
@@ -16,9 +16,12 @@
 - [IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md) — AI-PM ↔ PC 服务的 CUT 线路集成契约（预留/提交/终态回调/PC 发起 Task 请求）；**Approved 0.1.1**（2026-12-23），Active 待实现与双边验证。
 - [IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md) — AI-PM ↔ ProjC 服务的 CUT 线路集成契约；**Approved 0.1.0**（2026-12-25），批准≠实现授权。
 - [IVP-AI-PM-KB-CUT-001](IVP-AI-PM-KB-CUT-001.md) — AI-PM ↔ KB 服务的 CUT 线路集成契约（`/kb` 路由、无 anchor/project 维度、`ref_kind=cut|kb_document`）；**已批准 0.1.1**（2026-12-28 Owner 批准，[DEV-决策-033](../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-1；DEV-REVIEW-149 修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE，首轮发现全部 CLOSED；Active 待 §13 ②–④；批准 ≠ 实现授权）。
-- [IVP-PC-SERVICE-001](IVP-PC-SERVICE-001.md) — AI-PM ↔ PC 服务只读读取线路（锚点列举 / 对象列举 / 对象详情）；Draft 0.1.0（2026-12-31 起草，登记 `congition` main `f2172a7` 现有只读面）；未经评审、不构成批准或实现授权；Q-1…Q-8 未决（用户级委托、检索、revision↔commit、代码读取）。
-- [IVP-PROJC-SERVICE-001](IVP-PROJC-SERVICE-001.md) — AI-PM ↔ ProjC 服务只读读取线路（项目列举 / 对象列举 / 对象详情）；Draft 0.1.0（2026-12-31）；复用 PC 基线形状，Project 作用域；未经评审。
-- [IVP-KB-SERVICE-001](IVP-KB-SERVICE-001.md) — AI-PM ↔ KB 服务只读读取线路（Document 列举 / Document 详情）；Draft 0.1.0（2026-12-31）；复用 PC 基线形状，单仓单 Workspace 无 Product/Project 维度；未经评审。
+- [IVP-PC-SERVICE-001](IVP-PC-SERVICE-001.md) — AI-PM ↔ PC 服务只读读取线路（锚点列举 / 对象列举 / 对象详情）；Draft 0.1.0（2026-12-31 起草，登记 `congition` main `f2172a7` 现有只读面）；未经评审、不构成批准或实现授权；Q-1…Q-8 未决（用户级委托、检索、revision↔commit、代码读取）。（0.1.0 原文保留作审计对照；当前待审修订草案见 [IVP-PC-SERVICE-001 0.1.1](IVP-PC-SERVICE-001-0.1.1.md)，未批准）
+- [IVP-PROJC-SERVICE-001](IVP-PROJC-SERVICE-001.md) — AI-PM ↔ ProjC 服务只读读取线路（项目列举 / 对象列举 / 对象详情）；Draft 0.1.0（2026-12-31）；复用 PC 基线形状，Project 作用域；未经评审。（0.1.0 原文保留作审计对照；当前待审修订草案见 [IVP-PROJC-SERVICE-001 0.1.1](IVP-PROJC-SERVICE-001-0.1.1.md)，未批准）
+- [IVP-KB-SERVICE-001](IVP-KB-SERVICE-001.md) — AI-PM ↔ KB 服务只读读取线路（Document 列举 / Document 详情）；Draft 0.1.0（2026-12-31）；复用 PC 基线形状，单仓单 Workspace 无 Product/Project 维度；未经评审。（0.1.0 原文保留作审计对照；当前待审修订草案见 [IVP-KB-SERVICE-001 0.1.1](IVP-KB-SERVICE-001-0.1.1.md)，未批准）
+- [IVP-PC-SERVICE-001 0.1.1（修订草案）](IVP-PC-SERVICE-001-0.1.1.md) — PC 只读线路 Draft 0.1.1（2027-01-01 按 DEV-TASK-185 评审/审计结论修订：P0-01/03/04/05/06、P1-01…05、X-1…X-6）；**未评审、未批准**；0.1.0 原文保留于 `IVP-PC-SERVICE-001.md`。
+- [IVP-PROJC-SERVICE-001 0.1.1（修订草案）](IVP-PROJC-SERVICE-001-0.1.1.md) — ProjC 只读线路 Draft 0.1.1（2027-01-01 修订：P0-01/05/06、P1-01…05、X-1…X-6；关系图/代码读取/检索缺失显式标注）；**未评审、未批准**；0.1.0 保留于 `IVP-PROJC-SERVICE-001.md`。
+- [IVP-KB-SERVICE-001 0.1.1（修订草案）](IVP-KB-SERVICE-001-0.1.1.md) — KB 只读线路 Draft 0.1.1（2027-01-01 修订：P0-01/02/05/06、P1-01…05、X-1…X-6；含 KB 授权责任声明、`document_id` 文法与时间字段缺失标注）；**未评审、未批准**；0.1.0 保留于 `IVP-KB-SERVICE-001.md`。
 - [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.4（DEV-TASK-097/098/099/100/101）；Goal-chat 1.0 Alpha 为 AI-PM 内部独立领域模块，不是独立微服务；用户委托与 OwnerScope 授权保留；未启用、未 implementation-ready。
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM 后端 HTTP API 与前端消费者清单。

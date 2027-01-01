@@ -436,3 +436,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | [DEV-TASK-182 — 项目级 Visualizations 前端入口补齐（ai-pm-frontend）](DEV-TASK-182-Visualizations前端入口补齐.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized（bounded）** — Owner 2026-12-30「那么可以执行了」激活；仅限 `ai-pm-frontend` 前端入口实现/验证 | 刷新 ai-pm-frontend main 基线 → Graph 页签跳转/空错态/测试；不涉及后端 |
 | [DEV-TASK-183 — 产品级 Visualizations 服务调用图（AI-PM product scope）](DEV-TASK-183-产品级Visualizations服务调用图.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Progress · Authorized（Phase A design only）** — Owner 2026-12-30「那么可以执行了」激活 Wave 1；Phase B 未授权 | Phase A 设计候选 → 独立评审 → Owner 批准 → Phase B 另授权；复用 VizSpec/前端组件，AI-PM 自管 product scope，不改 artifact-service |
 | [DEV-TASK-184 — Artifact Service scope-free 分层改造（tenant + artifact_id）](DEV-TASK-184-ArtifactService-Scope-Free分层改造.md) | DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **Proposed · Not Authorized（条件性后续）** — 仅当产品级/其他上层必须复用 artifact-service 生成/版本管线且 Owner 明确激活才启动 | 激活前置 = DEV-TASK-183 Phase A 决策 + Owner 授权；先设计再实现，禁止向 artifact-service 添加 product_id |
+
+## 认知只读线路协议 0.1.1 修订 — 2027-01-01
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据](DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md) | DOCUMENTATION + VALIDATION | **In Review · Authorized（bounded）** — Owner 2027-01-01 转交 DEV-TASK-185 审计结论并指示「可直接交给开发执行」；仅限独立修订分支（`docs/dev-task-186-protocol-audit-0.1.1`，基线 `5bd335ee`）上的协议修订草案与证据；未改 main、未合并 | 定向复核 → Owner 批准 0.1.1 → 另行授权实现；P0-05 的非空 `unreadable` 测试缺口 G-04 待裁定 |
+

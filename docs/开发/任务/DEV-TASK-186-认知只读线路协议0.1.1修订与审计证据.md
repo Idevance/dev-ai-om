@@ -1,0 +1,54 @@
+# DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据
+
+- Status: **In Review**（修订草案与证据已产出，待定向复核 / Owner 批准）
+- Authorization: **Authorized（bounded）** — Owner 于 2027-01-01 转交 DEV-TASK-185 评审/审计结论并指示「可直接交给开发执行」；范围仅限在独立修订分支修订三份协议、产出审计证据与测试证据
+- Type: **DOCUMENTATION + VALIDATION**（协议修订 + 源码/测试取证；不修改服务代码）
+- Owner: Idevance Project Owner
+- Created: 2027-01-01
+- Last Updated: 2027-01-01
+- Execution Links: 分支 `docs/dev-task-186-protocol-audit-0.1.1`（基线 `dev-ai-om@5bd335ee`）；源码取证基线 `congition@f2172a77c42bfe469c47617b61c996899475805c`
+- 输入：[DEV-REVIEW-169 独立评审报告（审计结论原文归档）](../评审/DEV-REVIEW-169-认知只读线路协议与Product级只读授权-独立评审-请求-2027-01-01.md)；[审计结论归档](../../../result/DEV-TASK-185/DEV-REVIEW-169-独立评审报告-2027-01-01.md)；[DEV-TASK-185](DEV-TASK-185-认知只读线路协议独立评审与批准准备.md)
+- 结果归档：[result/DEV-TASK-186/README.md](../../../result/DEV-TASK-186/README.md)；[审计证据 PROTOCOL-AUDIT-EVIDENCE-0.1.1](../../../result/DEV-TASK-186/PROTOCOL-AUDIT-EVIDENCE-0.1.1.md)
+- 关联：[DEV-决策-037](../决策/DEV-决策-037-GoalChat-产品级认知只读访问裁决-2026-12-31.md)；[IV-ACCESS-001](../../治理/决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)（§6 修订 1）
+
+## 1. Objective
+
+按 DEV-TASK-185 评审/审计结论，修订 `IVP-PC-SERVICE-001` / `IVP-PROJC-SERVICE-001` / `IVP-KB-SERVICE-001` 只读线路协议为 Draft 0.1.1（保留 0.1.0 原文），并提交源码与协议逐项对应的审计证据、P0 逐项 PASS/FAIL、P1 处置说明。
+
+## 2. Scope
+
+1. 以 `congition@f2172a77c42bfe469c47617b61c996899475805c` 源码只读核对与运行测试为取证，修订三份协议为 Draft 0.1.1（新文件，不覆盖 0.1.0）。
+2. 产出 `result/DEV-TASK-186/PROTOCOL-AUDIT-EVIDENCE-0.1.1.md`：P0-01…P0-06 逐项 PASS/FAIL + 源码位置 + 测试证据；P1-01…P1-05 处置；八项审计范围证据（路由、身份验证、授权、错误处理、数据读取、数据标识、测试覆盖、能力缺失）；额外更正 X 项；测试缺口 G 项。
+3. 将审计结论原文归档为 `result/DEV-TASK-185/DEV-REVIEW-169-独立评审报告-2027-01-01.md`，更新索引。
+4. 归档运行时探针测试源码于 `result/DEV-TASK-186/probe-tests/`（不写入 congition 仓库）。
+
+## 3. Non-goals
+
+- 不修改 `main`、不合并、不推送合并请求；不修改 `5bd335ee` 与 0.1.0 原文文件；
+- 不修改 `congition` 任何分支、提交或工作树文件（探针仅在临时 detached worktree 运行后移除）；
+- 不批准协议（批准权归 Owner）；不进入实现、不修改服务代码；
+- 不重新设计 `IV-ACCESS-001` 修订 1、`DEV-决策-037` 或设计候选 V0.1。
+
+## 4. 交付物与验收
+
+| 编号 | 交付物 | 判据 | 状态 |
+|---|---|---|---|
+| D-1 | `protocol/IVP-PC-SERVICE-001-0.1.1.md` | PC P0-01/03/04/05/06 与 P1-01…05 已按源码修订；0.1.0 原文未改 | 已产出 |
+| D-2 | `protocol/IVP-PROJC-SERVICE-001-0.1.1.md` | ProjC P0-01/05/06 与 P1-01…05 已修订；关系图缺失显式标注 | 已产出 |
+| D-3 | `protocol/IVP-KB-SERVICE-001-0.1.1.md` | KB P0-01/02/05/06 与 P1-01…05 已修订；含责任声明原文；时间字段缺失显式标注 | 已产出 |
+| D-4 | `result/DEV-TASK-186/PROTOCOL-AUDIT-EVIDENCE-0.1.1.md` | P0 逐项 PASS/FAIL（6/6 PASS，测试缺口显式标注）；P1 逐项处置；八项审计证据；测试名称/结果/未覆盖；能力缺失清单 | 已产出 |
+| D-5 | `result/DEV-TASK-186/probe-tests/*.rs` | 探针测试源码与运行结果可复现 | 已产出（6/6 passed） |
+| D-6 | 索引更新（protocol README、catalog §3、评审 README、任务 README、result README） | 0.1.1 指向清晰、0.1.0 仍可检索、状态均为未批准 | 已产出 |
+
+**验证证据：** congition 基线工作树现有单元测试 317 项 + 读契约测试 15 项全部通过；本交付探针 6 项全部通过（命令与结果见证据文档 §3.7）。
+
+## 5. 授权边界与门禁
+
+- 本任务只授权文档修订、源码只读核对与临时工作树测试；**不授权**修改服务代码、批准协议、合并或部署。
+- 流程位置：评审/审计结论转交 → 本任务（0.1.1 修订草案 + 证据）→ 定向复核 → Owner 批准 → 另行授权实现。
+
+## 6. 状态日志
+
+| 日期 | 变更 | 证据 |
+|---|---|---|
+| 2027-01-01 | 注册并执行：自 `5bd335ee` 切出 `docs/dev-task-186-protocol-audit-0.1.1`；完成三份 0.1.1、审计证据、探针测试与索引更新；状态 → In Review | [result/DEV-TASK-186/README.md](../../../result/DEV-TASK-186/README.md) |
