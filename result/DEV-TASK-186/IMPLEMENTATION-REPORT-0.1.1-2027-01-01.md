@@ -17,15 +17,15 @@
 
 ## 1. 实现差异清单（基线实现 vs 0.1.1 协议）
 
-逐条对照三份 0.1.1 协议与基线源码（`pc-service/src/read.rs`、`projc-service/src/read.rs`、`kb-service/src/read.rs`、三服务 `auth.rs`、`server.rs`、`cognition-fs/src/{list,glob,walk,cursor,revision}.rs`）后，**实际实现偏差只有 1 处已修正、1 处协议文本与实现不一致（未改代码，上报待裁）**；其余条款基线实现已一致，本次以永久自动化测试固化。
+逐条对照三份 0.1.1 协议与基线源码（`pc-service/src/read.rs`、`projc-service/src/read.rs`、`kb-service/src/read.rs`、三服务 `auth.rs`、`server.rs`、`cognition-fs/src/{list,glob,walk,cursor,revision}.rs`）后，**实际实现偏差只有 1 处已修正（D-1）、1 处协议文本与实现不一致（D-2）**；D-2 经 Owner 2027-01-01 裁定按 R-2=A 以 KB 协议 0.1.2 勘误草案解决（不动实现）；其余条款基线实现已一致，本次以永久自动化测试固化。
 
 | 编号 | 协议条款 | 协议要求 | 基线实现（`f2172a77`） | 判定 | 处置 |
 |---|---|---|---|---|---|
 | **D-1** | ProjC §5.2 项目列举 | `projects` 为 `projects/` 下的**目录名**（并过滤不满足 `ProjectDirName::parse` 的名字） | `ProjectRegistry::list_on_disk`（`topo/project.rs` L201-219）列出 `projects/` 下**所有** UTF-8 名称，不区分文件/目录：普通文件会被列为 Project；随后按该名读取时 `ProjectDirectory::open` 失败返回 **500**，而不是 §7.2 的 `PROJECT_NOT_FOUND` 404 | **实现偏差** | **已修正**：`list_on_disk` 仅保留 `file_type().is_dir()` 的条目（非目录/中途消失条目跳过）。新增单测 `list_on_disk_contains_only_directories` 与合同测试 `project_list_contains_only_directories` |
-| **D-2** | KB §5.4 边界 | "`documents/` 不存在时直接返回空页，**不校验游标**" | `cognition-fs::glob` 在检查字面前缀存在性**之前**先解封 cursor（`glob.rs` L105-111 → L115-126）。因此 `documents/` 不存在时：不带 cursor → 200 空页（与协议一致）；带无效 cursor → **400 `VALIDATION_FAILED`**（`invalid cursor: cursor prefix not recognized`），并非 200 空页。PC/ProjC 的 `list` 顺序相反（先 `validate_rel` 再解封游标，`list.rs` L94-124），故其"空目录忽略游标"成立 | **协议文本与实现不一致**（实现先验签游标；差异仅限"缺目录 + 带无效 cursor"组合） | **未改实现、未改协议**。按任务要求"不修改已批准协议迁就实现；发现协议问题单独报告并暂停相关实现"上报：需要 Owner/协议方裁定是修订 KB §5.4 文本（勘误），还是另立 `cognition-fs` 任务调整 `glob` 的检查顺序。实测证据见 §7 R-2 |
+| **D-2** | KB §5.4 边界 | "`documents/` 不存在时直接返回空页，**不校验游标**" | `cognition-fs::glob` 在检查字面前缀存在性**之前**先解封 cursor（`glob.rs` L105-111 → L115-126）。因此 `documents/` 不存在时：不带 cursor → 200 空页（与协议一致）；带无效 cursor → **400 `VALIDATION_FAILED`**（`invalid cursor: cursor prefix not recognized`），并非 200 空页。PC/ProjC 的 `list` 顺序相反（先 `validate_rel` 再解封游标，`list.rs` L94-124），故其"空目录忽略游标"成立 | **协议文本与实现不一致**（实现先验签游标；差异仅限"缺目录 + 带无效 cursor"组合） | **未改实现、未改 0.1.1 协议**。按任务要求上报；Owner 2027-01-01 裁定 **R-2=A**：以 **KB 0.1.2 勘误草案（E-1，§5.4 文本勘误）** 解决，不动实现、不改已批准 0.1.1 原文；草案见 [IVP-KB-SERVICE-001 0.1.2](../../protocol/IVP-KB-SERVICE-001-0.1.2.md)，评审请求 [DEV-REVIEW-170](../../docs/开发/评审/DEV-REVIEW-170-KB只读线路0.1.2勘误草案-定向复核-请求-2027-01-01.md)。实测证据见 §7 R-2 |
 | 其余条款 | 三份协议 §4/§5/§6/§7 | 路由与参数白名单、执行顺序 S0–S7、错误码与 HTTP 状态、`unreadable` 透传、KB `document_id` 文法、游标绑定 `limit`/Workspace、`revision` 语义、空 `allowed_tenants`、`scan_truncated`、各 404/400/401/403/405/500 路径 | 逐条对照一致 | 一致 | 不修改代码；新增永久测试固化（见 §4、§5） |
 
-> 说明：`FeError::InvalidCursor`（内部枚举）在三服务均映射为 HTTP 400 `VALIDATION_FAILED`，`message` 以 `invalid cursor:` 开头——这是 0.1.1 协议 §7.2 的规定。任务说明三.5 写作"返回 `INVALID_CURSOR` 400"，与已批准协议的公开错误码不一致，见 §7 R-1。
+> 说明：`FeError::InvalidCursor`（内部枚举）在三服务均映射为 HTTP 400 `VALIDATION_FAILED`，`message` 以 `invalid cursor:` 开头——这是 0.1.1 协议 §7.2 的规定。任务说明三.5 写作"返回 `INVALID_CURSOR` 400"，与已批准协议的公开错误码不一致，见 §7 R-1。Owner 2027-01-01 裁定 R-1=A：维持协议 `VALIDATION_FAILED`，不新增公开错误码 `INVALID_CURSOR`（仅指内部枚举）。
 
 ---
 
@@ -99,7 +99,7 @@
 | §5.2 页内任一文档非法 → 列表 500；详情全量扫描 0/1/≥2 | L196-212、L252-317 | 既有 `empty_corpus_is_explicit_and_invalid_documents_fail_closed`（列表 500、重复 id 详情 500）；★ `detail_scan_fails_closed_when_any_document_is_invalid`（无关坏文档使合法文档详情 500） | ✅（G-12 闭合） |
 | §5.3 `revision` `rkfs1-` 不透明标识；无 `created_at`/`updated_at` | L300-309 | 既有测试断言 `revision` 非空、路径来自扫描；代码核对摘要/详情不含时间字段 | ✅（能力缺失保持显式缺失） |
 | §5.4 游标绑定单 Workspace、`glob`+模式、`limit`；失效 400 invalid cursor | L178-189；`glob.rs` L103-111 | ★ `cursor_is_bound_to_limit`（换 limit → 400 `invalid cursor:`；同 limit 回放 200） | ✅（G-06 部分：`limit` 绑定闭合；单 Workspace 无跨实例场景） |
-| §5.4 `documents/` 不存在空页分支"不校验游标" | **不一致（D-2，仅带无效 cursor 时）** | 临时探针（已移除，不提交）：缺 `documents/` + `cursor=not-a-real-cursor` → 400 `{"error":{"code":"VALIDATION_FAILED","message":"invalid cursor: cursor prefix not recognized","retryable":false}}`；无 cursor → 200 空页 | ⚠️ **待裁**（见 §7 R-2） |
+| §5.4 `documents/` 不存在空页分支"不校验游标" | **不一致（D-2，仅带无效 cursor 时）** | 临时探针（已移除，不提交）：缺 `documents/` + `cursor=not-a-real-cursor` → 400 `{"error":{"code":"VALIDATION_FAILED","message":"invalid cursor: cursor prefix not recognized","retryable":false}}`；无 cursor → 200 空页 | ✅ **已裁 R-2=A**：协议勘误（KB 0.1.2 E-1，§5.4），实现与测试不变（见 §7.1） |
 | §5.5 顺序 S0–S7 | L75-144、L237-317 | ★ `stage_order_and_query_parameters_match_the_protocol` | ✅ |
 | §6.1 四层边界；空 `allowed_tenants` 不校验；KB 责任声明 | `auth.rs` L150-179 | 既有 `health_is_unauthenticated_and_surface_is_fail_closed`；★ `stage_order_...`（`unknown-svc` 403、空名单）；★ `empty_allowed_tenants_skips_tenant_scope_check` | ✅（G-11 闭合） |
 | §7.2 错误码表 | `read.rs` L520-534；`auth.rs` L32-61 | 既有 + ★ 新增测试断言 code/status | ✅ |
@@ -195,32 +195,29 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 | G-04 | 非空 `unreadable` 透传（三服务） | **CLOSED** | PC/ProjC `unreadable_entries_from_cognition_fs_are_passed_through`；KB `unreadable_entries_from_the_walk_are_passed_through`（非 UTF-8 文件名，Windows/Unix 均可运行）。残留：`unreadable` 的其它来源（扫描期消失条目、不可检视目录、目录名超限）未逐一构造，但共享同一透传字段 `page.unreadable`，无分支逻辑 |
 | G-05 | KB `scan_truncated = true` | **CLOSED（深度上限分支）** | KB `scan_truncated_is_reported_when_the_walk_hits_the_depth_cap`（64 层目录链触发 `depth_cap_reached` → `scan_truncated=true`、`next_cursor=null`）。未构造：>20,000 条目触发 `ceiling_reached` 分支（该分支会有 `next_cursor`；成本高，未纳入本任务）；两分支共用同一 `scan_truncated = ceiling_reached \|\| depth_cap_reached` 表达式（`glob.rs` L182） |
 | G-06 | 游标与 `limit` 绑定、跨 Workspace 拒绝 | **CLOSED（PC/ProjC/KB `limit` 绑定；PC 跨锚点；ProjC 跨 Project）** | 三服务 `cursor_*` 测试；KB 只有单 Workspace，不存在跨实例场景；跨进程/重启/多副本无法在单进程测试中构造（依赖每 Workspace 密钥，源码 `cursor.rs` 游标前缀校验已由无效游标用例覆盖）。残留：重启/副本级失效无自动化 |
-| G-07 | 空 `objects/` 目录忽略游标 | **PC/ProjC CLOSED；KB 待裁（D-2）** | PC/ProjC `missing_objects_directory_returns_empty_page_without_cursor_check` 通过。KB：`documents/` 缺失且带无效 `cursor` 时实测 400（`invalid cursor: cursor prefix not recognized`），与 KB §5.4 文本不一致，未改代码/协议，上报见 R-2 |
+| G-07 | 空 `objects/` 目录忽略游标 | **PC/ProjC CLOSED；KB 文本已勘误（R-2=A），KB 自动化测试缺口保留** | PC/ProjC `missing_objects_directory_returns_empty_page_without_cursor_check` 通过。KB：`documents/` 缺失且带无效 `cursor` 时实测 400（`invalid cursor: cursor prefix not recognized`）；Owner 裁定 R-2=A 以 KB 0.1.2 §5.4 勘误（E-1）对齐文本，未改代码/0.1.1 原文；KB 侧该场景自动化测试未新增（缺口保留，如需要另行授权在 congition 补合同测试） |
 | G-08 | KB `document_id` 首字符 `.`/`_` 拒绝、128/129 边界 | **CLOSED** | 单测 `document_id_grammar_is_strict` 扩展 + 合同测试 `document_id_boundaries_are_enforced_before_filesystem_access` |
 | G-09 | PC 非法锚点格式 400（`project:x`） | **CLOSED** | PC `stage_order_matches_the_protocol`（`project:x` → 400 `VALIDATION_FAILED`） |
 | G-10 | PC `object_id` 小写请求命中同一对象 | **CLOSED** | PC `object_ids_address_the_same_object_case_insensitively` |
 | G-11 | `allowed_tenants` 为空时不校验 tenant | **CLOSED** | 三服务 `empty_allowed_tenants_skips_tenant_scope_check`（空名单 → 200；对照非空 → 403） |
 | G-12 | 500 失败路径（PC/ProjC 缺失，KB 仅部分） | **CLOSED（主要路径）** | PC/ProjC `storage_and_parse_failures_fail_closed_with_internal_error`（非 `.md` 条目列表 500；坏对象列表与详情 500）；KB 既有列表/重复 id 500 + 新增详情扫描 500。未构造：目录不可读/权限拒绝、Workspace 打开失败、PC/ProjC 对象读 IO 错误（需权限/环境故障注入；走同一 `Err(e) => 500 INTERNAL_ERROR` 分支） |
 
-**基线测试缺口汇总：** G-01、G-02、G-03、G-04、G-08、G-09、G-10、G-11、G-12 已闭合；G-05 深度上限分支闭合（ceiling 分支未覆盖）；G-06 除跨进程/重启外闭合；G-07 仅 KB 因 D-2 待裁。
+**基线测试缺口汇总：** G-01、G-02、G-03、G-04、G-08、G-09、G-10、G-11、G-12 已闭合；G-05 深度上限分支闭合（ceiling 分支未覆盖）；G-06 除跨进程/重启外闭合；G-07：PC/ProjC 已闭合；KB 行为以 R-2=A 的协议勘误确认，KB 自动化测试缺口保留。
 
 ---
 
-## 7. 已知限制、剩余风险与待裁事项
+## 7. 已知限制、剩余风险与裁定事项
 
-### 7.1 待裁事项
+### 7.1 已裁定事项（Owner 2027-01-01）
 
-| 编号 | 事项 | 说明 | 建议 |
+| 编号 | 事项 | 裁定 | 落实 / 说明 |
 |---|---|---|---|
-| **R-1** | 任务说明三.5 "不符合绑定条件时返回 `INVALID_CURSOR` 400" 与已批准协议 §7.2 的公开错误码冲突 | 三份 0.1.1 协议 §7.2 均规定：游标失效 → HTTP 400 **`VALIDATION_FAILED`**，`message` 以 `invalid cursor:` 开头（内部枚举 `FsError::InvalidCursor`）。本次实现严格按协议返回 `VALIDATION_FAILED`（测试断言该码）；未新增公开错误码，也未改协议 | 如 Owner 要求新增公开错误码 `INVALID_CURSOR`，属协议破坏性变更（§10 需新版本/迁移），请先修订协议再授权实现；否则请确认"`INVALID_CURSOR`"指内部 `FsError::InvalidCursor` 映射，维持现状 |
-| **R-2** | KB §5.4 边界文本与实现不一致（D-2） | 协议："`documents/` 不存在时直接返回空页，不校验游标"。实测：无 cursor → 200 空页；带无效 cursor → 400 `VALIDATION_FAILED`（`invalid cursor: cursor prefix not recognized`），因为 `cognition-fs::glob` 先解封游标再检查字面前缀存在性。PC/ProjC 的 `list` 顺序相反（先验目录存在性后解封游标），与各自协议一致 | 选项 A：修订 KB §5.4 文本为"`documents/` 不存在且未提供 cursor 时返回空页；提供 cursor 时先按游标失效规则校验（400 invalid cursor）"（仅文档勘误，不动实现）；选项 B：另立 `cognition-fs` 任务把 `glob` 的 cursor 解封移到字面前缀存在性检查之后，使 KB 与 PC/ProjC 行为一致（超出本任务"仅 PC/ProjC/KB 只读服务及必要测试"范围，本次未做）。请裁定 |
-| **R-3** | 协议未明示的 413 读面路径 | PC/ProjC 详情对象 `TooLarge` → 413 `PAYLOAD_TOO_LARGE`（代码 `read.rs` L270-276 / L297-303）、三服务传输层 413 均未新增合同测试（G 列表未要求；触发需超大对象或超大请求体） | 如需覆盖，后续可加合成超大对象/正文测试（属低风险，未阻塞） |
+| **R-1** | 任务说明三.5 "不符合绑定条件时返回 `INVALID_CURSOR` 400" 与已批准协议 §7.2 的公开错误码冲突 | **选 A（协议优先）**：游标失效维持 HTTP 400 `VALIDATION_FAILED`（`message` 前缀 `invalid cursor:`），不新增公开错误码 `INVALID_CURSOR`；`INVALID_CURSOR` 仅指内部枚举 `FsError::InvalidCursor` | 无代码/协议改动；三服务合同测试保持 `VALIDATION_FAILED` 断言；R-1 关闭 |
+| **R-2** | KB §5.4 边界文本与实现不一致（D-2） | **选 A（协议勘误，不动实现）**：以 KB 下一版勘误草案（Draft 0.1.2，E-1）修正 §5.4 文本；保留 0.1.1 原文；`cognition-fs` 的 `glob` 顺序调整（选项 B）不在本任务范围 | 已产出 [IVP-KB-SERVICE-001 0.1.2](../../protocol/IVP-KB-SERVICE-001-0.1.2.md)（Draft 0.1.2，仅 E-1）与评审请求 [DEV-REVIEW-170](../../docs/开发/评审/DEV-REVIEW-170-KB只读线路0.1.2勘误草案-定向复核-请求-2027-01-01.md)（待复核）；未改实现与 0.1.1；R-2 关闭（勘误评审另线） |
+| **R-3** | 协议未明示的 413 读面路径 | **选 A（接受为已知低风险限制）**：不补 413 读面测试，保留在 §7.2 与测试缺口记录 | 无代码改动；R-3 关闭 |
+| **R-4** | PR #5 的 CI `Check formatting` 失败（基线 `crates/kb-service/src/cut/accept.rs` 等文件 rustfmt 漂移；与 `main` CI 运行 #52704631578 一致，非本 PR 引入） | **选 B（保持 PR #5 范围不变）**：本任务不修基线格式；由评审/CI 维护方另立格式修复任务或单独 PR 处理 | 未修改任何无关文件；已在 PR #5 评论中记录（<https://github.com/Idevance/congition/pull/5#issuecomment-8269511627>、<https://github.com/Idevance/congition/pull/5#issuecomment-8269543485>） |
 
-### 7.1.1 已裁事项
-
-| 编号 | 事项 | 裁定（2027-01-01，Owner） | 落实 |
-|---|---|---|---|
-| **R-4** | PR #5 的 CI `Check formatting` 失败（基线 `crates/kb-service/src/cut/accept.rs` 等文件 rustfmt 漂移；与 `main` CI 运行 #52704631578 一致，非本 PR 引入） | 按推荐选项 B：**保持 PR #5 范围不变**，本任务不修改基线格式；由评审/CI 维护方另立格式修复任务或单独 PR 处理（`cargo fmt` 漂移不阻塞本 PR 的实现评审） | 未修改任何无关文件；已在 PR #5 评论中记录（<https://github.com/Idevance/congition/pull/5#issuecomment-8269511627>） |
+> 0.1.2 勘误草案是**待复核草案**，不构成批准；其复核结果不影响本任务实现与测试结论（R-2=A 的裁定内容已据此落实）。
 
 ### 7.2 已知限制
 
@@ -230,6 +227,7 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 4. `kb_cut_consumption` 2 项失败为基线 `f2172a77` 既有失败（CUT 写侧测试，已通过 `git stash` 在基线上复现），不在本次只读面改动范围。
 5. 未新增任何协议外能力（无搜索、无缓存协议、无关系图、无用户级授权）；三服务 `auth.rs`、`error.rs`、`server.rs` 未改。
 6. 本任务已推送分支（`congition` 实现分支与 `dev-ai-om` 报告分支均已推送至 origin 各自仓库的远端分支，见 §8）；报告 PR #76 已创建；`congition` PR #5 已创建。PR #5 的 CI 在 `Check formatting` 步骤失败，差异位于基线既有的 `crates/kb-service/src/cut/accept.rs`（本 PR 未改动该文件；`main` 的 CI 运行 #52704631578 同样停在 `Check formatting`），非本 PR 引入，已在 PR #5 留言说明；未合并 PR、未改 main、未部署。
+7. PC/ProjC 详情对象 `TooLarge` → 413 `PAYLOAD_TOO_LARGE` 与三服务传输层 413 的读面路径未新增合同测试（R-3 裁定接受为已知低风险限制）。
 
 ---
 
@@ -258,12 +256,12 @@ crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、�
 | 任务要求 | 落实 |
 |---|---|
 | 检查仓库/分支/HEAD/工作区状态 | 基线 `f2172a77`、main 工作树干净；新分支 `feat/dev-task-186-readline-protocol-0.1.1` |
-| 确认实现与 0.1.1 协议差异 | §1：D-1 已修正；D-2 上报待裁；其余一致 |
+| 确认实现与 0.1.1 协议差异 | §1：D-1 已修正；D-2 已裁 R-2=A（KB 0.1.2 勘误，不动实现）；其余一致 |
 | 输出简明差异清单后再修改 | §1（先核对后修改） |
 | 修改限定在 PC/ProjC/KB 只读服务及必要测试 | §2：仅 1 处只读服务实现（ProjC `list_on_disk`）+ 三服务只读测试 + KB 单测 |
 | 优先补可重复运行的自动化测试 | §4：+22 项集成测试 + 2 项单元测试，跨平台可重复 |
 | 不做无关架构调整/重构/重命名 | 未做 |
-| 不修改已批准协议迁就实现 | 协议文件零改动；D-2 上报不迁就 |
+| 不修改已批准协议迁就实现 | 0.1.1 协议文件零改动；D-2 按裁定以 0.1.2 勘误草案处理（不迁就实现、不改 0.1.1 原文） |
 | 每项实现/测试可追溯到协议条款 | §3/§4 逐条映射协议条款与 G 编号 |
 | 交付报告（文件清单、逐协议实现、测试清单与结果、G 状态、限制与风险、HEAD/diff） | §2–§8 |
 | 不合并 PR、不推/改 main、不部署、不超范围 | 全部遵守（仅推送功能分支与报告分支；报告 PR #76、实现 PR #5 已创建；未合并 PR、未推/改 main、未部署） |
