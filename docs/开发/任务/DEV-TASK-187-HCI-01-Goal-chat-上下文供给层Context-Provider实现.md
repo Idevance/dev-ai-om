@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-187`
 - Type: **BACKEND IMPLEMENTATION + TEST（ai-pm）**
-- Status: **Active — Owner 已批准契约并裁定 §7（2027-01-01：D1=B / D2=A / D3=B，「按照推荐执行」）；开工授权生效**
+- Status: **Implemented — 交付完成，待 Owner 授权开 PR**（2027-01-02）；见 [DEV-TASK-187 交付报告](DEV-TASK-187-Goal-chat-上下文供给层Context-Provider交付报告.md)
 - Authorization: Owner 2027-01-01 批准契约全文并裁定 D1=B（基线 feat/dev-task-176-v04-greenfield-20261229，stacked）、D2=A（code_read 纳入首期）、D3=B（独立任务 stacked 于 176 分支）
 - Implementation repo: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
@@ -73,3 +73,4 @@
 
 - 2027-01-01：契约草案创建（本文件）；依据：设计候选 V0.1 + DEV-决策-037 + 0.1.1 协议 + ai-pm `origin/master@a39ab848c` 与 congition `main@229b4c6b` 代码实读。
 - 2027-01-01：Owner 批准契约并裁定 D1=B / D2=A / D3=B（「按照推荐执行」）；开工。基线 = `feat/dev-task-176-v04-greenfield-20261229`，Step 0 钉定精确 SHA 于交付报告。
+- 2027-01-02：实现完成并推送分支 `feat/dev-task-187-context-provider`@`9c922b48c`（基线 `f4151997f`）；14 项新增 AC 测试 + 83 项既有 goal_chat 测试全绿；交付报告已落盘，待 Owner 授权开 PR。
