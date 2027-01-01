@@ -16,7 +16,7 @@
 
 1. 服务端必须验证调用者是目标 Product 的有效成员。
 2. 服务端必须验证目标 Project 与该 Product 存在有效关联。
-3. 满足以上两项时，允许该成员访问该关联 Project 在该 Product 上下文中可访问的资源，包括 delivery/domain objects 及其必要的详情、比较和刷新读取。
+3. 满足以上两项时，允许该成员访问该关联 Project 在该 Product 上下文中可访问的资源，包括 delivery/domain objects 及其必要的详情、比较和刷新读取，以及修订 1（§6 R1-1…R1-3）纳入的 PC / ProjC / KB 只读内容、工作项与只读代码。
 4. Product-scoped Goal-chat、domain-object resolution、list/detail、refresh comparison、worker/background processing 等路径必须一致采用此规则；不得额外要求 Project membership。
 5. Product membership 不授权访问未关联到该 Product 的 Project。
 6. Tenant isolation、资源级业务约束及其他与 Project membership 不同的安全约束仍然有效，不因本决定而取消。
@@ -45,7 +45,7 @@ Product–Project association 在本决定下不仅是关系约束，同时也�
 ## 6. 修订 1（2026-12-31）— 认知只读资源与只读代码的适用范围
 
 - **依据：** Owner 2026-12-31 指示「权限就是开放产品级别。产品下，任意项目的 pc/kb/projC 都可以访问。甚至可以阅读代码来确认实际情况」；记录见 [DEV-决策-037](../../开发/决策/DEV-决策-037-GoalChat-产品级认知只读访问裁决-2026-12-31.md)。
-- **性质：** 对 §2 规则 3「该关联 Project 在该 Product 上下文中可访问的资源」的范围明确（append-only 修订）；§1 与 §2 规则 1、2、4–7 原文继续有效，§3–§5 继续有效。
+- **性质：** 对 §2 规则 3「该关联 Project 在该 Product 上下文中可访问的资源」的范围明确；规则 3 原文已同步内联引用本修订（2026-12-31 修订轮，规则语义不变）；§1 与 §2 规则 1、2、4–7 原文继续有效，§3–§5 继续有效。
 
 ### 6.1 规范规则（R1-1 … R1-8）
 
