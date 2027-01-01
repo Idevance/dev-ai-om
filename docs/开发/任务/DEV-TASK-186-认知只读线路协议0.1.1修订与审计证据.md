@@ -53,3 +53,4 @@
 |---|---|---|
 | 2027-01-01 | 注册并执行：自 `5bd335ee` 切出 `docs/dev-task-186-protocol-audit-0.1.1`；完成三份 0.1.1、审计证据、探针测试与索引更新；状态 → In Review | [result/DEV-TASK-186/README.md](../../../result/DEV-TASK-186/README.md) |
 | 2027-01-01 | 后续开发（协议 0.1.1 已获独立复核 APPROVED — READY FOR IMPLEMENTATION）：`congition` 分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `6166942`；修正 D-1（ProjC 项目列举仅目录）；新增 22 项只读合同测试 + 2 项单测，G-01/02/03/04/05/06/07(PC·ProjC)/08/09/10/11/12 闭合；D-2（KB §5.4 边界文本）与 R-1（`INVALID_CURSOR` 措辞）上报待裁；两仓库分支已推送；报告 PR #76 已创建（stacked on PR #75）；congition PR #5 已创建（CI `Check formatting` 失败为基线既有）；未改 main | [IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md](../../../result/DEV-TASK-186/IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md) |
+| 2027-01-01 | Owner 裁定 R-4（PR #5 的 CI `Check formatting` 基线 rustfmt 漂移）：按选项 B 保持 PR #5 范围不变，不随本任务修基线格式，另立格式修复任务/PR；PR #5（实现）与 PR #76（交付报告）仍未合并、未改 main | [PR #5](https://github.com/Idevance/congition/pull/5) |

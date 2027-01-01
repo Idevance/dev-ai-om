@@ -216,6 +216,12 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 | **R-2** | KB §5.4 边界文本与实现不一致（D-2） | 协议："`documents/` 不存在时直接返回空页，不校验游标"。实测：无 cursor → 200 空页；带无效 cursor → 400 `VALIDATION_FAILED`（`invalid cursor: cursor prefix not recognized`），因为 `cognition-fs::glob` 先解封游标再检查字面前缀存在性。PC/ProjC 的 `list` 顺序相反（先验目录存在性后解封游标），与各自协议一致 | 选项 A：修订 KB §5.4 文本为"`documents/` 不存在且未提供 cursor 时返回空页；提供 cursor 时先按游标失效规则校验（400 invalid cursor）"（仅文档勘误，不动实现）；选项 B：另立 `cognition-fs` 任务把 `glob` 的 cursor 解封移到字面前缀存在性检查之后，使 KB 与 PC/ProjC 行为一致（超出本任务"仅 PC/ProjC/KB 只读服务及必要测试"范围，本次未做）。请裁定 |
 | **R-3** | 协议未明示的 413 读面路径 | PC/ProjC 详情对象 `TooLarge` → 413 `PAYLOAD_TOO_LARGE`（代码 `read.rs` L270-276 / L297-303）、三服务传输层 413 均未新增合同测试（G 列表未要求；触发需超大对象或超大请求体） | 如需覆盖，后续可加合成超大对象/正文测试（属低风险，未阻塞） |
 
+### 7.1.1 已裁事项
+
+| 编号 | 事项 | 裁定（2027-01-01，Owner） | 落实 |
+|---|---|---|---|
+| **R-4** | PR #5 的 CI `Check formatting` 失败（基线 `crates/kb-service/src/cut/accept.rs` 等文件 rustfmt 漂移；与 `main` CI 运行 #52704631578 一致，非本 PR 引入） | 按推荐选项 B：**保持 PR #5 范围不变**，本任务不修改基线格式；由评审/CI 维护方另立格式修复任务或单独 PR 处理（`cargo fmt` 漂移不阻塞本 PR 的实现评审） | 未修改任何无关文件；已在 PR #5 评论中记录（<https://github.com/Idevance/congition/pull/5#issuecomment-8269511627>） |
+
 ### 7.2 已知限制
 
 1. `scan_truncated` 的 `ceiling_reached`（>20,000 条目）分支未用测试构造；仅以 64 层目录链覆盖 `depth_cap_reached` 分支。
