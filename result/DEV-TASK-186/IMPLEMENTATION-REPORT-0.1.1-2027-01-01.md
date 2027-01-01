@@ -8,8 +8,8 @@
   - [IVP-KB-SERVICE-001 0.1.1](../../protocol/IVP-KB-SERVICE-001-0.1.1.md)
   - 审计证据基线：[PROTOCOL-AUDIT-EVIDENCE-0.1.1.md](PROTOCOL-AUDIT-EVIDENCE-0.1.1.md)
 - 源码仓库与基线：`Idevance/congition` **`f2172a77c42bfe469c47617b61c996899475805c`**（下称"基线"）
-- 实现分支（已推送至 origin）：`feat/dev-task-186-readline-protocol-0.1.1`（远端 `6166942`；PR：<https://github.com/Idevance/congition/pull/5>；对比：<https://github.com/Idevance/congition/compare/main...feat/dev-task-186-readline-protocol-0.1.1>）
-- 实现提交 HEAD：**`6166942fb3a9c040bebda26840ad8ba46fbe5bb4`**
+- 实现分支（已推送至 origin）：`feat/dev-task-186-readline-protocol-0.1.1`（远端 `b3d2b2c`；PR：<https://github.com/Idevance/congition/pull/5>；对比：<https://github.com/Idevance/congition/compare/main...feat/dev-task-186-readline-protocol-0.1.1>）
+- 实现提交 HEAD：**`b3d2b2c01588f4e1586d84c8dcc646244ebea3f0`**（2 个提交：`6166942` 协议 0.1.1 落实与首批测试；`b3d2b2c` KB 0.1.2 E-1 与跨 Workspace 游标补充合同测试）
 - 报告分支（已推送，PR 已创建）：`docs/dev-task-186-implementation-report`（自 `975d159f` 切出；基于 PR #75 head，不修改 main / PR #75 分支）——PR #76：<https://github.com/Idevance/dev-ai-om/pull/76>（stacked on PR #75）
 - 声明：本报告是开发与测试交付，不包含协议批准、合并或部署授权；`Idevance/congition` `main` 保持 `f2172a77` 未改动；`Idevance/dev-ai-om` `main` 保持 `5bd335ee` 未改动；协议 0.1.1 文本未做任何修改。
 
@@ -31,7 +31,7 @@
 
 ## 2. 实际修改文件清单
 
-仓库 `Idevance/congition`，分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `6166942fb3a9c040bebda26840ad8ba46fbe5bb4`（相对基线 `f2172a77`，5 个文件，+1011 / −37）：
+仓库 `Idevance/congition`，分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `b3d2b2c01588f4e1586d84c8dcc646244ebea3f0`（相对基线 `f2172a77`，5 个文件，+1096 / −37）：
 
 | 文件 | 性质 | 变更内容 |
 |---|---|---|
@@ -39,7 +39,7 @@
 | `crates/kb-service/src/read.rs` | 单测强化（G-08） | `document_id_grammar_is_strict` 增加 `.lead`/`_lead`/`-lead`、128 通过、129 拒绝断言（无生产代码改动） |
 | `crates/pc-service/tests/pc_read_contract.rs` | 测试（+8 集成测试；辅助函数 `make_auth` 委托 `make_auth_with_tenants`、`start_custom`、`http_method`、`pct`、`error_message`、`weird_file_name`） | G-01/02/03/04/06/07/09/10/11/12 + 大小写寻址 |
 | `crates/projc-service/tests/projc_read_contract.rs` | 测试（+7 集成测试；辅助函数同上） | G-02/03/04/06/07/11/12 + D-1 |
-| `crates/kb-service/tests/kb_read_contract.rs` | 测试（+7 集成测试；辅助函数 `make_auth_with_tenants`、`start_with_auth`、`error_message`、`weird_file_name`） | G-02/03/04/05/06/08/11/12 |
+| `crates/kb-service/tests/kb_read_contract.rs` | 测试（+9 集成测试；辅助函数 `make_auth_with_tenants`、`start_with_auth`、`error_message`、`weird_file_name`） | G-02/03/04/05/06/07/08/11/12 |
 
 - 未改动：三服务 `auth.rs`、`error.rs`、`server.rs`、只读路由/处理器逻辑、`cognition-fs`、CUT/Writer 代码、配置与 Web 层。
 - 未做：无关重构、目录调整、重命名、新增依赖、搜索/缓存/并发机制。
@@ -98,8 +98,8 @@
 | §5.2 列举摘要/排序/空语料 200 空页/`unreadable` 透传/`scan_truncated` | L168-234 | 既有 `documents_are_discovered_sorted_paginated_and_exclude_root_navigation`、`empty_corpus_is_explicit_and_invalid_documents_fail_closed`；★ `unreadable_entries_from_the_walk_are_passed_through`（非 UTF-8 名 → `["documents/<non-utf-8-name>"]`，合法文档仍可读）；★ `scan_truncated_is_reported_when_the_walk_hits_the_depth_cap`（64 层目录链触达深度上限 → `scan_truncated=true`、`next_cursor=null`、可寻址文档仍列出） | ✅（G-04/G-05 闭合；G-05 仅深度上限分支，见 §6） |
 | §5.2 页内任一文档非法 → 列表 500；详情全量扫描 0/1/≥2 | L196-212、L252-317 | 既有 `empty_corpus_is_explicit_and_invalid_documents_fail_closed`（列表 500、重复 id 详情 500）；★ `detail_scan_fails_closed_when_any_document_is_invalid`（无关坏文档使合法文档详情 500） | ✅（G-12 闭合） |
 | §5.3 `revision` `rkfs1-` 不透明标识；无 `created_at`/`updated_at` | L300-309 | 既有测试断言 `revision` 非空、路径来自扫描；代码核对摘要/详情不含时间字段 | ✅（能力缺失保持显式缺失） |
-| §5.4 游标绑定单 Workspace、`glob`+模式、`limit`；失效 400 invalid cursor | L178-189；`glob.rs` L103-111 | ★ `cursor_is_bound_to_limit`（换 limit → 400 `invalid cursor:`；同 limit 回放 200） | ✅（G-06 部分：`limit` 绑定闭合；单 Workspace 无跨实例场景） |
-| §5.4 `documents/` 不存在空页分支"不校验游标" | **不一致（D-2，仅带无效 cursor 时）** | 临时探针（已移除，不提交）：缺 `documents/` + `cursor=not-a-real-cursor` → 400 `{"error":{"code":"VALIDATION_FAILED","message":"invalid cursor: cursor prefix not recognized","retryable":false}}`；无 cursor → 200 空页 | ✅ **已裁 R-2=A**：协议勘误（KB 0.1.2 E-1，§5.4），实现与测试不变（见 §7.1） |
+| §5.4 游标绑定 Workspace（同 kind + 同规范根）、`glob`+模式、`limit`；失效 400 `invalid cursor:` | L178-189；`glob.rs` L103-111；`cursor.rs` L126-131 | ★ `cursor_is_bound_to_limit`（换 limit → 400 `invalid cursor:`；同 limit 回放 200）；★ `cursor_from_another_kb_workspace_is_refused`（另一 KB 仓库根的 Workspace → 400 `invalid cursor:`） | ✅（G-06 闭合；跨进程/重启残留见 §6） |
+| §5.4/§5.2 `documents/` 不存在时的空页分支（0.1.1 原文「不校验游标」— D-2；按 0.1.2 E-1 勘误后） | 实现：先解封 cursor 再检查字面前缀（`glob.rs` L105-126）。`documents/` 缺失：无 cursor / 合法 cursor → 200 空页；无效或不匹配 cursor → 400 `VALIDATION_FAILED`（`invalid cursor:`） | ★ `missing_documents_directory_validates_cursor_before_the_empty_page`（无 cursor → 200 空页；`cursor=not-a-real-cursor` → 400 `invalid cursor:`；同 Workspace 合法 cursor 后删除 `documents/` → 200 空页） | ✅ **已裁 R-2=A**：KB 0.1.2 E-1 勘误对齐文本；KB 自动化测试已补，G-07 闭合（见 §7.1） |
 | §5.5 顺序 S0–S7 | L75-144、L237-317 | ★ `stage_order_and_query_parameters_match_the_protocol` | ✅ |
 | §6.1 四层边界；空 `allowed_tenants` 不校验；KB 责任声明 | `auth.rs` L150-179 | 既有 `health_is_unauthenticated_and_surface_is_fail_closed`；★ `stage_order_...`（`unknown-svc` 403、空名单）；★ `empty_allowed_tenants_skips_tenant_scope_check` | ✅（G-11 闭合） |
 | §7.2 错误码表 | `read.rs` L520-534；`auth.rs` L32-61 | 既有 + ★ 新增测试断言 code/status | ✅ |
@@ -138,7 +138,7 @@
 
 既有 4 项测试未改语义。
 
-### 4.3 `crates/kb-service/tests/kb_read_contract.rs`（4 → 11，+7）与单元测试
+### 4.3 `crates/kb-service/tests/kb_read_contract.rs`（4 → 13，+9）与单元测试
 
 | 测试 | 覆盖协议条款 → G 项 |
 |---|---|
@@ -149,6 +149,8 @@
 | `scan_truncated_is_reported_when_the_walk_hits_the_depth_cap` ★ | KB §5.2 X-2 → G-05 |
 | `detail_scan_fails_closed_when_any_document_is_invalid` ★ | KB §5.2 → G-12 |
 | `empty_allowed_tenants_skips_tenant_scope_check` ★ | KB §6.1 X-4 → G-11 |
+| `missing_documents_directory_validates_cursor_before_the_empty_page` ★ | KB §5.4（0.1.2 E-1）→ G-07 |
+| `cursor_from_another_kb_workspace_is_refused` ★ | KB §5.4 → G-06 |
 | `kb-service/src/read.rs` `document_id_grammar_is_strict`（扩展） | KB §4.1 → G-08（`.lead`/`_lead`/`-lead`、128 通过、129 拒绝） |
 | `projc-service/src/topo/project.rs` `list_on_disk_contains_only_directories` ★ | ProjC §5.2 → D-1 |
 
@@ -158,19 +160,19 @@
 
 ## 5. 测试执行结果
 
-环境：Windows，cargo 1.100.1 / rustc 1.100.1；仓库 `D:/projects/congition`，分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `6166942`。
+环境：Windows，cargo 1.100.1 / rustc 1.100.1；仓库 `D:/projects/congition`，分支 `feat/dev-task-186-readline-protocol-0.1.1` @ `b3d2b2c`。
 
-| 套件 | 基线 `f2172a77` | 本次 HEAD `6166942` | 结果 |
+| 套件 | 基线 `f2172a77` | 本次 HEAD `b3d2b2c` | 结果 |
 |---|---:|---:|---|
 | `pc-service` 单元测试（`--lib`） | 81 | 81 | ✅ 81 passed / 0 failed |
 | `pc_read_contract` | 7 | **15** | ✅ 15 passed / 0 failed |
 | `projc-service` 单元测试（`--lib`） | 153 | **154** | ✅ 154 passed / 0 failed |
 | `projc_read_contract` | 4 | **11** | ✅ 11 passed / 0 failed |
 | `kb-service` 单元测试（`--lib`） | 83 | 83 | ✅ 83 passed / 0 failed |
-| `kb_read_contract` | 4 | **11** | ✅ 11 passed / 0 failed |
+| `kb_read_contract` | 4 | **13** | ✅ 13 passed / 0 failed |
 | `pc-service` 全量（`cargo test -p pc-service`） | — | all | ✅ 全部套件 passed（lib 81、pc_read_contract 15 及其余 24/3/4/2/7 等既有套件） |
 | `projc-service` 全量（`cargo test -p projc-service`） | — | all | ✅ 全部套件 passed（lib 154、projc_read_contract 11、cut_consumption 6、pipeline_e2e 8） |
-| `kb-service` 全量（`cargo test -p kb-service`） | — | 部分 | ⚠️ `kb_read_contract` 11 passed；**`kb_cut_consumption` 2 failed 为基线已有失败**：在 `git stash` 回到 `f2172a77` 后同一两条（`accepted_commits_markdown_document_and_emits_callback`、`without_repo_root_request_stays_submitted`）同样失败（CUT 写侧测试环境/git 身份相关，与只读面及本次改动无关） |
+| `kb-service` 全量（`cargo test -p kb-service`） | — | 部分 | ⚠️ `kb_read_contract` 13 passed；**`kb_cut_consumption` 2 failed 为基线已有失败**：在 `git stash` 回到 `f2172a77` 后同一两条（`accepted_commits_markdown_document_and_emits_callback`、`without_repo_root_request_stays_submitted`）同样失败（CUT 写侧测试环境/git 身份相关，与只读面及本次改动无关） |
 
 运行命令：
 
@@ -194,15 +196,15 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 | G-03 | 名单 403 早于 404；无凭证未知路由 401；有凭证 404（三服务） | **CLOSED** | 三服务 `stage_order_*` 测试（`/v1/{svc}/nope`：无凭证 401 / `unknown-svc` 403 / `ai-pm` 404） |
 | G-04 | 非空 `unreadable` 透传（三服务） | **CLOSED** | PC/ProjC `unreadable_entries_from_cognition_fs_are_passed_through`；KB `unreadable_entries_from_the_walk_are_passed_through`（非 UTF-8 文件名，Windows/Unix 均可运行）。残留：`unreadable` 的其它来源（扫描期消失条目、不可检视目录、目录名超限）未逐一构造，但共享同一透传字段 `page.unreadable`，无分支逻辑 |
 | G-05 | KB `scan_truncated = true` | **CLOSED（深度上限分支）** | KB `scan_truncated_is_reported_when_the_walk_hits_the_depth_cap`（64 层目录链触发 `depth_cap_reached` → `scan_truncated=true`、`next_cursor=null`）。未构造：>20,000 条目触发 `ceiling_reached` 分支（该分支会有 `next_cursor`；成本高，未纳入本任务）；两分支共用同一 `scan_truncated = ceiling_reached \|\| depth_cap_reached` 表达式（`glob.rs` L182） |
-| G-06 | 游标与 `limit` 绑定、跨 Workspace 拒绝 | **CLOSED（PC/ProjC/KB `limit` 绑定；PC 跨锚点；ProjC 跨 Project）** | 三服务 `cursor_*` 测试；KB 只有单 Workspace，不存在跨实例场景；跨进程/重启/多副本无法在单进程测试中构造（依赖每 Workspace 密钥，源码 `cursor.rs` 游标前缀校验已由无效游标用例覆盖）。残留：重启/副本级失效无自动化 |
-| G-07 | 空 `objects/` 目录忽略游标 | **PC/ProjC CLOSED；KB 文本已勘误（R-2=A），KB 自动化测试缺口保留** | PC/ProjC `missing_objects_directory_returns_empty_page_without_cursor_check` 通过。KB：`documents/` 缺失且带无效 `cursor` 时实测 400（`invalid cursor: cursor prefix not recognized`）；Owner 裁定 R-2=A 以 KB 0.1.2 §5.4 勘误（E-1）对齐文本，未改代码/0.1.1 原文；KB 侧该场景自动化测试未新增（缺口保留，如需要另行授权在 congition 补合同测试） |
+| G-06 | 游标与 `limit` 绑定、跨 Workspace 拒绝 | **CLOSED（PC/ProjC/KB `limit` 绑定；PC 跨锚点；ProjC 跨 Project；KB 跨仓库根）** | 三服务 `cursor_*` 测试 + KB `cursor_from_another_kb_workspace_is_refused`。跨进程/重启/多副本无法在单进程测试中构造：游标密钥为进程级随机、域为 `kind|规范根`（`cursor.rs` L20、L126-131），跨进程必然 `invalid cursor:`；同一根在同进程内多 Workspace 可互认（同一域）。残留：重启/副本级失效无自动化 |
+| G-07 | 空 `objects/` 目录忽略游标 | **CLOSED（PC/ProjC/KB）** | PC/ProjC `missing_objects_directory_returns_empty_page_without_cursor_check` 通过。KB：`documents/` 缺失且带无效 `cursor` 时返回 400（`invalid cursor: cursor prefix not recognized`），按 0.1.2 E-1 已由 `missing_documents_directory_validates_cursor_before_the_empty_page` 永久覆盖（无 cursor / 合法 cursor → 200 空页；无效 cursor → 400 `VALIDATION_FAILED`） |
 | G-08 | KB `document_id` 首字符 `.`/`_` 拒绝、128/129 边界 | **CLOSED** | 单测 `document_id_grammar_is_strict` 扩展 + 合同测试 `document_id_boundaries_are_enforced_before_filesystem_access` |
 | G-09 | PC 非法锚点格式 400（`project:x`） | **CLOSED** | PC `stage_order_matches_the_protocol`（`project:x` → 400 `VALIDATION_FAILED`） |
 | G-10 | PC `object_id` 小写请求命中同一对象 | **CLOSED** | PC `object_ids_address_the_same_object_case_insensitively` |
 | G-11 | `allowed_tenants` 为空时不校验 tenant | **CLOSED** | 三服务 `empty_allowed_tenants_skips_tenant_scope_check`（空名单 → 200；对照非空 → 403） |
 | G-12 | 500 失败路径（PC/ProjC 缺失，KB 仅部分） | **CLOSED（主要路径）** | PC/ProjC `storage_and_parse_failures_fail_closed_with_internal_error`（非 `.md` 条目列表 500；坏对象列表与详情 500）；KB 既有列表/重复 id 500 + 新增详情扫描 500。未构造：目录不可读/权限拒绝、Workspace 打开失败、PC/ProjC 对象读 IO 错误（需权限/环境故障注入；走同一 `Err(e) => 500 INTERNAL_ERROR` 分支） |
 
-**基线测试缺口汇总：** G-01、G-02、G-03、G-04、G-08、G-09、G-10、G-11、G-12 已闭合；G-05 深度上限分支闭合（ceiling 分支未覆盖）；G-06 除跨进程/重启外闭合；G-07：PC/ProjC 已闭合；KB 行为以 R-2=A 的协议勘误确认，KB 自动化测试缺口保留。
+**基线测试缺口汇总：** G-01、G-02、G-03、G-04、G-07、G-08、G-09、G-10、G-11、G-12 已闭合；G-05 深度上限分支闭合（ceiling 分支由 `walk.rs` 单测覆盖，HTTP 级未构造）；G-06 除跨进程/重启外闭合（KB 跨仓库根已补测）。
 
 ---
 
@@ -236,12 +238,12 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 - 仓库：`Idevance/congition`
 - 基线：`main` = `f2172a77c42bfe469c47617b61c996899475805c`（未修改、未推送）
 - 实现分支：`feat/dev-task-186-readline-protocol-0.1.1`（已推 origin，基于 `f2172a77`；PR #5：<https://github.com/Idevance/congition/pull/5>）
-- HEAD：**`6166942fb3a9c040bebda26840ad8ba46fbe5bb4`**
-- diff 范围（`f2172a77..6166942`，5 文件，+1011 / −37）：
+- HEAD：**`b3d2b2c01588f4e1586d84c8dcc646244ebea3f0`**
+- diff 范围（`f2172a77..b3d2b2c`，5 文件，+1096 / −37）：
 
 ```
 crates/kb-service/src/read.rs                       |  14 +-   （仅单测断言扩展）
-crates/kb-service/tests/kb_read_contract.rs         | 277 ++++++（+7 测试、辅助函数）
+crates/kb-service/tests/kb_read_contract.rs         | 362 ++++++（+9 测试、辅助函数）
 crates/pc-service/tests/pc_read_contract.rs         | 364 ++++++（+8 测试、辅助函数）
 crates/projc-service/src/topo/project.rs            |  22 +-  （D-1 修正 + 单测）
 crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、辅助函数）
@@ -259,7 +261,7 @@ crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、�
 | 确认实现与 0.1.1 协议差异 | §1：D-1 已修正；D-2 已裁 R-2=A（KB 0.1.2 勘误，不动实现）；其余一致 |
 | 输出简明差异清单后再修改 | §1（先核对后修改） |
 | 修改限定在 PC/ProjC/KB 只读服务及必要测试 | §2：仅 1 处只读服务实现（ProjC `list_on_disk`）+ 三服务只读测试 + KB 单测 |
-| 优先补可重复运行的自动化测试 | §4：+22 项集成测试 + 2 项单元测试，跨平台可重复 |
+| 优先补可重复运行的自动化测试 | §4：+24 项集成测试 + 2 项单元测试，跨平台可重复 |
 | 不做无关架构调整/重构/重命名 | 未做 |
 | 不修改已批准协议迁就实现 | 0.1.1 协议文件零改动；D-2 按裁定以 0.1.2 勘误草案处理（不迁就实现、不改 0.1.1 原文） |
 | 每项实现/测试可追溯到协议条款 | §3/§4 逐条映射协议条款与 G 编号 |
