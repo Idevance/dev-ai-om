@@ -215,11 +215,25 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 | 编号 | 事项 | 裁定 | 落实 / 说明 |
 |---|---|---|---|
 | **R-1** | 任务说明三.5 "不符合绑定条件时返回 `INVALID_CURSOR` 400" 与已批准协议 §7.2 的公开错误码冲突 | **选 A（协议优先）**：游标失效维持 HTTP 400 `VALIDATION_FAILED`（`message` 前缀 `invalid cursor:`），不新增公开错误码 `INVALID_CURSOR`；`INVALID_CURSOR` 仅指内部枚举 `FsError::InvalidCursor` | 无代码/协议改动；三服务合同测试保持 `VALIDATION_FAILED` 断言；R-1 关闭 |
-| **R-2** | KB §5.4 边界文本与实现不一致（D-2） | **选 A（协议勘误，不动实现）**：以 KB 下一版勘误草案（Draft 0.1.2，E-1）修正 §5.4 文本；保留 0.1.1 原文；`cognition-fs` 的 `glob` 顺序调整（选项 B）不在本任务范围 | 已产出 [IVP-KB-SERVICE-001 0.1.2](../../protocol/IVP-KB-SERVICE-001-0.1.2.md)（Draft 0.1.2，仅 E-1）与评审请求 [DEV-REVIEW-170](../../docs/开发/评审/DEV-REVIEW-170-KB只读线路0.1.2勘误草案-定向复核-请求-2027-01-01.md)（待复核）；未改实现与 0.1.1；R-2 关闭（勘误评审另线） |
+| **R-2** | KB §5.4 边界文本与实现不一致（D-2） | **选 A（协议勘误，不动实现）**：以 KB 下一版勘误草案（Draft 0.1.2，E-1）修正 §5.4 文本；保留 0.1.1 原文；`cognition-fs` 的 `glob` 顺序调整（选项 B）不在本任务范围 | 已产出 [IVP-KB-SERVICE-001 0.1.2](../../protocol/IVP-KB-SERVICE-001-0.1.2.md)（Draft 0.1.2，仅 E-1）与评审请求 [DEV-REVIEW-170](../../docs/开发/评审/DEV-REVIEW-170-KB只读线路0.1.2勘误草案-定向复核-请求-2027-01-01.md)（**DEV-REVIEW-170 复核结论：APPROVE，2027-01-01**；归档 [独立复核结论](DEV-REVIEW-170-独立复核结论-2027-01-01.md)；待 Owner 批准 0.1.2）；未改实现与 0.1.1；R-2 关闭 |
 | **R-3** | 协议未明示的 413 读面路径 | **选 A（接受为已知低风险限制）**：不补 413 读面测试，保留在 §7.2 与测试缺口记录 | 无代码改动；R-3 关闭 |
 | **R-4** | PR #5 的 CI `Check formatting` 失败（基线 `crates/kb-service/src/cut/accept.rs` 等文件 rustfmt 漂移；与 `main` CI 运行 #52704631578 一致，非本 PR 引入） | **选 B（保持 PR #5 范围不变）**：本任务不修基线格式；由评审/CI 维护方另立格式修复任务或单独 PR 处理 | 未修改任何无关文件；已在 PR #5 评论中记录（<https://github.com/Idevance/congition/pull/5#issuecomment-8269511627>、<https://github.com/Idevance/congition/pull/5#issuecomment-8269543485>） |
 
 > 0.1.2 勘误草案是**待复核草案**，不构成批准；其复核结果不影响本任务实现与测试结论（R-2=A 的裁定内容已据此落实）。
+
+### 7.1.1 专家独立复核结论（2027-01-01；DEV-REVIEW-170 + 实现验收）
+
+| 项 | 结论 | 说明 / 待办 |
+|---|---|---|
+| DEV-REVIEW-170（KB 0.1.2 E-1） | **APPROVE** | E-1 与钉定源码一致（`glob` 先解封游标后检查字面前缀；`InvalidCursor` → 400 `VALIDATION_FAILED` + `invalid cursor:`）；范围仅 §0/§0.3/§5.2/§5.4/§10/§14，0.1.1/0.1.0 原文与实现均未改；待 Owner 批准 0.1.2 |
+| congition PR #5 实现（HEAD `b3d2b2c`） | **通过（实施验收 PASS）** | 三协议逐项 PASS（认证/授权语义、S0–S7、PC Anchor、ProjC Project 过滤、KB `document_id`、`unreadable` 透传、游标绑定、`revision` 语义、无搜索/缓存/关系图）；未发现必须修改业务代码的协议符合性问题；测试证据 81/15、154/11、83/13、探针 6 项与报告一致 |
+| dev-ai-om PR #75（0.1.1） | **READY** | 0.1.1 技术评审通过、建议合并；需 Owner 正式批准与合并（PR 仍 Open 不得记为已合入） |
+| dev-ai-om PR #76（报告 + 0.1.2） | **小幅文档同步后合并** | 需同步：① DEV-REVIEW-170 请求文件「G-07 KB 缺口保留」过期说明（本次提交已改）；② PR 描述 KB 测试数 11 → 13（本次已改）；③ PR #75 合并后 base 调整为 `main` 并复核 diff（待 PR #75 合并后）；④ Owner 批准 0.1.2 |
+| congition PR #5 CI | **合并门禁待处理** | Check formatting 失败为基线既有（`crates/kb-service/src/cut/accept.rs` 等；PR #5 run 53067742198 vs 基线 main run 52704631578，均在格式步骤中止）；R-4=B 不扩大 PR #5；合并前需独立格式修复 PR 或 Owner 明确豁免 |
+| 合并顺序建议 | **PR #75 → PR #76 → PR #5** | PR #5 与 PR #76 可并行准备；须 Owner 明确授权后执行 |
+
+> 时间字段澄清（复核意见）：PC / ProjC 的 `created_at` / `updated_at` 属 front matter 内容字段，不是服务端读取时间；KB 不返回这两个字段。协议描述正确，**不得表述为「三服务均无时间字段」**。
+
 
 ### 7.2 已知限制
 
