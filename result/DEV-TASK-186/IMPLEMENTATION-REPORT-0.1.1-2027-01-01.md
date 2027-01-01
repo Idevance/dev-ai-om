@@ -8,9 +8,9 @@
   - [IVP-KB-SERVICE-001 0.1.1](../../protocol/IVP-KB-SERVICE-001-0.1.1.md)
   - 审计证据基线：[PROTOCOL-AUDIT-EVIDENCE-0.1.1.md](PROTOCOL-AUDIT-EVIDENCE-0.1.1.md)
 - 源码仓库与基线：`Idevance/congition` **`f2172a77c42bfe469c47617b61c996899475805c`**（下称"基线"）
-- 实现分支（本地，**未推送、未开 PR**）：`feat/dev-task-186-readline-protocol-0.1.1`
+- 实现分支（已推送至 origin，**PR 尚未创建**——当前 GitHub PAT 对 `Idevance/congition` 无 API 权限，需手动开 PR）：`feat/dev-task-186-readline-protocol-0.1.1`（远端 `6166942`；开 PR：<https://github.com/Idevance/congition/pull/new/feat/dev-task-186-readline-protocol-0.1.1>；对比：<https://github.com/Idevance/congition/compare/main...feat/dev-task-186-readline-protocol-0.1.1>）
 - 实现提交 HEAD：**`6166942fb3a9c040bebda26840ad8ba46fbe5bb4`**
-- 报告分支（本地，**未推送**）：`docs/dev-task-186-implementation-report`（自 `975d159f` 切出；基于 PR #75 head，不修改 main / PR #75 分支）
+- 报告分支（已推送，PR 已创建）：`docs/dev-task-186-implementation-report`（自 `975d159f` 切出；基于 PR #75 head，不修改 main / PR #75 分支）——PR #76：<https://github.com/Idevance/dev-ai-om/pull/76>（stacked on PR #75）
 - 声明：本报告是开发与测试交付，不包含协议批准、合并或部署授权；`Idevance/congition` `main` 保持 `f2172a77` 未改动；`Idevance/dev-ai-om` `main` 保持 `5bd335ee` 未改动；协议 0.1.1 文本未做任何修改。
 
 ---
@@ -223,7 +223,7 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 3. 游标"跨进程/重启/多副本"失效依赖 Workspace 实例随机密钥，无法由单进程合同测试构造；已覆盖"篡改、换 limit、跨 Workspace（PC 跨锚点、ProjC 跨 Project）"。
 4. `kb_cut_consumption` 2 项失败为基线 `f2172a77` 既有失败（CUT 写侧测试，已通过 `git stash` 在基线上复现），不在本次只读面改动范围。
 5. 未新增任何协议外能力（无搜索、无缓存协议、无关系图、无用户级授权）；三服务 `auth.rs`、`error.rs`、`server.rs` 未改。
-6. 本任务仅本地提交，未推送分支、未创建 PR、未部署。
+6. 本任务已推送分支（`congition` 实现分支与 `dev-ai-om` 报告分支均已推送至 origin 各自仓库的远端分支，见 §8）；报告 PR #76 已创建；`congition` PR 因当前 PAT 缺少该仓库 API 权限尚未创建（需手动开 PR 或更新 token 权限后重试）；未合并 PR、未改 main、未部署。
 
 ---
 
@@ -231,7 +231,7 @@ cargo test -p kb-service      # 除基线既有 kb_cut_consumption 2 failed 外�
 
 - 仓库：`Idevance/congition`
 - 基线：`main` = `f2172a77c42bfe469c47617b61c996899475805c`（未修改、未推送）
-- 实现分支：`feat/dev-task-186-readline-protocol-0.1.1`（本地，基于 `f2172a77`）
+- 实现分支：`feat/dev-task-186-readline-protocol-0.1.1`（已推 origin，基于 `f2172a77`；PR 待手动创建：<https://github.com/Idevance/congition/pull/new/feat/dev-task-186-readline-protocol-0.1.1>）
 - HEAD：**`6166942fb3a9c040bebda26840ad8ba46fbe5bb4`**
 - diff 范围（`f2172a77..6166942`，5 文件，+1011 / −37）：
 
@@ -243,7 +243,7 @@ crates/projc-service/src/topo/project.rs            |  22 +-  （D-1 修正 + �
 crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、辅助函数）
 ```
 
-- 报告仓库：`Idevance/dev-ai-om` 分支 `docs/dev-task-186-implementation-report`（自 `975d159f` 切出；本报告与索引更新单独提交）——**未修改 main、未修改 PR #75 分支内容**。
+- 报告仓库：`Idevance/dev-ai-om` 分支 `docs/dev-task-186-implementation-report`（自 `975d159f` 切出；本报告与索引更新单独提交）——已推 origin，PR #76：<https://github.com/Idevance/dev-ai-om/pull/76>（stacked on PR #75）；**未修改 main、未修改 PR #75 分支内容**。
 
 ---
 
@@ -260,4 +260,4 @@ crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、�
 | 不修改已批准协议迁就实现 | 协议文件零改动；D-2 上报不迁就 |
 | 每项实现/测试可追溯到协议条款 | §3/§4 逐条映射协议条款与 G 编号 |
 | 交付报告（文件清单、逐协议实现、测试清单与结果、G 状态、限制与风险、HEAD/diff） | §2–§8 |
-| 不合并 PR、不推/改 main、不部署、不超范围 | 全部遵守（本地分支提交，未推送、未 PR、未部署） |
+| 不合并 PR、不推/改 main、不部署、不超范围 | 全部遵守（仅推送功能分支与报告分支并创建报告 PR #76；未合并 PR、未推/改 main、未部署；congition PR 待手动创建） |
