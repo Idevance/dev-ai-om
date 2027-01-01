@@ -1,7 +1,7 @@
 # 协议目录
 
 - 状态：**初始清单；协议细节尚未正式批准**
-- 最后更新：2026-12-28（**IVP-AI-PM-KB-CUT-001** 经 DEV-REVIEW-149 修订轮 1 + **DEV-REVIEW-150 定向复核 APPROVE** 后由 Owner 批准 **Approved 0.1.1**（DEV-决策-033 D33-1；Active 待 §13 ②–④；批准 ≠ 实现授权）；**CUT 基线 §15 AMP-1 CUT payload 内容模型 V1.0 冻结**（DEV-决策-034 D34-4）；D34-3 授权一起实施；§3 congition 事实为 main `f8b748b`、4 crate）；2026-12-31：新增三份只读线路草稿 0.1.0（`IVP-PC/PROJC/KB-SERVICE-001`，登记 congition main `f2172a7` 现有只读面，未经评审）；§3 congition 事实更新为 6 crate（含 `kb-service`、`cut-sdk`）
+- 最后更新：2026-12-28（**IVP-AI-PM-KB-CUT-001** 经 DEV-REVIEW-149 修订轮 1 + **DEV-REVIEW-150 定向复核 APPROVE** 后由 Owner 批准 **Approved 0.1.1**（DEV-决策-033 D33-1；Active 待 §13 ②–④；批准 ≠ 实现授权）；**CUT 基线 §15 AMP-1 CUT payload 内容模型 V1.0 冻结**（DEV-决策-034 D34-4）；D34-3 授权一起实施；§3 congition 事实为 main `f8b748b`、4 crate）；2026-12-31：新增三份只读线路草稿 0.1.0（`IVP-PC/PROJC/KB-SERVICE-001`，登记 congition main `f2172a7` 现有只读面，未经评审）；§3 congition 事实更新为 6 crate（含 `kb-service`、`cut-sdk`）；2027-01-01：三份只读线路按 DEV-TASK-185 评审/审计结论修订为 Draft 0.1.1（新增 0.1.1 文件，0.1.0 原文保留；执行见 DEV-TASK-186；未评审/未批准）
 
 本目录用于发现跨仓库的通信关系。某项关系被列入目录，并不能证明对应 API/事件已经存在，也不代表其契约已获批准。
 
@@ -62,9 +62,9 @@
 
 | 未来协议 ID | 目标边界 | 当前事实 | 状态 |
 |---|---|---|---|
-| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ KB 服务 | `congition` `kb-service` 已实现最小只读面（`GET /v1/kb/documents`、`GET /v1/kb/documents/{id}`，Service JWT + 可选 tenant）；无检索、无 Product/Project 维度 | **草稿 0.1.0**（2026-12-31 起草，登记现有只读面；未经评审/批准） |
-| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ PC 服务 | `congition` `pc-service` 已实现最小只读面（`GET /v1/pc/anchors…`，锚点 + 对象列举/详情）；CUT 消费面已实现（域决策为 seam）；PC V1 服务设计候选仍 DRAFT | **草稿 0.1.0**（2026-12-31 起草；为三份只读线路的基线形状；未经评审/批准） |
-| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ ProjC 服务 | `congition` `projc-service` 已实现最小只读面（`GET /v1/projc/projects…`，Project 作用域）；无关系图、无代码文件读取端点 | **草稿 0.1.0**（2026-12-31 起草；未经评审/批准） |
+| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ KB 服务 | `congition` `kb-service` 已实现最小只读面（`GET /v1/kb/documents`、`GET /v1/kb/documents/{id}`，Service JWT + 可选 tenant）；无检索、无 Product/Project 维度、无时间字段 | **草稿 0.1.1（修订草案）**（2027-01-01 按 DEV-TASK-185 审计修订，见 [IVP-KB-SERVICE-001-0.1.1](../IVP-KB-SERVICE-001-0.1.1.md)；0.1.0 保留；未经评审/批准） |
+| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ PC 服务 | `congition` `pc-service` 已实现最小只读面（`GET /v1/pc/anchors…`，锚点 + 对象列举/详情）；CUT 消费面已实现（域决策为 seam）；PC V1 服务设计候选仍 DRAFT | **草稿 0.1.1（修订草案）**（2027-01-01 修订，见 [IVP-PC-SERVICE-001-0.1.1](../IVP-PC-SERVICE-001-0.1.1.md)；0.1.0 保留；为三份只读线路的基线形状；未经评审/批准） |
+| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ ProjC 服务 | `congition` `projc-service` 已实现最小只读面（`GET /v1/projc/projects…`，Project 作用域）；无关系图、无代码文件读取端点、无检索 | **草稿 0.1.1（修订草案）**（2027-01-01 修订，见 [IVP-PROJC-SERVICE-001-0.1.1](../IVP-PROJC-SERVICE-001-0.1.1.md)；0.1.0 保留；未经评审/批准） |
 | IVP-REQUIREMENT-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 Requirement 服务 | Requirement V1 业务设计尚未形成独立服务契约 | 仅预留未来位置 |
 
 在服务边界、仓库所有权及 API/事件契约分别获得批准之前，不得实施这些未来位置预留的内容。
