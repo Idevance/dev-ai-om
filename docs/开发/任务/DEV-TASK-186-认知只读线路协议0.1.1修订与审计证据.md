@@ -1,6 +1,6 @@
 # DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据
 
-- Status: **Completed**（Owner 2027-01-01 确认三个 PR 全部合并：`dev-ai-om` #75 → #76 → `congition` #5；合并提交 `00b6f3e6` / `9f62b8bc` / `229b4c6b`。注：`congition` PR #5 合并提交上的 CI `Check formatting` 仍失败，成因为基线 rustfmt 漂移（R-4=B 裁定不随本任务修复），不代表 CI 通过；后续独立处理）
+- Status: **Completed**（Owner 2027-01-01 确认三个 PR 全部合并：`dev-ai-om` #75 → #76 → `congition` #5；合并提交 `00b6f3e6` / `9f62b8bc` / `229b4c6b`。注：`congition` PR #5 合并提交上的 CI `Check formatting` 仍失败，成因为基线 rustfmt 漂移（R-4=B 裁定不随本任务修复），不代表 CI 通过；后续独立处理。0.1.2 已获 Owner 批准为 Approved 0.1.2（DEV-决策-038 D38-1）；基线 rustfmt 独立修复按 D38-2 暂缓立项）
 - Authorization: **Authorized（bounded）** — Owner 于 2027-01-01 转交 DEV-TASK-185 评审/审计结论并指示「可直接交给开发执行」；范围仅限在独立修订分支修订三份协议、产出审计证据与测试证据
 - Type: **DOCUMENTATION + VALIDATION**（协议修订 + 源码/测试取证；不修改服务代码）
 - Owner: Idevance Project Owner
@@ -59,6 +59,8 @@
 | 2027-01-01 | 补齐 KB 永久合同测试（G-07 KB `missing_documents_directory_validates_cursor_before_the_empty_page`、G-06 KB 跨 Workspace `cursor_from_another_kb_workspace_is_refused`）；`congition` HEAD → `b3d2b2c`（`kb_read_contract` 11→13 passed）；G-07 KB 缺口闭合；未改实现逻辑、未合并 PR、未改 main | [IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md](../../../result/DEV-TASK-186/IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md) |
 | 2027-01-01 | 专家独立复核（Owner 转交）：DEV-REVIEW-170 **APPROVE**（KB 0.1.2 E-1）；PR #5 实现验收 PASS（无业务代码阻塞）；PR #75 READY；PR #76 文档同步后合并；PR #5 合并前需处理基线 CI formatting 门禁；建议合并顺序 PR #75 → PR #76 → PR #5；未合并、未改 main | [DEV-REVIEW-170-独立复核结论-2027-01-01.md](../../../result/DEV-TASK-186/DEV-REVIEW-170-独立复核结论-2027-01-01.md) |
 | 2027-01-01 | 按复核意见同步非阻塞文档问题：DEV-REVIEW-170 请求文件 G-07 说明与状态、PR #76 描述测试数 11→13；协议索引/评审索引/结果索引与交付报告 §7.1/§7.1.1 记录复核结论；未改 E-1 正文、未改实现、未合并 | [IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md](../../../result/DEV-TASK-186/IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md) |
+| 2027-01-01 | 三个 PR 已按授权顺序全部合并（#75 `00b6f3e6` → #76 `9f62b8bc` → congition #5 `229b4c6b`）；PR #5 合并提交 CI 仍失败（基线 rustfmt，R-4=B）；Owner 确认收尾；文档回填 PR #77 待合并 | [result/DEV-TASK-186/README.md](../../../result/DEV-TASK-186/README.md) |
+| 2027-01-01 | Owner 最终裁定（[DEV-决策-038](../决策/DEV-决策-038-KB只读线路0.1.2批准与基线rustfmt暂缓-2027-01-01.md)）：D38-1 KB 0.1.2 由 Draft 批准为 **Approved 0.1.2**（仅更新状态头与 §14，E-1 正文不改；另开小 PR 更新状态）；D38-2 基线 rustfmt 独立修复**暂缓立项** | [DEV-决策-038](../决策/DEV-决策-038-KB只读线路0.1.2批准与基线rustfmt暂缓-2027-01-01.md) |
 
 ## 7. 合并收尾（2027-01-01）
 
@@ -70,4 +72,4 @@
 
 - `main` 最新：`dev-ai-om` = `9f62b8bc`；`congition` = `229b4c6b`。
 - 已知遗留（不阻塞合并，但不得表述为 CI 通过）：`congition` PR #5 合并提交的 `RoomKit Filesystem Unix CI` 仍为 failure，原因是既有基线 rustfmt 漂移（如 `crates/kb-service/src/cut/accept.rs`）；按 Owner 裁定 R-4=B，本任务不扩大范围修复，后续应独立处理基线格式问题。
-- 协议文本自合并入 main 起未再改动：0.1.1（三份）与 KB 0.1.2 保持合并时原文，批准/评审状态由协议索引与任务记录承载。0.1.2 的 Owner 正式批准尚未单独声明。
+- 协议文本自合并入 main 起未再改动：0.1.1（三份）与 KB 0.1.2 保持合并时原文，批准/评审状态由协议索引与任务记录承载。0.1.2 于 2027-01-01 获 Owner 批准为 Approved 0.1.2（DEV-决策-038 D38-1）；基线 rustfmt 独立修复按 D38-2 暂缓立项。

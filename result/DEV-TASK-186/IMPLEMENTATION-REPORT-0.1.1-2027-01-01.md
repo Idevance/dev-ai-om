@@ -295,4 +295,4 @@ crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、�
 - `main` 最新：`Idevance/dev-ai-om` = `9f62b8bc`；`Idevance/congition` = `229b4c6b`。
 - 合并后复核：`congition` main 树包含 §8 所列 5 个改动文件及全部新增测试。
 - 已知遗留（CI）：`congition` PR #5 合并提交 `229b4c6b` 的 `RoomKit Filesystem Unix CI` 仍报告 failure，原因为基线 rustfmt 漂移（`crates/kb-service/src/cut/accept.rs` 等，合并前已在 PR #5 与基线 main 复现）；按 Owner 裁定 R-4=B 未扩大范围修复。**代码已合并，但不得将该项 CI 检查表述为通过**；应另立独立任务/PR 修复基线格式。
-- 状态更新：本报告 §7.1.1 为合并前复核快照，合并完成后以本节为准；KB 0.1.2 的 Owner 正式批准尚未单独声明。
+- 状态更新：本报告 §7.1.1 为合并前复核快照，合并完成后以本节为准；KB 0.1.2 已于 2027-01-01 获 Owner 批准为 Approved 0.1.2（DEV-决策-038 D38-1）；基线 rustfmt 独立修复按 D38-2 暂缓立项。
