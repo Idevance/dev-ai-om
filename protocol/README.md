@@ -22,6 +22,7 @@
 - [IVP-PC-SERVICE-001 0.1.1（修订草案）](IVP-PC-SERVICE-001-0.1.1.md) — PC 只读线路 Draft 0.1.1（2027-01-01 按 DEV-TASK-185 评审/审计结论修订：P0-01/03/04/05/06、P1-01…05、X-1…X-6）；**未评审、未批准**；0.1.0 原文保留于 `IVP-PC-SERVICE-001.md`。
 - [IVP-PROJC-SERVICE-001 0.1.1（修订草案）](IVP-PROJC-SERVICE-001-0.1.1.md) — ProjC 只读线路 Draft 0.1.1（2027-01-01 修订：P0-01/05/06、P1-01…05、X-1…X-6；关系图/代码读取/检索缺失显式标注）；**未评审、未批准**；0.1.0 保留于 `IVP-PROJC-SERVICE-001.md`。
 - [IVP-KB-SERVICE-001 0.1.1（修订草案）](IVP-KB-SERVICE-001-0.1.1.md) — KB 只读线路 Draft 0.1.1（2027-01-01 修订：P0-01/02/05/06、P1-01…05、X-1…X-6；含 KB 授权责任声明、`document_id` 文法与时间字段缺失标注）；**未评审、未批准**；0.1.0 保留于 `IVP-KB-SERVICE-001.md`。
+- [IVP-KB-SERVICE-001 0.1.2（勘误草案）](IVP-KB-SERVICE-001-0.1.2.md) — KB 只读线路 Draft 0.1.2（2027-01-01 按 Owner 对 DEV-TASK-186 R-2 的裁定（选 A）仅勘误 §5.4 边界文本与 §5.2 注记（E-1）：`documents/` 不存在时未提供 cursor → 200 空页、提供无效/不匹配 cursor → 400 `VALIDATION_FAILED`（`invalid cursor:`）、提供合法 cursor → 200 空页；保留 0.1.1/0.1.0 原文）；**DEV-REVIEW-170 复核通过（APPROVE，2027-01-01）；待 Owner 批准**。
 - [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.4（DEV-TASK-097/098/099/100/101）；Goal-chat 1.0 Alpha 为 AI-PM 内部独立领域模块，不是独立微服务；用户委托与 OwnerScope 授权保留；未启用、未 implementation-ready。
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM 后端 HTTP API 与前端消费者清单。
