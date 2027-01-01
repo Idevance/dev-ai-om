@@ -442,4 +442,5 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据](DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md) | DOCUMENTATION + VALIDATION | **Completed** — Owner 2027-01-01 确认三个 PR 全部合并：`dev-ai-om` #75（`00b6f3e6`）→ #76（`9f62b8bc`）→ `congition` #5（`229b4c6b`）；0.1.1 修订/实现、KB 0.1.2 勘误（DEV-REVIEW-170 APPROVE）、G-01…G-12 与 R-1…R-4 已入档 | 遗留：PR #5 合并提交 CI `Check formatting` 因基线 rustfmt 漂移仍失败（R-4=B 未修），后续独立处理；KB 0.1.2 Owner 正式批准未单独声明 |
+| [DEV-TASK-187 — HCI-01 Goal-chat 上下文供给层 Context Provider 实现](DEV-TASK-187-HCI-01-Goal-chat-上下文供给层Context-Provider实现.md) | BACKEND IMPLEMENTATION + TEST | **Proposed · 契约草案待 Owner 批准（2027-01-01 起草）**：依据设计候选 V0.1（HCI-01-CONTEXT-PROVIDER-001）与 DEV-决策-037，实现自动上下文包 + 受控只读轮 + Context Manifest，接通 congition 只读服务（0.1.1）；含 §7 三项待裁（基线 A/B、code_read 纳入、与 DEV-TASK-176 关系）；未批准不开工 | 2027-01-01 |
 
