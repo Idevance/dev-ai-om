@@ -441,5 +441,5 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据](DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md) | DOCUMENTATION + VALIDATION | **In Review · Authorized（bounded）** — Owner 2027-01-01 转交 DEV-TASK-185 审计结论并指示「可直接交给开发执行」；仅限独立修订分支（`docs/dev-task-186-protocol-audit-0.1.1`，基线 `5bd335ee`）上的协议修订草案与证据；未改 main、未合并 | 定向复核 → Owner 批准 0.1.1 → 另行授权实现（已批准并交付实现 PR #5）；G-04 已由永久测试闭合；Owner 2027-01-01 裁定 R-1=A / R-2=A / R-3=A / R-4=B；KB 0.1.2 勘误草案（E-1）与 DEV-REVIEW-170 待复核 |
+| [DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据](DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md) | DOCUMENTATION + VALIDATION | **Completed** — Owner 2027-01-01 确认三个 PR 全部合并：`dev-ai-om` #75（`00b6f3e6`）→ #76（`9f62b8bc`）→ `congition` #5（`229b4c6b`）；0.1.1 修订/实现、KB 0.1.2 勘误（DEV-REVIEW-170 APPROVE）、G-01…G-12 与 R-1…R-4 已入档 | 遗留：PR #5 合并提交 CI `Check formatting` 因基线 rustfmt 漂移仍失败（R-4=B 未修），后续独立处理；KB 0.1.2 Owner 正式批准未单独声明 |
 

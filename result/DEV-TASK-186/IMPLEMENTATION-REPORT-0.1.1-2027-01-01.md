@@ -281,3 +281,18 @@ crates/projc-service/tests/projc_read_contract.rs   | 371 ++++++（+7 测试、�
 | 每项实现/测试可追溯到协议条款 | §3/§4 逐条映射协议条款与 G 编号 |
 | 交付报告（文件清单、逐协议实现、测试清单与结果、G 状态、限制与风险、HEAD/diff） | §2–§8 |
 | 不合并 PR、不推/改 main、不部署、不超范围 | 全部遵守（仅推送功能分支与报告分支；报告 PR #76、实现 PR #5 已创建；未合并 PR、未推/改 main、未部署） |
+
+---
+
+## 10. 合并结果（2027-01-01 收尾，Owner 确认）
+
+| 顺序 | PR | 仓库 | 合并结果 | 合并提交 |
+|---|---|---|---|---|
+| 1 | #75 | `Idevance/dev-ai-om` | **MERGED**（0.1.1 三份协议修订 + 审计证据） | `00b6f3e6cc66e421b37d02e00b13c1dfd9b4a656` |
+| 2 | #76 | `Idevance/dev-ai-om` | **MERGED**（PR #75 合并后 base 调整为 `main`，复核 diff 后合并；本报告 + KB 0.1.2 + DEV-REVIEW-170） | `9f62b8bc7b1a12b328eedd64370030d9e674d811` |
+| 3 | #5 | `Idevance/congition` | **MERGED**（实现 + 测试） | `229b4c6b33988e5784915fd66a0ac03e38c5dd5b` |
+
+- `main` 最新：`Idevance/dev-ai-om` = `9f62b8bc`；`Idevance/congition` = `229b4c6b`。
+- 合并后复核：`congition` main 树包含 §8 所列 5 个改动文件及全部新增测试。
+- 已知遗留（CI）：`congition` PR #5 合并提交 `229b4c6b` 的 `RoomKit Filesystem Unix CI` 仍报告 failure，原因为基线 rustfmt 漂移（`crates/kb-service/src/cut/accept.rs` 等，合并前已在 PR #5 与基线 main 复现）；按 Owner 裁定 R-4=B 未扩大范围修复。**代码已合并，但不得将该项 CI 检查表述为通过**；应另立独立任务/PR 修复基线格式。
+- 状态更新：本报告 §7.1.1 为合并前复核快照，合并完成后以本节为准；KB 0.1.2 的 Owner 正式批准尚未单独声明。
