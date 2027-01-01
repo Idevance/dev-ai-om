@@ -1,6 +1,6 @@
 # DEV-REVIEW-170 — IVP-KB-SERVICE-001 0.1.2 勘误草案定向复核请求
 
-- 状态：**APPROVE（独立复核通过，2027-01-01）— 待 Owner 批准**（结论原文归档：[DEV-REVIEW-170-独立复核结论-2027-01-01.md](../../../result/DEV-TASK-186/DEV-REVIEW-170-独立复核结论-2027-01-01.md)）
+- 状态：**APPROVE（独立复核通过，2027-01-01）— 0.1.2 已随 dev-ai-om PR #76 合并入 main（merge `9f62b8bc`）；Owner 正式批准未单独声明**（结论原文归档：[DEV-REVIEW-170-独立复核结论-2027-01-01.md](../../../result/DEV-TASK-186/DEV-REVIEW-170-独立复核结论-2027-01-01.md)）
 - 日期：2027-01-01
 - 发起：DEV-TASK-186（R-2 裁定落实）
 - 触发裁定：Owner 2027-01-01 对 [DEV-TASK-186 交付报告 §7.1 R-2](../../../result/DEV-TASK-186/IMPLEMENTATION-REPORT-0.1.1-2027-01-01.md) 的裁定——**选 A：协议勘误，不动实现**
