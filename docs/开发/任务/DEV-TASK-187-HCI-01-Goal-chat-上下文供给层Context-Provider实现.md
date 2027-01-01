@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-187`
 - Type: **BACKEND IMPLEMENTATION + TEST（ai-pm）**
-- Status: **Proposed — 契约草案待 Owner 批准；本文不构成实现授权，未授权不得开工**
-- Authorization: 待 Owner 批准本契约（含 §7 两项待裁项）后生效
+- Status: **Active — Owner 已批准契约并裁定 §7（2027-01-01：D1=B / D2=A / D3=B，「按照推荐执行」）；开工授权生效**
+- Authorization: Owner 2027-01-01 批准契约全文并裁定 D1=B（基线 feat/dev-task-176-v04-greenfield-20261229，stacked）、D2=A（code_read 纳入首期）、D3=B（独立任务 stacked 于 176 分支）
 - Implementation repo: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
 - Design input: [HCI-01 Goal-chat 上下文供给与受控只读设计候选 V0.1](../../设计/HCI-01-Goal-chat-上下文供给与受控只读-设计候选-V0.1.md)（`HCI-01-CONTEXT-PROVIDER-001`，DRAFT；本任务接受该候选为设计基线，实现中如需偏离须在交付报告中逐项列出并说明理由）
@@ -65,10 +65,11 @@
 
 | 编号 | 事项 | 选项 | 建议 |
 |---|---|---|---|
-| D1 | **实现基线** | **A**：`origin/master@a39ab848c`（稳定主线，read client 已合并；Goal-chat 为 alpha 形态）。**B**：`feat/dev-task-176-v04-greenfield-20261229@f4151997f`（DEV-TASK-176 V0.4 greenfield，stacked 开发，待 176 合并后调 base）。 | **B**：上下文供给层要接的就是 V0.4 后端的 orchestration/envelope，落在 176 分支可避免在 alpha 形态上实现后再迁移；代价是 stacked 在未合并分支上 |
-| D2 | **`code_read` 是否纳入首期** | **A**：纳入（7 类 kind 全开；OD-3 归属未决，先按 V6：ref 解析精确 commit、路径校验、记录 SHA）。**B**：首期剔除（kind 白名单 6 类），代码读取待 OD-3 归属裁决后另立任务。 | **A**：DEV-决策-037 明确「允许只读代码以确认实际情况」是 Owner 裁决的一部分，且 ai-pm 已有 repo 访问用例；V6 规则可完整覆盖安全边界 |
-| D3 | 本任务与 DEV-TASK-176 的关系 | **A**：并入 176 作为新工作包。**B**：独立任务、stacked 于 176 分支。 | **B**：保持任务边界清晰、评审独立；若 Owner 倾向收敛 PR 数量可选 A |
+| D1 | **实现基线** | 已裁 **B**：`feat/dev-task-176-v04-greenfield-20261229`（DEV-TASK-176 V0.4 greenfield，stacked 开发，待 176 合并后调 base）。 | Owner 2027-01-01 裁定 |
+| D2 | **`code_read` 是否纳入首期** | 已裁 **A**：纳入（7 类 kind 全开；OD-3 归属未决，按 V6：ref 解析精确 commit、路径校验、记录 SHA）。 | Owner 2027-01-01 裁定 |
+| D3 | 本任务与 DEV-TASK-176 的关系 | 已裁 **B**：独立任务、stacked 于 176 分支。 | Owner 2027-01-01 裁定 |
 
 ## 8. 状态日志
 
-- 2027-01-01：契约草案创建（本文件）；依据：设计候选 V0.1 + DEV-决策-037 + 0.1.1 协议 + ai-pm `origin/master@a39ab848c` 与 congition `main@229b4c6b` 代码实读。待 Owner 批准与 §7 裁定后开工。
+- 2027-01-01：契约草案创建（本文件）；依据：设计候选 V0.1 + DEV-决策-037 + 0.1.1 协议 + ai-pm `origin/master@a39ab848c` 与 congition `main@229b4c6b` 代码实读。
+- 2027-01-01：Owner 批准契约并裁定 D1=B / D2=A / D3=B（「按照推荐执行」）；开工。基线 = `feat/dev-task-176-v04-greenfield-20261229`，Step 0 钉定精确 SHA 于交付报告。
