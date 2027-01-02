@@ -447,7 +447,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-187 — HCI-01 Goal-chat 上下文供给层 Context Provider 实现](DEV-TASK-187-HCI-01-Goal-chat-上下文供给层Context-Provider实现.md) | BACKEND IMPLEMENTATION + TEST | **In Review · Authorized** — Owner 2027-01-01 批准契约并裁定 D1=B（基线 `feat/dev-task-176-v04-greenfield-20261229`，stacked）/ D2=A（`code_read` 纳入首期）/ D3=B（独立任务）。已实现自动上下文包 + 受控只读轮（V1–V12）+ Context Manifest + kb/pc/projc resolver 接通，分支 `feat/dev-task-187-context-provider`@`dcad21a5c`；P1 授权时效修复（逐请求重新授权 + 同轮中途撤销回归测试）已落，100/100 本地测试通过；GitHub Actions CI 尚待验证；实现 PR [ai-pm #98](https://github.com/Idevance/ai-pm/pull/98)（base = 176 分支）**等待独立复审**，未合并、未推 main、未部署 | 2027-01-02 |
+| [DEV-TASK-187 — HCI-01 Goal-chat 上下文供给层 Context Provider 实现](DEV-TASK-187-HCI-01-Goal-chat-上下文供给层Context-Provider实现.md) | BACKEND IMPLEMENTATION + TEST | **In Review · Authorized** — Owner 2027-01-01 批准契约并裁定 D1=B（基线 `feat/dev-task-176-v04-greenfield-20261229`，stacked）/ D2=A（`code_read` 纳入首期）/ D3=B（独立任务）。已实现自动上下文包 + 受控只读轮（V1–V12）+ Context Manifest + kb/pc/projc resolver 接通；实现 PR [ai-pm #98](https://github.com/Idevance/ai-pm/pull/98) **已合并入 176 基线分支** `4c5ef123a`（合并前 head `809eba223`，含 P1 逐请求授权修复与 V1 硬上限修复），`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 二进制 85 项 = **101/101 本地测试通过**；PR #98 无 GitHub CI 记录；集成验收见 `result/DEV-TASK-176/INTEGRATION-ACCEPTANCE-WITH-187-2027-01-02.md`。**待独立复审后决定进入 master 路径**（推荐 master 新分支移植 187 提交，不直接合并 176 分支）；未进 main、未部署 | 2027-01-02 |
 
 ## 通知系统接入（notify 全链路）— 2027-01-02
 

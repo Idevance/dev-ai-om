@@ -2,7 +2,7 @@
 
 **Task:** [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](../../docs/开发/任务/DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)  
 **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
-**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); PR #94 is the current Draft activation candidate at `07cfa5b244222bbc27ab29cd882e281bf7b847ef` with Tiered CI success; T-B0/T-B1 remain not started; migration numbering is Owner-approved as 0087/0088 after 0086 was occupied by DEV-TASK-181; overall technical Owner Acceptance deferred  
+**Status:** Merged — PR #95 was squash-merged to `master` as `069c429bb` on 2026-12-30T10:23:08Z (tree identical to `f4151997f`); DEV-TASK-187 Context Provider (PR #98) was merged onto the task branch at `4c5ef123a` on 2027-01-02. Independent review of the combined baseline returned `REQUEST CHANGES` (P1-01; P2-01…P2-06; P3-01…P3-03); fixes for P1-01, P2-01…P2-06 and P3-01 are pushed on `fix/dev-task-176-187-independent-review-remediation` @ `b38053d6c` with status `READY FOR SECOND INDEPENDENT REVIEW` — second independent review and Owner acceptance remain required before any further `master` merge. PR #94 was closed/superseded; migration numbering is Owner-approved as 0087/0088 after 0086 was occupied by DEV-TASK-181; Timeline runtime ACL gap and overall technical Owner Acceptance for post-merge scope remain open. Entries below are historical as-of-date records — see [§ Merged state and 176/187 integration (2027-01-02)](#merged-state-and-176187-integration-2027-01-02) for current state
 **Implementation repository:** [Idevance/ai-pm](https://github.com/Idevance/ai-pm)  
 **Design baseline:** [DEV-TASK-174 Backend Owner acceptance](../DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 
@@ -221,3 +221,18 @@ PR #94's body was refreshed to reflect the Owner-approved 0087/0088 numbering an
 ## Owner correction — greenfield boundary (2026-12-29)
 
 AI-PM is pre-production, has no users and has no historical data. This supersedes the earlier legacy-data preservation and inactive-Subject triage assumption for DEV-TASK-176. The 0087 triage-preparation migration is cancelled; there is no 0088 second stage. The formal V0.4 greenfield schema migration is 0087 (0086 remains DEV-TASK-181-owned and untouched). No historical inventory, backup/restore, per-row Owner triage, ODR triage verification, root archival/mapping, triage ledger, migration-wide lock protocol, or G0-TOCTOU-01/02 blocker is required. Keep normal runtime transaction integrity, execution fencing, tenant authorization and only business-required row locks. Implement and validate from an empty database.
+
+## Merged state and 176/187 integration (2027-01-02)
+
+Current authoritative state; earlier sections above are historical as-of-date records.
+
+- **PR #95 merged (squash):** `Idevance/ai-pm` PR #95 head `f4151997f` → `master` as `069c429bb3fdd94ca19753a15ba09acd3f184af5` on 2026-12-30T10:23:08Z; `tree(069c429bb) == tree(f4151997f)`.
+- **PR #98 merged into the task branch (stacked):** `feat/dev-task-187-context-provider` @ `809eba223` → `feat/dev-task-176-v04-greenfield-20261229` as `4c5ef123a2051950b898d8b8bd7299c85c412c08` on 2027-01-02T04:01:11Z; `tree(4c5ef123a) == tree(809eba223)`. 187 is **not** in `master`.
+- **PR #94:** closed, superseded; the "current Draft activation candidate" wording in the historical sections no longer applies.
+- **`master` state at handoff:** `be1395db2` (PR #97); task branch is 160 ahead / 10 behind `master` (10 = the PR #95 squash commit + 9 subsequent commits).
+- **Combined baseline at `4c5ef123a`:** workspace check passes; 8 goal_chat test binaries **101 passed / 0 failed**; `CI Tiered` manual dispatch run `53251068782` on `4c5ef123a` **succeeded** (Tier 2: public-registry-build, workspace doctests, windows-mirror-lock, linux-test-archive, Linux full tests 4/4 shards; 3 affected-closure jobs skipped); the 4-conflict merge dry-run is recorded in:
+  - [Integration acceptance record](INTEGRATION-ACCEPTANCE-WITH-187-2027-01-02.md)
+  - [Independent review handoff](INDEPENDENT-REVIEW-HANDOFF-DEV-TASK-176-187-INTEGRATION.md)
+- **Still open:** Timeline runtime ACL gap (§13 / §18.5 in the task contract); independent review of `4c5ef123a`; Owner decision on how 187 reaches `master` (recommended: fresh branch from `master`, not merging the task branch); baseline rustfmt drift (`cut_dispatch.rs` / `projc_read_client.rs`, R-4=B).
+- **Not authorized / not performed:** merge of the task branch into `master`, deployment, production/Alpha database operation.
+- **Independent review and remediation (2027-01-02):** independent review of `4c5ef123a` (dev-ai-om PR #81) returned `REQUEST CHANGES`; fixes for P1-01, P2-01…P2-06 and P3-01 are on ai-pm `fix/dev-task-176-187-independent-review-remediation` @ `b38053d6c` (`READY FOR SECOND INDEPENDENT REVIEW`; 111/111 goal-chat tests; exact-HEAD CI run `53259691726` success) — see [Remediation report](INDEPENDENT-REVIEW-REMEDIATION-b38053d6c.md). P3-02 (one-off workspace-race flake) remains an unclassified observation; P3-03 (section order 1→2→3→5→6→4→7) was confirmed against design candidate §5 (line 164) to be intentional, not a defect; a second independent review and Owner acceptance are still required.
