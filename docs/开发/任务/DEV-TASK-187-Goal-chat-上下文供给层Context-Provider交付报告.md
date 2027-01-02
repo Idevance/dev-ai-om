@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-187`
 - Status: **Implemented — PR 已开（Owner 授权），待审查合并**（未合并、未推 main、未部署）
 - Implementation repo: `Idevance/ai-pm`（远程别名 `github` → `Idevance/infra.git`，与 176 基线同源）
-- Implementation branch: `feat/dev-task-187-context-provider` @ `9c922b48c`
+- Implementation branch: `feat/dev-task-187-context-provider` @ `d4f4ff650`
 - Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，MERGEABLE，11 文件）
 - 基线 SHA（Step 0 钉定）: `f4151997fe7cb7cfaf2ded744d990b30f5473b90`
   （`origin/feat/dev-task-176-v04-greenfield-20261229`，Owner 裁定 D1=B / D2=A / D3=B）
@@ -12,7 +12,7 @@
 
 ## 1. 结论先行
 
-Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。14 项新增 AC 测试 + 既有 83 项 goal_chat 测试共 97 项全绿，`cargo check --workspace --all-targets` 与 clippy 零错误。未自行开 PR，等 Owner 授权。
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。15 项新增 AC 测试 + 既有 83 项 goal_chat 测试共 98 项全绿，`cargo check --workspace --all-targets` 与 clippy 零错误。未自行开 PR，等 Owner 授权。
 
 ## 2. 修改文件清单（ai-pm，11 文件）
 
@@ -41,7 +41,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 | AC-05 轮数 ≤1 / 请求 ≤3、`read_round_exhausted` | ✅ | `invalid_kind_rejected_valid_read_executed_in_same_round`（V1 截断 + 轮级拒绝）；`second_round_read_requests_are_rejected_read_round_exhausted` |
 | AC-06 `work_items` 未关闭 Top N、`is_new` 仅 `since` | ✅ | `work_items_is_new_only_computed_when_since_provided`（缺省 `null` / 合法 `true` / >90 天 `rejected`） |
 | AC-07 provider 不可用/未配置 `unavailable` 不伪造 | ✅ | `provider_unavailable_is_disclosed_not_fabricated` + `HttpCognitionReadPort` 缺配置 fail-closed |
-| AC-08 member_team plan 可读、成员段/synthesis 段拒读（D8） | 🟡 | 实现：仅 plan 段注入 `ContextRuntime`，成员段/synthesis 段不传 ctx；`goal_chat_member_team` 20 项全绿。**缺口：无独立自动化用例断言成员段输出 `context_reads` 被拒** |
+| AC-08 member_team plan 可读、成员段/synthesis 段拒读（D8） | ✅ | `member_and_synthesis_read_requests_are_ignored_even_when_provider_enabled`（ctx 已注入、两个输出含 `context_reads`，读端口调用 0 次，Manifest `extra.context_reads_ignored=true`）；`goal_chat_member_team` 21 项全绿 |
 | AC-09 注入内容不可信数据包裹、不改变授权/scope | ✅ | `read_results_are_wrapped_as_untrusted_data` + `render_read_results` 统一数据边界声明 + V5 服务端强制 scope |
 | AC-10 自动包字符上限截断披露、调用预算不超 | ✅ | `pack_truncates_and_discloses_over_budget`（分区 7 显式「截断披露」且不超限） |
 | AC-11 零领域写入、零工作区变更 | ✅ | `single_lead_read_round_executes_and_injects_results`（`delivery.task` 计数 0），只读路径无写操作 |
@@ -60,8 +60,8 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 
 ## 5. 验证结果
 
-- `cargo test -p pm-application --test goal_chat_context_provider`：**14 passed / 0 failed**
-- 7 个 goal_chat 测试二进制合计：**97 passed / 0 failed**
+- `cargo test -p pm-application --test goal_chat_context_provider`：**14 passed / 0 failed**；`goal_chat_member_team`：**21 passed / 0 failed**
+- 7 个 goal_chat 测试二进制合计：**98 passed / 0 failed**
 - `cargo check --workspace --all-targets`：通过
 - `cargo clippy -p pm-application -p pm-infrastructure -p pm-api -p ai-pm-worker --all-targets`：零错误；新增文件零警告（仅基线既有警告）
 - `rustfmt --check`：所有改动文件通过（基线中 `cut_dispatch.rs` / `projc_read_client.rs` 等既有格式差异未改动）
@@ -71,7 +71,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 
 1. **congition 真实 HTTP 联调未做**：本机无 congition 服务实例与 Service JWT；测试以桩端口验证授权/校验/预算/披露，provider 端 0.1.1 错误语义由已合并协议合同测试（PR #5）保障。上线前需配置 `KB_READ_BASE_URL` / `PC_READ_BASE_URL` / `PROJC_READ_BASE_URL` 及 Service JWT 并做真实联调。
 2. **`code_read` 真实仓库缓存未端到端测试**：部署侧需预热 `repo_facts::repo_cache_dir(repository_id)` 的 bare clone，否则 fail-closed 返回 `repo_cache_not_ready`。
-3. **AC-08 独立用例缺口**：建议补一条 member_team 成员段输出 `context_reads` 的拒绝断言。
+3. **AC-08 已闭环（2027-01-02）**：新增独立用例断言成员段/synthesis 段输出 `context_reads` 被忽略且读端口零调用，Manifest 显式记录 `context_reads_ignored=true`。
 4. **stacked 基线**：本分支基于 DEV-TASK-176 的 `f4151997f`；176 合并后需 rebase 调 base 再开正式 PR。
 5. **首期非目标保持不变**：成员段/synthesis 段读取、自由 tool loop、任何写操作、KB Memory 发布、`/mcp` 27 工具扩展均未实现；OD-2 用户委托读与 OD-3 代码归属仍待裁决。
 

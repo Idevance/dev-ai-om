@@ -73,5 +73,5 @@
 
 - 2027-01-01：契约草案创建（本文件）；依据：设计候选 V0.1 + DEV-决策-037 + 0.1.1 协议 + ai-pm `origin/master@a39ab848c` 与 congition `main@229b4c6b` 代码实读。
 - 2027-01-01：Owner 批准契约并裁定 D1=B / D2=A / D3=B（「按照推荐执行」）；开工。基线 = `feat/dev-task-176-v04-greenfield-20261229`，Step 0 钉定精确 SHA 于交付报告。
-- 2027-01-02：实现完成并推送分支 `feat/dev-task-187-context-provider`@`9c922b48c`（基线 `f4151997f`）；14 项新增 AC 测试 + 83 项既有 goal_chat 测试全绿；交付报告已落盘。
+- 2027-01-02：实现完成并推送分支 `feat/dev-task-187-context-provider`@`9c922b48c`（基线 `f4151997f`）；15 项新增 AC 测试 + 83 项既有 goal_chat 测试全绿；交付报告已落盘。
 - 2027-01-02：Owner 授权「按照建议执行」；已开实现 PR https://github.com/Idevance/ai-pm/pull/98 （base `feat/dev-task-176-v04-greenfield-20261229`，MERGEABLE），回填交付报告。
