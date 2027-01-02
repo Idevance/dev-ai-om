@@ -1,7 +1,7 @@
 # DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
 
 - Task ID: `DEV-TASK-187`
-- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；独立审查 `REQUEST CHANGES` 的 P1-01 / P2-01…P2-06 / P3-01 已修复于 `b38053d6c`；第二轮独立审查（dev-ai-om PR #82）关闭上述全部 finding、唯一开放 P2-03 已修复于 `aa70d5560`（`READY FOR THIRD INDEPENDENT REVIEW`，等待第三轮独立审查后进入 master）**（未进 main、未部署；实现完成不视为审查通过）
+- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；独立审查 `REQUEST CHANGES` 的 P1-01 / P2-01…P2-06 / P3-01 已修复于 `b38053d6c`；第二轮独立审查（dev-ai-om PR #82）关闭上述全部 finding、唯一开放 P2-03 已修复于 `aa70d5560`；第三轮审查发现的残留边缘（provider 回传 `revision` 无长度上限）已修复于 `70d8ac5d7`（`READY FOR FOURTH INDEPENDENT REVIEW`，等待第四轮独立审查后进入 master）**（未进 main、未部署；实现完成不视为审查通过）
 - Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
 - Implementation branch: `feat/dev-task-187-context-provider` @ `809eba223`（PR #98 合并前 head；合并提交 `4c5ef123a`）
 - Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，**已合并** 2027-01-02T04:01:11Z，merge commit `4c5ef123a`）
@@ -12,7 +12,7 @@
 
 ## 1. 结论先行
 
-Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 101 项本地测试通过（集成基线 `4c5ef123a` 实测）；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：已并入 176 基线分支；第二轮独立审查唯一开放 finding P2-03 已修复于 `aa70d5560`，等待第三轮独立审查后进入 master**（实现完成不视为审查通过；见 §9.5）。
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 101 项本地测试通过（集成基线 `4c5ef123a` 实测）；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：已并入 176 基线分支；第三轮审查发现的 P2-03 残留边缘（provider `revision` 无上限）已修复于 `70d8ac5d7`，等待第四轮独立审查后进入 master**（实现完成不视为审查通过；见 §9.6）。
 
 ## 2. 修改文件清单（ai-pm，11 文件）
 
@@ -202,3 +202,17 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 - **验证与 CI：** `cargo check --workspace --all-targets` 通过（改动文件无 warning）；`cargo clippy --workspace --all-targets --locked` 无 error；改动 2 文件 `rustfmt --edition 2021 --check --config skip_children=true,reorder_modules=false`（CI 同口径）通过；exact HEAD `aa70d5560` 上手动 dispatch `CI Tiered` run [`53264302512`](https://github.com/Idevance/ai-pm/actions/runs/53264302512) **success**（Tier 2 全绿，3 个 affected-closure job skipped 属工作流分流）；未以旧 HEAD CI 结果替代。
 - **记录不修改（超出 P2-03 范围的观察）：** kb/pc/projc HTTP 读客户端将 provider 错误体 `code` 透传为 `ProviderError.code` 回显进 outcome `reason`（pm-application 侧已兜底截断），kb read 的 `revision` 为 provider 可控字符串且属 V8 必需字段（不可截断）——provider 侧字段源头限长属 provider 契约问题（congition 侧），仅记录；`product_context` / `project_context` 失败注入测试缺口、P3-02、P3-03 维持原状。
 - **当前状态：** **`READY FOR THIRD INDEPENDENT REVIEW`**（不得自标 APPROVED / MERGE READY；第三轮独立审查、Owner 接受与进 `master` 的移植路径由 Owner 决定）。完整报告见 `result/DEV-TASK-176/INDEPENDENT-REVIEW-REMEDIATION-P2-03-aa70d5560.md`。
+
+### 9.6 第三轮审查与 P2-03 revision 边界修复（2027-01-02，状态 `READY FOR FOURTH INDEPENDENT REVIEW`）
+
+- **第三轮 finding：** `ReadOutcome.revision`（kb_doc read 从 provider 响应体提取）无长度限制——`enforce_result_char_limit` 处理完 `result` 与 `reason` 后，超长 revision 仍可使序列化 Outcome 超过有效字符预算（§9.4 早已把 revision 列为 V8 必需字段不截断，该字段因此成为唯一未被收口的 provider 可控 envelope 字段）。
+- **修复分支与精确 HEAD：** ai-pm `fix/dev-task-176-187-independent-review-remediation`（同一修复分支），前序 HEAD `aa70d5560bf3d77cd75b9895c876c02d5b3c4b75`，修复提交 `70d8ac5d7a026acf658d8cd7e453d6930f0ae996`（2 文件，+275/−32；仅 `context_provider.rs` + 其测试文件；不扩大/不改预算定义，不改迁移/契约，不处理 P2-05 / P3-02 / P3-03，不合并、不推 master、不部署）。
+- **修复摘要：**
+  - **明确上限（要求 1）：** 新增 `MAX_REVISION_CHARS = 64`，与 `MIN_READ_RESULT_MAX_CHARS` 信封推导取值一致（回归断言同长 revision）。
+  - **应用边界规范化（要求 2）：** ReadOutcome 的唯一 provider revision 入口（kb read）在构造前按字符截断规范化——不依赖 provider 遵守隐含长度约定；超长原文不进入任何 Outcome/Manifest。
+  - **截断披露（要求 6）：** 截断经既有 `truncated` 语义披露（`truncated=true` 与 `status="ok"` 并存）；状态/授权/404/rejected/unavailable 语义零改动，V8 必需字段不删除（要求 5）。
+  - **不变量收口（要求 4）：** `enforce_result_char_limit` 级联扩展为 result → reason → revision → commit_sha，必需信封（含边界上限内的 revision/commit_sha）< 最小预算（既有回归断言）——`finalize_read_outcome` 返回的序列化 Outcome 必然不超过生效预算。
+  - **其他 provider 字段盘点（要求 3）：** `result`（可收缩）、`reason`（第二轮级联）、`revision`（本轮收口）、`commit_sha`（本地 git rev-parse 有界，级联兜底）、`authorization`（服务端静态谓词）均已受边界约束；`ResolvedDomainObject.authority_version` 属自动包数据面、受 pack 预算约束（已核查，不在本 finding 范围，未修改）。
+- **回归测试（R-1/R-2，全部真实执行）：** 4,000 字符 ASCII revision（规范化到 64 + `truncated=true` 披露 + 预算满足 + Manifest 无超长原文 + V8 必需字段完整 + 正常 revision 完整保留且不误标截断）；4,000 个多字节字符 revision（按字符边界截断、无 U+FFFD、默认预算与最小预算 512 两档均不超预算）。夹具：`StubPort` 新增 `kb_revision` 注入。`goal_chat_context_provider` 31→**33** 项；8 个 goal_chat 二进制合计 **119 passed / 0 failed**（真实 PostgreSQL：本机 `aipm-dev-postgres` @ `127.0.0.1:16433`）。
+- **验证与 CI：** `cargo check --workspace --all-targets` 通过（改动文件无 warning）；`cargo clippy --workspace --all-targets --locked` 无 error；改动 2 文件 rustfmt（CI 同口径）通过；exact HEAD `70d8ac5d7` 上手动 dispatch `CI Tiered` run [`53267209458`](https://github.com/Idevance/ai-pm/actions/runs/53267209458) **success**（Tier 2 全绿，3 个 affected-closure job skipped 属工作流分流）；未以旧 HEAD CI 结果替代。
+- **当前状态：** **`READY FOR FOURTH INDEPENDENT REVIEW`**（不得自标 APPROVED / MERGE READY；第四轮独立审查、Owner 接受与进 `master` 的移植路径由 Owner 决定）。完整报告见 `result/DEV-TASK-176/INDEPENDENT-REVIEW-REMEDIATION-P2-03-REVISION-70d8ac5d7.md`。
