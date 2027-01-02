@@ -1,7 +1,7 @@
 # DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
 
 - Task ID: `DEV-TASK-187`
-- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；独立审查 `REQUEST CHANGES` 的 P1-01 / P2-01…P2-06 / P3-01 已修复于 `b38053d6c`（`READY FOR SECOND INDEPENDENT REVIEW`，等待第二轮独立审查后进入 master）**（未进 main、未部署；实现完成不视为审查通过）
+- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；独立审查 `REQUEST CHANGES` 的 P1-01 / P2-01…P2-06 / P3-01 已修复于 `b38053d6c`；第二轮独立审查（dev-ai-om PR #82）关闭上述全部 finding、唯一开放 P2-03 已修复于 `aa70d5560`（`READY FOR THIRD INDEPENDENT REVIEW`，等待第三轮独立审查后进入 master）**（未进 main、未部署；实现完成不视为审查通过）
 - Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
 - Implementation branch: `feat/dev-task-187-context-provider` @ `809eba223`（PR #98 合并前 head；合并提交 `4c5ef123a`）
 - Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，**已合并** 2027-01-02T04:01:11Z，merge commit `4c5ef123a`）
@@ -12,7 +12,7 @@
 
 ## 1. 结论先行
 
-Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 101 项本地测试通过（集成基线 `4c5ef123a` 实测）；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：已并入 176 基线分支，等待独立复审后进入 master**（实现完成不视为审查通过；见 §9）。
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 101 项本地测试通过（集成基线 `4c5ef123a` 实测）；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：已并入 176 基线分支；第二轮独立审查唯一开放 finding P2-03 已修复于 `aa70d5560`，等待第三轮独立审查后进入 master**（实现完成不视为审查通过；见 §9.5）。
 
 ## 2. 修改文件清单（ai-pm，11 文件）
 
@@ -188,3 +188,17 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 - **验证与 CI：** `cargo check --workspace --all-targets` 通过；`cargo clippy -p pm-application --all-targets` 无 error，改动文件无新增 warning（P3-01 警告已消除；其余为基线既有）；改动 4 文件 `rustfmt --edition 2021 --check` 通过；exact HEAD `b38053d6c` 上手动 dispatch `CI Tiered` run `53259691726` **success**（Tier 2 全绿，3 个 affected-closure job skipped 属工作流分流）。补验：`_sqlx_test_%` 泄漏库计数 0（顺序跑与并发跑后各查一次，经本机 `aipm-dev-postgres` 容器查询）；8 个 goal_chat 二进制并发同起再次 111/111 通过。
 - **保留的未决项：** P3-02 间歇 workspace race 顺序与并发重跑均未重现（`goal_chat_v04_workspace_race` 10/10 两次），保留为未分类 flake 观察、不宣称已解决；P3-03 已核对设计候选 §5（第 164 行）：设计明确规定分区顺序固定为 `1→2→3→5→6→4→7`，实现一致，非缺陷（无需改动）；单条结果上限在配置被压到低于 V8 必需字段最小信封长度时无法再压缩（必须保留必需字段），仅属极端误配；`product_context` / `project_context` 的错误映射未单独注入故障测试。
 - **当前状态：** **`READY FOR SECOND INDEPENDENT REVIEW`**（不得自标 APPROVED / MERGE READY；第二轮独立审查、Owner 接受与进 `master` 的移植路径由 Owner 决定）。完整报告见 `result/DEV-TASK-176/INDEPENDENT-REVIEW-REMEDIATION-b38053d6c.md`。
+
+### 9.5 第二轮独立审查与 P2-03 修复（2027-01-02，状态 `READY FOR THIRD INDEPENDENT REVIEW`）
+
+- **第二轮审查：** dev-ai-om PR #82（`review/dev-task-176-187-second-independent-review-b38053d6c` @ `8dfec3ce`，记录 `result/DEV-TASK-176/SECOND-INDEPENDENT-REVIEW-RECORD-b38053d6c.md`）对 `b38053d6c` 的结论 **`REQUEST CHANGES`**：P1-01、P2-01、P2-02、P2-04、P2-05、P2-06、P3-01 全部 **CLOSED**；唯一开放 finding **P2-03**——`execute_one` 对非法 kind/op 的提前返回绕过 `enforce_result_char_limit`，未限制的请求字段可随 rejected outcome 进入 Context Read Manifest；且 `read_result_max_chars` 允许配置到低于 V8 必需字段信封的值（第一轮 §9.4 已披露的「极端误配」边缘在此被正式立案）。
+- **修复分支与精确 HEAD：** ai-pm `fix/dev-task-176-187-independent-review-remediation`（与第一轮同分支），前序 HEAD `b38053d6c34e3240002de18ed7c030709bb5da91`，修复提交 `aa70d5560bf3d77cd75b9895c876c02d5b3c4b75`（2 文件，+638/−30；仅 `context_provider.rs` + `goal_chat_context_provider.rs`，不改 176 基线/契约/设计/迁移，不动已关闭 finding 修复面，不合并、不推 master、不部署）。
+- **修复摘要（P2-03 → 代码映射）：**
+  - **统一 Outcome finalization：** `execute_one` 不再自带限流；`execute_context_reads` 以唯一出口 `finalize_read_outcome` 对每条 Outcome（轮截断占位、非法请求占位、`execute_one` 全部返回路径含非法 kind/op 与授权失败的提前返回）执行同一字符预算，随后才进入结果集与 Manifest——不存在绕过 finalization 的提前 return。
+  - **请求字段限长：** `parse_context_reads` 对超长 kind/op（`MAX_REQUEST_FIELD_CHARS = 64`，远高于白名单最长 15/9 字符）按同一既有 reason 码 `invalid_context_read_request` 拒绝为 V9 占位——保留清晰 rejected 语义、不把非法请求变成成功、不触发 provider 调用，超长原文不进入任何 Outcome/Manifest（非仅在 Manifest 序列化阶段截断）。
+  - **最小有效结果预算：** 新增 `MIN_READ_RESULT_MAX_CHARS = 512`（最坏情形 V8 必需字段信封 < 512 由回归断言）；`clamp_to_hard_ceilings` 与 `effective_read_result_max_chars` 把低于最小值的配置规范化提升（含 `from_env` 与直接赋值来源），不再出现「接受 1 字符配置却静默输出超限」；必需字段不被截断或删除，非必需 `result` 可截断且以 `truncated=true` 披露。字符口径 = 序列化 JSON 的 Unicode scalar 数（`chars().count()`），实现与测试一致。
+  - **兜底披露：** `result` 丢弃后仍超预算时（如 provider 错误码回显过长），finalizer 逐级截断 `reason` 直至满足预算（必需字段信封 ≤ 最小预算保证收敛）。
+- **回归测试（Test A–E，全部真实执行）：** 超长非法 kind（A）、超长非法 op（B）、rejected/unavailable/授权失败路径统一限长（C，含 4,000 字符 provider 错误码回显的 unavailable envelope）、最小预算规范化 + V8 必需字段完整保留（D 纯函数 + 真实 PostgreSQL 两例）、多字节 Unicode 字符边界截断（E，含字节数/字符数口径区分与最小预算档）。既有 `provider_config_effective_values_*` 与 `from_env_cannot_raise_*` 就地扩展（下界断言改 `MIN_READ_RESULT_MAX_CHARS`、新增环境低于最小值的提升断言），未新建近似测试。`goal_chat_context_provider` 25→**31** 项；8 个 goal_chat 二进制合计 **117 passed / 0 failed**（真实 PostgreSQL：本机 `aipm-dev-postgres` @ `127.0.0.1:16433`）。
+- **验证与 CI：** `cargo check --workspace --all-targets` 通过（改动文件无 warning）；`cargo clippy --workspace --all-targets --locked` 无 error；改动 2 文件 `rustfmt --edition 2021 --check --config skip_children=true,reorder_modules=false`（CI 同口径）通过；exact HEAD `aa70d5560` 上手动 dispatch `CI Tiered` run [`53264302512`](https://github.com/Idevance/ai-pm/actions/runs/53264302512) **success**（Tier 2 全绿，3 个 affected-closure job skipped 属工作流分流）；未以旧 HEAD CI 结果替代。
+- **记录不修改（超出 P2-03 范围的观察）：** kb/pc/projc HTTP 读客户端将 provider 错误体 `code` 透传为 `ProviderError.code` 回显进 outcome `reason`（pm-application 侧已兜底截断），kb read 的 `revision` 为 provider 可控字符串且属 V8 必需字段（不可截断）——provider 侧字段源头限长属 provider 契约问题（congition 侧），仅记录；`product_context` / `project_context` 失败注入测试缺口、P3-02、P3-03 维持原状。
+- **当前状态：** **`READY FOR THIRD INDEPENDENT REVIEW`**（不得自标 APPROVED / MERGE READY；第三轮独立审查、Owner 接受与进 `master` 的移植路径由 Owner 决定）。完整报告见 `result/DEV-TASK-176/INDEPENDENT-REVIEW-REMEDIATION-P2-03-aa70d5560.md`。
