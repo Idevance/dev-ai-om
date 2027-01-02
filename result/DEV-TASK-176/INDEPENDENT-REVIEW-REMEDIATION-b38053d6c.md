@@ -149,8 +149,8 @@
 | `cargo check --workspace --all-targets` | ✅ 通过（exit 0；仅基线既有 warning） |
 | `cargo clippy -p pm-application --all-targets` | ✅ 无 error；`pm-application` lib / test 目标仅剩基线既有 warning：`orchestration.rs:1251`（`manual implementation of ok`）、`:1368` / `:1430`（`value assigned to member_read_round_manifest is never read`，在本次改动前即存在）、`:1375`（`expect on ctx after is_some`，既有代码）、`tests/common/goal_chat_v04.rs` 未使用导入等。改动 4 文件无新增 warning；P3-01 的 `field_reassign_with_default` 已消除 |
 | `rustfmt --edition 2021 --check`（改动 4 文件） | ✅ 通过 |
-| 测试库泄漏 | ⚠️ 未独立核验：本环境无 `psql` 客户端，无法查询 `pg_database` 的 `_sqlx_test_%` 计数；`sqlx::test` 在测试通过时自动删除每测试数据库（全部 111 项通过）。列为未执行项而非 PASS |
-| 并发 8 二进制 | 未重复此前"并发跑 8 个二进制"的组合（本次逐个二进制顺序运行以避免资源竞争干扰）；每个二进制内部按默认并发执行并通过 |
+| 测试库泄漏 | ✅ `_sqlx_test_%` 计数 0（补验：通过本机 Docker 容器 `aipm-dev-postgres` 执行 `psql -U aipm -d aipm -Atc "SELECT count(*) FROM pg_database WHERE datname LIKE '_sqlx_test_%'"`，顺序跑 111 项后与并发跑 111 项后各查一次，均为 0） |
+| 并发 8 二进制 | ✅ 补验并发场景：8 个 `cargo test --test <goal_chat 二进制>` 同时启动运行，8 个进程均 exit 0，合计 **111 passed / 0 failed**；其中 `goal_chat_v04_workspace_race` 10/10，P3-02 观察项仍未重现（各二进制日志归档于 `.workbuddy/tmp/remediation-concurrent/`） |
 
 ### 4.3 Clippy 日志归档
 
@@ -191,7 +191,7 @@
 
 ## 6. 未解决风险、限制与保留事项
 
-1. **P3-02 间歇性 workspace-race 失败：** 本轮未重现，保持未分类观察；未宣称修复；复现时须保存完整失败输出与 DB/session 证据。
+1. **P3-02 间歇性 workspace-race 失败：** 本轮顺序运行与并发运行（8 二进制同起）均未重现（`goal_chat_v04_workspace_race` 10/10 两次）；保持未分类观察，未宣称修复；复现时须保存完整失败输出与 DB/session 证据。
 2. **P3-03 分区输出顺序：** 仍为 1→2→3→5→6→4→7；等待 Owner/设计确认；未改契约/设计文字。
 3. **单条结果上限的极端低配置：** `read_result_max_chars` 可被收紧到 1 字符（硬上限 3,000）；当配置值低于 V8 必需字段（`index/kind/op/status/authorization/observed_at` 等）的最小 JSON 信封长度时，`enforce_result_char_limit` 会保留必需字段并丢弃 `result`，此时单条序列化长度可能仍高于该极端配置值——这是"保留 V8 必需字段"优先于误配预算的取舍；默认与常规收紧值（≥数百字符）下不会触发。
 4. **`product_context` / `project_context` 错误映射：** P2-05 同类加固已改代码（`product_context_query_failed` / `project_context_query_failed`），但未分别构造故障注入测试（共享 `core.project` / `core.product` 表被重命名会先破坏重新授权路径，无法隔离注入）；`work_items_query_failed` 有专门的真实 PostgreSQL 测试。
