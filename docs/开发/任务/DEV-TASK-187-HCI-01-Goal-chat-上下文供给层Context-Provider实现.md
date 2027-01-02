@@ -75,4 +75,4 @@
 - 2027-01-01：Owner 批准契约并裁定 D1=B / D2=A / D3=B（「按照推荐执行」）；开工。基线 = `feat/dev-task-176-v04-greenfield-20261229`，Step 0 钉定精确 SHA 于交付报告。
 - 2027-01-02：实现完成并推送分支 `feat/dev-task-187-context-provider`@`9c922b48c`（基线 `f4151997f`）；14 项新增 AC 测试 + 83 项既有 goal_chat 测试（97 项）全绿；交付报告已落盘。
 - 2027-01-02：Owner 授权「按照建议执行」；已开实现 PR https://github.com/Idevance/ai-pm/pull/98 （base `feat/dev-task-176-v04-greenfield-20261229`，MERGEABLE），回填交付报告。
-- 2027-01-02：独立审查发现 P1（整轮只授权一次且 `acting` 被 `let _ = acting` 丢弃）→ 修复为每条读取请求执行前经 `reauthorize_for_read` 重新授权（移除 `scope` 入参、`acting` 参与每条授权），并新增同轮中途撤销回归测试 `revoking_link_denies_later_read_in_same_context_read_round`；推送 `dcad21a5c`，测试 100/100 全绿（`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 二进制 85 项）；PR #98 标记「等待独立复审」。
+- 2027-01-02：独立审查发现 P1（整轮只授权一次且 `acting` 被 `let _ = acting` 丢弃）→ 修复为每条读取请求执行前经 `reauthorize_for_read` 重新授权（移除 `scope` 入参、`acting` 参与每条授权），并新增同轮中途撤销回归测试 `revoking_link_denies_later_read_in_same_context_read_round`；推送 `dcad21a5c`，本地测试 100/100 通过（`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 二进制 85 项）；GitHub Actions CI 尚待验证；PR #98 标记「等待独立复审」。
