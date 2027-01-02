@@ -1,9 +1,10 @@
 # DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
 
 - Task ID: `DEV-TASK-187`
-- Status: **Implemented — 待 Owner 授权开 PR**（未合并、未推 main、未部署）
+- Status: **Implemented — PR 已开（Owner 授权），待审查合并**（未合并、未推 main、未部署）
 - Implementation repo: `Idevance/ai-pm`（远程别名 `github` → `Idevance/infra.git`，与 176 基线同源）
 - Implementation branch: `feat/dev-task-187-context-provider` @ `9c922b48c`
+- Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，MERGEABLE，11 文件）
 - 基线 SHA（Step 0 钉定）: `f4151997fe7cb7cfaf2ded744d990b30f5473b90`
   （`origin/feat/dev-task-176-v04-greenfield-20261229`，Owner 裁定 D1=B / D2=A / D3=B）
 - 设计基线: `HCI-01-CONTEXT-PROVIDER-001`（设计候选 V0.1）+ `DEV-决策-037` + `IVP-{PC,PROJC,KB}-SERVICE-001` 0.1.1 / KB 0.1.2 E-1
@@ -74,6 +75,8 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 4. **stacked 基线**：本分支基于 DEV-TASK-176 的 `f4151997f`；176 合并后需 rebase 调 base 再开正式 PR。
 5. **首期非目标保持不变**：成员段/synthesis 段读取、自由 tool loop、任何写操作、KB Memory 发布、`/mcp` 27 工具扩展均未实现；OD-2 用户委托读与 OD-3 代码归属仍待裁决。
 
-## 7. 待 Owner 授权
+## 7. PR 与后续
 
-- **授权开 PR**：`Idevance/ai-pm` 的 `feat/dev-task-187-context-provider` → 目标分支（建议 `feat/dev-task-176-v04-greenfield-20261229`，待 176 合并后改 base）。未获授权前不创建 PR、不合并、不推 main、不部署。
+- Owner 2027-01-02 授权「按照建议执行」：已开 https://github.com/Idevance/ai-pm/pull/98（base = `feat/dev-task-176-v04-greenfield-20261229`）。
+- 176 合并后需 rebase 调 base；本任务不自行合并、不推 main、不部署，由 Owner 审查合并。
+- 纠偏记录：实现分支曾误推至 `github` 别名（`Idevance/infra.git`），已补推至正确远程 `origin`（`Idevance/ai-pm.git`）；`Idevance/infra.git` 上同名分支为误推残留，未擅自删除。
