@@ -79,4 +79,4 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 
 - Owner 2027-01-02 授权「按照建议执行」：已开 https://github.com/Idevance/ai-pm/pull/98（base = `feat/dev-task-176-v04-greenfield-20261229`）。
 - 176 合并后需 rebase 调 base；本任务不自行合并、不推 main、不部署，由 Owner 审查合并。
-- 纠偏记录：实现分支曾误推至 `github` 别名（`Idevance/infra.git`），已补推至正确远程 `origin`（`Idevance/ai-pm.git`）；`Idevance/infra.git` 上同名分支为误推残留，未擅自删除。
+- 纠偏记录：实现分支曾误推至 `github` 别名（`Idevance/infra.git`），已补推至正确远程 `origin`（`Idevance/ai-pm.git`）并删除 `infra.git` 上残留同名分支（2027-01-02 P2）。
