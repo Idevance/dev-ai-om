@@ -2,13 +2,13 @@
 
 - Task ID: `DEV-TASK-187`
 - Type: **BACKEND IMPLEMENTATION + TEST（ai-pm）**
-- Status: **Implemented — PR 已开，待 Owner 审查合并**（2027-01-02）；实现 PR https://github.com/Idevance/ai-pm/pull/98 ，见 [DEV-TASK-187 交付报告](DEV-TASK-187-Goal-chat-上下文供给层Context-Provider交付报告.md)
+- Status: **P1 授权时效修复已推送 — PR 等待独立复审**（2027-01-02）；实现 PR https://github.com/Idevance/ai-pm/pull/98 @ `dcad21a5c`，见 [DEV-TASK-187 交付报告](DEV-TASK-187-Goal-chat-上下文供给层Context-Provider交付报告.md)。逐请求重新授权已落实（`execute_context_reads` 每条请求经 `reauthorize_for_read` 重新校验 `acting` / GoalChat / 有效关联），新增同轮中途撤销回归测试；不自行合并、未推 main、未部署。
 - Authorization: Owner 2027-01-01 批准契约全文并裁定 D1=B（基线 feat/dev-task-176-v04-greenfield-20261229，stacked）、D2=A（code_read 纳入首期）、D3=B（独立任务 stacked 于 176 分支）
 - Implementation repo: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
 - Design input: [HCI-01 Goal-chat 上下文供给与受控只读设计候选 V0.1](../../设计/HCI-01-Goal-chat-上下文供给与受控只读-设计候选-V0.1.md)（`HCI-01-CONTEXT-PROVIDER-001`，DRAFT；本任务接受该候选为设计基线，实现中如需偏离须在交付报告中逐项列出并说明理由）
 - Related tasks: [DEV-TASK-119](DEV-TASK-119-HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新.md)（Domain Context 占位策略由本任务替换）；[DEV-TASK-168](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md)（D8 成员段/synthesis 段禁令不变）；[DEV-TASK-176](DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)（V0.4 Goal-chat 后端 greenfield，基线协调见 §7-D1）；DEV-TASK-186（congition 只读线路 0.1.1 已实现合并）
-- Last Updated: 2027-01-01
+- Last Updated: 2027-01-02
 
 ## 1. Objective（契约要点）
 
