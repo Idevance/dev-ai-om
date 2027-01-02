@@ -449,3 +449,9 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 |---|---|---|---|
 | [DEV-TASK-187 — HCI-01 Goal-chat 上下文供给层 Context Provider 实现](DEV-TASK-187-HCI-01-Goal-chat-上下文供给层Context-Provider实现.md) | BACKEND IMPLEMENTATION + TEST | **In Review · Authorized** — Owner 2027-01-01 批准契约并裁定 D1=B（基线 `feat/dev-task-176-v04-greenfield-20261229`，stacked）/ D2=A（`code_read` 纳入首期）/ D3=B（独立任务）。已实现自动上下文包 + 受控只读轮（V1–V12）+ Context Manifest + kb/pc/projc resolver 接通，分支 `feat/dev-task-187-context-provider`@`dcad21a5c`；P1 授权时效修复（逐请求重新授权 + 同轮中途撤销回归测试）已落，100/100 本地测试通过；GitHub Actions CI 尚待验证；实现 PR [ai-pm #98](https://github.com/Idevance/ai-pm/pull/98)（base = 176 分支）**等待独立复审**，未合并、未推 main、未部署 | 2027-01-02 |
 
+## 通知系统接入（notify 全链路）— 2027-01-02
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-188 — 通知系统接入（AI-PM 事件桥接 notify + Vue 前端通知增强，全链路）](DEV-TASK-188-通知系统接入-全链路设计与实现.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized（规划/设计/协议 + 经确认后的分阶段实现）** — Owner 2027-01-02「notify 开始接入。通知系统」并选定全链路范围；Phase 0 交付：设计候选 DRAFT `docs/设计/通知系统接入-设计候选-V0.1.md`、协议草案 `protocol/IVP-AI-PM-NOTIFICATION-001.md` Draft 0.1.0（目录已登记）、证据索引 `result/DEV-TASK-188/README.md`；未改实现仓库、未 push/PR/合并/部署 | 评审/确认 OD-1…OD-5 → WP-2 notification-service 内部投递端点 → WP-3 AI-PM outbox 桥接 → WP-4 AI-PM SSE 信号 → WP-5 Vue 通知中心增强 → 证据与运行态验证（alpha notification-service 当前 503，部署另行授权） |
+
