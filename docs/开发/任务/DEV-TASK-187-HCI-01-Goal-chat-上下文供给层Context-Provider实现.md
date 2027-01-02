@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-187`
 - Type: **BACKEND IMPLEMENTATION + TEST（ai-pm）**
-- Status: **P1 授权时效修复已推送 — PR 等待独立复审**（2027-01-02）；实现 PR https://github.com/Idevance/ai-pm/pull/98 @ `dcad21a5c`，见 [DEV-TASK-187 交付报告](DEV-TASK-187-Goal-chat-上下文供给层Context-Provider交付报告.md)。逐请求重新授权已落实（`execute_context_reads` 每条请求经 `reauthorize_for_read` 重新校验 `acting` / GoalChat / 有效关联），新增同轮中途撤销回归测试；不自行合并、未推 main、未部署。
+- Status: **已合入 DEV-TASK-176 基线分支 `4c5ef123a` — 等待独立复审后进入 master**（2027-01-02）；实现 PR https://github.com/Idevance/ai-pm/pull/98 @ 合并前 head `809eba223`，见 [DEV-TASK-187 交付报告](DEV-TASK-187-Goal-chat-上下文供给层Context-Provider交付报告.md)。逐请求重新授权已落实（`execute_context_reads` 每条请求经 `reauthorize_for_read` 重新校验 `acting` / GoalChat / 有效关联），新增同轮中途撤销回归测试；另合入 V1 硬上限（≤3 请求/轮，配置只能收紧）修复与单测；未进 main、未部署，实现完成不视为审查通过。
 - Authorization: Owner 2027-01-01 批准契约全文并裁定 D1=B（基线 feat/dev-task-176-v04-greenfield-20261229，stacked）、D2=A（code_read 纳入首期）、D3=B（独立任务 stacked 于 176 分支）
 - Implementation repo: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
@@ -76,3 +76,4 @@
 - 2027-01-02：实现完成并推送分支 `feat/dev-task-187-context-provider`@`9c922b48c`（基线 `f4151997f`）；14 项新增 AC 测试 + 83 项既有 goal_chat 测试（97 项）全绿；交付报告已落盘。
 - 2027-01-02：Owner 授权「按照建议执行」；已开实现 PR https://github.com/Idevance/ai-pm/pull/98 （base `feat/dev-task-176-v04-greenfield-20261229`，MERGEABLE），回填交付报告。
 - 2027-01-02：独立审查发现 P1（整轮只授权一次且 `acting` 被 `let _ = acting` 丢弃）→ 修复为每条读取请求执行前经 `reauthorize_for_read` 重新授权（移除 `scope` 入参、`acting` 参与每条授权），并新增同轮中途撤销回归测试 `revoking_link_denies_later_read_in_same_context_read_round`；推送 `dcad21a5c`，本地测试 100/100 通过（`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 二进制 85 项）；GitHub Actions CI 尚待验证；PR #98 标记「等待独立复审」。
+- 2027-01-02：实施方在合并前追加 2 提交 — `6e514c34b` 强制 V1 硬上限（`parse_context_reads` 增加 `HARD_MAX_READ_REQUESTS = 3`，配置只能收紧）+ 单测 `context_read_request_limit_cannot_exceed_three_even_when_configured_higher`、`809eba223` 格式化；PR #98 合并入 176 分支（merge commit `4c5ef123a`，2027-01-02T04:01:11Z）。`goal_chat_context_provider` 16 项、goal_chat 合计 101 项本地测试通过；PR #98 无 GitHub CI 记录。集成验收记录见 `result/DEV-TASK-176/INTEGRATION-ACCEPTANCE-WITH-187-2027-01-02.md`；待独立复审后决定进 `master` 路径（推荐 master 新分支移植 187 提交，不直接合并 176 分支）。

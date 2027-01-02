@@ -61,6 +61,8 @@
 | 176 契约 | `Status: In Progress`；Last Updated 2026-12-29；多处写 PR #95 `Draft/Unmerged` | PR #95 于 2026-12-30T10:23:08Z 已 squash 合并为 `069c429bb` | P1 |
 | `result/DEV-TASK-176/README.md` | 称 PR #94 为当前 Draft 候选，未提 PR #95 合并 | PR #94 已 CLOSED（被 #89/#95 取代），PR #95 已合并 | P1 |
 
+> 处理状态（同一 docs PR）：187 侧 3 项（交付报告、契约 §8、README 索引行）已在本 PR 同步修正；176 侧 2 项（176 契约、`result/DEV-TASK-176/README.md`）属 176 契约域，待 176 owner 或 Owner 授权后另行修正。
+
 ## 5. 合并路径风险（干跑，只读）
 
 在临时 worktree 上以 `origin/master@be1395db2` 为 HEAD 执行 `git merge --no-commit --no-ff 4c5ef123a`：

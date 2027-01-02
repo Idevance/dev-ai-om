@@ -1,10 +1,10 @@
 # DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
 
 - Task ID: `DEV-TASK-187`
-- Status: **Implemented — P1 授权时效修复已推送，PR 等待独立复审**（未合并、未推 main、未部署；实现完成不视为审查通过）
+- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；等待独立复审后进入 master**（未进 main、未部署；实现完成不视为审查通过）
 - Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
-- Implementation branch: `feat/dev-task-187-context-provider` @ `dcad21a5c`
-- Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，等待独立复审）
+- Implementation branch: `feat/dev-task-187-context-provider` @ `809eba223`（PR #98 合并前 head；合并提交 `4c5ef123a`）
+- Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，**已合并** 2027-01-02T04:01:11Z，merge commit `4c5ef123a`）
 - 基线 SHA（Step 0 钉定）: `f4151997fe7cb7cfaf2ded744d990b30f5473b90`
   （`origin/feat/dev-task-176-v04-greenfield-20261229`，Owner 裁定 D1=B / D2=A / D3=B）
 - 设计基线: `HCI-01-CONTEXT-PROVIDER-001`（设计候选 V0.1）+ `DEV-决策-037` + `IVP-{PC,PROJC,KB}-SERVICE-001` 0.1.1 / KB 0.1.2 E-1
@@ -12,7 +12,7 @@
 
 ## 1. 结论先行
 
-Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 100 项本地测试通过；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：等待独立复审**（实现完成不视为审查通过；PR 不自行合并）。
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 16 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 101 项本地测试通过（集成基线 `4c5ef123a` 实测）；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：已并入 176 基线分支，等待独立复审后进入 master**（实现完成不视为审查通过；见 §9）。
 
 ## 2. 修改文件清单（ai-pm，11 文件）
 
@@ -27,7 +27,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 | `crates/pm-application/src/goal_chat/mod.rs` | 注册 `pub mod context_provider` |
 | `apps/pm-api/src/pm_goal_chat.rs` | 解析器注册表改由 HTTP 读端口装配 |
 | `apps/ai-pm-worker/src/main.rs` | worker 装配 `ContextRuntime`，注入 `run_execution_with_context` / `run_member_execution` |
-| `crates/pm-application/tests/goal_chat_context_provider.rs` | **新增**：15 项 AC 自动化测试（桩端口 + 真实 Postgres/授权/校验/预算/披露路径；含 P1 新增的同轮中途撤销回归） |
+| `crates/pm-application/tests/goal_chat_context_provider.rs` | **新增**：16 项 AC 自动化测试（桩端口 + 真实 Postgres/授权/校验/预算/披露路径；含 P1 同轮中途撤销回归与 V1 硬上限单测 `context_read_request_limit_cannot_exceed_three_even_when_configured_higher`） |
 | `crates/pm-application/tests/goal_chat_member_team.rs` | `run_member_execution` 调用补 `ctx` 参数（`None` / `Some(&ctx)`）；新增 AC-08 独立用例 `member_and_synthesis_read_requests_are_ignored_even_when_provider_enabled` |
 
 ## 3. AC 逐项验收（设计候选 §8）
@@ -58,7 +58,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 | 5 | `code_read` 的 ref/op/path 校验先于仓库与缓存查询 | 否则（`repo_cache_not_ready`）会掩盖不安全路径的 `rejected` |
 | 6 | Product scope 工作项同时覆盖 `owner_product_id` 与有效关联 Project 的 `owner_project_id` | 0079 的 Task Owner XOR 约束下，两类任务均在授权范围内（OD-4 未关闭全集） |
 
-## 5. 验证结果（P1 修复后，2027-01-02）
+## 5. 验证结果（P1 修复时点 `dcad21a5c`，2027-01-02）
 
 - 新增回归：`revoking_link_denies_later_read_in_same_context_read_round` → **1 passed**
 - `cargo test -p pm-application --test goal_chat_context_provider`：**15 passed / 0 failed**（含 `revoking_link_denies_next_read`）
@@ -145,8 +145,36 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 - `cargo clippy -p pm-application --lib --test goal_chat_context_provider` → 无 error；改动文件无新增警告
 - `rustfmt --check --edition 2021 crates/pm-application/src/goal_chat/context_provider.rs crates/pm-application/src/goal_chat/orchestration.rs crates/pm-application/tests/goal_chat_context_provider.rs` → 通过
 
-### 8.8 PR #98 新 HEAD 与状态
+### 8.8 PR #98 新 HEAD 与状态（历史记录，2027-01-02 合并前）
 
 - 分支：`feat/dev-task-187-context-provider` @ `dcad21a5cb4dfe36fe7445dc386306a8013bd1ec`
 - PR：https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229` 不变，stacked 结构未改）
-- 状态：**已推送，等待独立复审**；未合并、未改 176 基线、未推 main、未部署。
+- 当时状态：已推送，等待独立复审；**后续已于 2027-01-02T04:01:11Z 合并**，见 §9。
+
+## 9. 合入 DEV-TASK-176 基线分支与集成验收（2027-01-02）
+
+### 9.1 PR #98 合并与新增提交
+
+- 合并：PR #98 **已合并** 至 `feat/dev-task-176-v04-greenfield-20261229`，merge commit `4c5ef123a2051950b898d8b8bd7299c85c412c08`（2027-01-02T04:01:11Z，merged by `luqizheng`），合并前 187 分支 head `809eba223fb453688ae8ff35a354d491f6f55a79`。
+- 合并前新增 2 个提交（本会话之外由实施方推送）：
+  - `6e514c34b fix(goal-chat): enforce context read request hard limit`：`parse_context_reads` 增加 `HARD_MAX_READ_REQUESTS = 3`，部署配置 `max_read_requests` 只能收紧不能突破 V1 硬上限；新增单测 `context_read_request_limit_cannot_exceed_three_even_when_configured_higher`。
+  - `809eba223 style(goal-chat): format context provider limit test`：纯格式化。
+- 187 相对基线 `f4151997f` 的净差异：11 文件，+4302 / −132（`f4151997f..4c5ef123a`）。
+
+### 9.2 集成基线复核（`4c5ef123a`，2027-01-02 实跑）
+
+| 检查 | 结果 |
+|---|---|
+| `cargo check --workspace --all-targets` | 通过（exit 0） |
+| 8 个 goal_chat 测试二进制 | **101 passed / 0 failed**：`goal_chat_context_provider` **16**、`goal_chat_member_team` 21、`goal_chat_cognition_refresh` 20、`goal_chat_domain_context` 14、`goal_chat_execution` 12、`goal_chat_v04_workspace_race` 10、`goal_chat_v04_subject_idempotency` 7、`goal_chat_v04_migration` 1 |
+| `cargo clippy -p pm-application --lib --test goal_chat_context_provider --test goal_chat_member_team` | 无 error；新增 1 条 warning：`goal_chat_context_provider.rs:424` `field_reassign_with_default`（来自 `6e514c34b` 的硬上限单测，P3）；其余为基线既有 warning |
+| `rustfmt --check --edition 2021`（187 触及 9 个叶子文件） | 通过；以 `mod.rs`/`lib.rs` 递归会带出基线漂移 `cut_dispatch.rs` / `projc_read_client.rs`（R-4=B 既有，非本次引入） |
+| 测试库泄漏 | `_sqlx_test_%` 计数 0 |
+| CI 证据 | PR #98 分支无任何 CI check 记录（`no checks reported`）；PR #95 的 Tier 2 全绿仅覆盖 176 侧 `f4151997f` |
+
+完整验收记录见 `result/DEV-TASK-176/INTEGRATION-ACCEPTANCE-WITH-187-2027-01-02.md`（含 master 拓扑、文档漂移与合并路径风险）。
+
+### 9.3 当前状态与剩余门禁
+
+- 状态：**187 已在 176 基线分支内；未进入 `master`**（`master@be1395db2` 的树为 176@`f4151997f` 的树；master 后续 9 提交不含 187）。
+- 待办：① 对 `4c5ef123a` 做独立审查（覆盖 `6e514c34b`）并补 CI 证据；② 决定进 `master` 的路径——推荐从 `master` 切新分支移植 187 的 5 个提交（干跑合并 176 分支→master 有 4 个冲突文件：`apps/pm-api/src/pm_goal_chat.rs`、`apps/pm-api/tests/pm_goal_chat.rs`、`goal_chat/discussion.rs`、`goal_chat/orchestration.rs`）；③ 176 文档状态收口由 176 owner 处理。
