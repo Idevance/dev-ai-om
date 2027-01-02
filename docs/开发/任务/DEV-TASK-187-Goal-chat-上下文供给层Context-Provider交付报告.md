@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-187`
 - Status: **Implemented — P1 授权时效修复已推送，PR 等待独立复审**（未合并、未推 main、未部署；实现完成不视为审查通过）
-- Implementation repo: `Idevance/ai-pm`（远程别名 `github` → `Idevance/infra.git`，与 176 基线同源；推送使用 `origin`）
+- Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
 - Implementation branch: `feat/dev-task-187-context-provider` @ `dcad21a5c`
 - Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，等待独立复审）
 - 基线 SHA（Step 0 钉定）: `f4151997fe7cb7cfaf2ded744d990b30f5473b90`
@@ -27,8 +27,8 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 | `crates/pm-application/src/goal_chat/mod.rs` | 注册 `pub mod context_provider` |
 | `apps/pm-api/src/pm_goal_chat.rs` | 解析器注册表改由 HTTP 读端口装配 |
 | `apps/ai-pm-worker/src/main.rs` | worker 装配 `ContextRuntime`，注入 `run_execution_with_context` / `run_member_execution` |
-| `crates/pm-application/tests/goal_chat_context_provider.rs` | **新增**：14 项 AC 自动化测试（桩端口 + 真实 Postgres/授权/校验/预算/披露路径） |
-| `crates/pm-application/tests/goal_chat_member_team.rs` | `run_member_execution` 调用补 `None` 上下文参数 |
+| `crates/pm-application/tests/goal_chat_context_provider.rs` | **新增**：15 项 AC 自动化测试（桩端口 + 真实 Postgres/授权/校验/预算/披露路径；含 P1 新增的同轮中途撤销回归） |
+| `crates/pm-application/tests/goal_chat_member_team.rs` | `run_member_execution` 调用补 `ctx` 参数（`None` / `Some(&ctx)`）；新增 AC-08 独立用例 `member_and_synthesis_read_requests_are_ignored_even_when_provider_enabled` |
 
 ## 3. AC 逐项验收（设计候选 §8）
 
@@ -45,7 +45,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 | AC-09 注入内容不可信数据包裹、不改变授权/scope | ✅ | `read_results_are_wrapped_as_untrusted_data` + `render_read_results` 统一数据边界声明 + V5 服务端强制 scope |
 | AC-10 自动包字符上限截断披露、调用预算不超 | ✅ | `pack_truncates_and_discloses_over_budget`（分区 7 显式「截断披露」且不超限） |
 | AC-11 零领域写入、零工作区变更 | ✅ | `single_lead_read_round_executes_and_injects_results`（`delivery.task` 计数 0），只读路径无写操作 |
-| AC-12 授权撤销后下一次读取立即拒绝 | ✅ | `revoking_link_denies_next_read` |
+| AC-12 授权撤销后下一次读取立即拒绝 | ✅ | `revoking_link_denies_next_read`（轮间撤销）+ `revoking_link_denies_later_read_in_same_context_read_round`（同轮中途撤销，P1 新增） |
 
 ## 4. 偏离设计候选 V0.1 之处（逐项说明）
 
@@ -73,7 +73,7 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 1. **congition 真实 HTTP 联调未做**：本机无 congition 服务实例与 Service JWT；测试以桩端口验证授权/校验/预算/披露，provider 端 0.1.1 错误语义由已合并协议合同测试（PR #5）保障。上线前需配置 `KB_READ_BASE_URL` / `PC_READ_BASE_URL` / `PROJC_READ_BASE_URL` 及 Service JWT 并做真实联调。
 2. **`code_read` 真实仓库缓存未端到端测试**：部署侧需预热 `repo_facts::repo_cache_dir(repository_id)` 的 bare clone，否则 fail-closed 返回 `repo_cache_not_ready`。
 3. **AC-08 已闭环（2027-01-02）**：新增独立用例断言成员段/synthesis 段输出 `context_reads` 被忽略且读端口零调用，Manifest 显式记录 `context_reads_ignored=true`。
-4. **stacked 基线**：本分支基于 DEV-TASK-176 的 `f4151997f`；176 合并后需 rebase 调 base 再开正式 PR。
+4. **stacked 基线**：本分支基于 DEV-TASK-176 的 `f4151997f`，实现 PR #98 已开（base = 176 分支）；若 176 先合并入 main，需 rebase `feat/dev-task-187-context-provider` 并调整 PR #98 base。
 5. **首期非目标保持不变**：成员段/synthesis 段读取、自由 tool loop、任何写操作、KB Memory 发布、`/mcp` 27 工具扩展均未实现；OD-2 用户委托读与 OD-3 代码归属仍待裁决。
 
 ## 7. PR 与后续
