@@ -44,6 +44,7 @@
 | IVP-MCP-AGENT-001 | 外部智能体 ↔ MCP 网关 | [MCP 智能体协议](../IVP-MCP-AGENT-001.md) | 提议中的 V1；仍存在实现缺口。负责人 2026-12-19 决定 1.0 alpha 不实施独立网关、Harness 采用 ai-pm 内嵌 `/mcp`；本协议保持提议状态，网关保持暂停（见 [执行边界 2026-12-19 附记](../../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md)） |
 | IVP-ARTIFACT-API-001 | AI-PM/平台客户端 ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | OpenAPI 已批准；实现部分完成/P0 门禁仍待处理 |
 | IVP-LMMS-SERVICE-APIS-001 | Idevance 消费方 ↔ LMMS 服务 | [LMMS API 清单](../IVP-LMMS-SERVICE-APIS-001.md) | 现有 OpenAPI 清单；待提取子协议 |
+| IVP-AI-PM-NOTIFICATION-001 | AI-PM outbox worker ↔ LMMS notification-service（业务事件通知内部投递） | [AI-PM 业务事件通知投递](../IVP-AI-PM-NOTIFICATION-001.md) | **草稿 0.1.0（2027-01-02，DEV-TASK-188）**：`POST /notification/internal/notifications`，service-jwt `aud=notification-service`，`dedupe_key` 单事务幂等创建 `published` 公告 + 收件人/投递 + outbox 事件；TBD-1…TBD-9 开放；未实现、未评审、未批准；网关须隔离 `/v1/notification/internal/*` |
 
 ### LMMS 子协议位置
 
