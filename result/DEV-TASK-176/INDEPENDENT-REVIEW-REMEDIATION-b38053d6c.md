@@ -18,7 +18,7 @@
 | P1-01 + P2-01…P2-06 | ✅ 已修复（生产代码）且每项有对应回归测试 |
 | P3-01 | ✅ 已修复（测试改为结构体更新初始化；`field_reassign_with_default` 警告消除） |
 | P3-02（间歇 workspace race） | 🟡 本轮未重现；保留为未分类 flake 观察，**未宣称已解决**；未改相关代码 |
-| P3-03（分区输出顺序 1→2→3→5→6→4→7） | 🟡 未改（非 finding 缺陷；保持现顺序），等待 Owner/设计确认是否有意 |
+| P3-03（分区输出顺序 1→2→3→5→6→4→7） | ✅ 已确认非缺陷：设计候选 §5 明确规定分区顺序固定为 `1→2→3→5→6→4→7`（亦为截断优先级），实现与设计一致，未改代码/设计 |
 | 本地测试（8 个 goal_chat 二进制） | ✅ **111 passed / 0 failed**（`goal_chat_context_provider` 25、`goal_chat_member_team` 22、`goal_chat_cognition_refresh` 20、`goal_chat_domain_context` 14、`goal_chat_execution` 12、`goal_chat_v04_workspace_race` 10、`goal_chat_v04_subject_idempotency` 7、`goal_chat_v04_migration` 1） |
 | `cargo check --workspace --all-targets` | ✅ 通过（仅基线既有 warning） |
 | Clippy（`-p pm-application --all-targets`） | ✅ 无 error；改动文件无新增 warning（P3-01 警告已消除；其余为基线既有） |
@@ -108,7 +108,7 @@
 
 ### P3-03 — pack 分区输出顺序 1→2→3→5→6→4→7 与设计编号顺序不一致
 
-- **处置：** 未改动输出顺序（现顺序与截断优先级一致，行为未变）；本条属于"是否有意"的设计确认项，保留给 Owner/设计方决定。若确认需按编号 1→7 输出，另行 scoped 变更处理。
+- **处置：** 已核对设计依据，**非缺陷，无需改动**。`docs/设计/HCI-01-Goal-chat-上下文供给与受控只读-设计候选-V0.1.md` §5 第 164 行明确：「分区顺序固定，超出字符上限时按优先级（1→2→3→5→6→4→7 的截断顺序需实现时记录截断项）截断并在分区 7 披露。」实现中 `assemble_context_pack` 的输出顺序与 `DROP_ORDER` 均为 `1→2→3→5→6→4→7`（`context_provider.rs:611-629`），与设计一致；`cognition_digest`（分区 4）排在分区 6 之后是有意安排。若日后要将分区 4 调回分区 5 之前，属于设计变更，另行处理。
 
 ---
 
@@ -192,7 +192,7 @@
 ## 6. 未解决风险、限制与保留事项
 
 1. **P3-02 间歇性 workspace-race 失败：** 本轮顺序运行与并发运行（8 二进制同起）均未重现（`goal_chat_v04_workspace_race` 10/10 两次）；保持未分类观察，未宣称修复；复现时须保存完整失败输出与 DB/session 证据。
-2. **P3-03 分区输出顺序：** 仍为 1→2→3→5→6→4→7；等待 Owner/设计确认；未改契约/设计文字。
+2. **P3-03 分区输出顺序：** 已由设计候选 §5（第 164 行）确认为 `1→2→3→5→6→4→7`，实现与设计一致，非缺陷；未改代码/契约/设计文字。
 3. **单条结果上限的极端低配置：** `read_result_max_chars` 可被收紧到 1 字符（硬上限 3,000）；当配置值低于 V8 必需字段（`index/kind/op/status/authorization/observed_at` 等）的最小 JSON 信封长度时，`enforce_result_char_limit` 会保留必需字段并丢弃 `result`，此时单条序列化长度可能仍高于该极端配置值——这是"保留 V8 必需字段"优先于误配预算的取舍；默认与常规收紧值（≥数百字符）下不会触发。
 4. **`product_context` / `project_context` 错误映射：** P2-05 同类加固已改代码（`product_context_query_failed` / `project_context_query_failed`），但未分别构造故障注入测试（共享 `core.project` / `core.product` 表被重命名会先破坏重新授权路径，无法隔离注入）；`work_items_query_failed` 有专门的真实 PostgreSQL 测试。
 5. **TOCTOU 单请求边界：** 逐请求重新授权与随后 provider HTTP/git/SQL 读取之间仍存在 READ COMMITTED 毫秒级窗口（交付报告 §8.5 已有披露，审查确认不要求加锁改造）；本次未改变该边界。
@@ -216,5 +216,5 @@
 ## 8. 治理边界声明
 
 - 本次仅提交并推送 ai-pm 分支 `fix/dev-task-176-187-independent-review-remediation`（HEAD `b38053d6c34e3240002de18ed7c030709bb5da91`）与 dev-ai-om 文档（PR #80 追加提交）；未合并 PR、未推送 `master`、未部署、未连接生产/Alpha 数据库。
-- P1-01 与 P2-01…P2-06 均有对应生产代码修复与回归测试；P3-01 已修复；P3-02 保留未分类观察；P3-03 保留待确认。
+- P1-01 与 P2-01…P2-06 均有对应生产代码修复与回归测试；P3-01 已修复；P3-02 保留未分类观察；P3-03 已对照设计确认非缺陷（设计 §5 规定顺序即 1→2→3→5→6→4→7）。
 - 状态：**`READY FOR SECOND INDEPENDENT REVIEW`**。本报告不是 `APPROVED`，也不是 `MERGE READY`。完成后停止，等待 Owner 决定下一步（第二轮独立审查 / 进 `master` 的移植路径）。
