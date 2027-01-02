@@ -12,7 +12,7 @@
 
 ## 1. 结论先行
 
-Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 100 项全绿；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：等待独立复审**（实现完成不视为审查通过；PR 不自行合并）。
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 100 项本地测试通过；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：等待独立复审**（实现完成不视为审查通过；PR 不自行合并）。
 
 ## 2. 修改文件清单（ai-pm，11 文件）
 
