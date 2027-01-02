@@ -61,7 +61,7 @@
 | 176 契约 | `Status: In Progress`；Last Updated 2026-12-29；多处写 PR #95 `Draft/Unmerged` | PR #95 于 2026-12-30T10:23:08Z 已 squash 合并为 `069c429bb` | P1 |
 | `result/DEV-TASK-176/README.md` | 称 PR #94 为当前 Draft 候选，未提 PR #95 合并 | PR #94 已 CLOSED（被 #89/#95 取代），PR #95 已合并 | P1 |
 
-> 处理状态（同一 docs PR）：187 侧 3 项（交付报告、契约 §8、README 索引行）已在本 PR 同步修正；176 侧 2 项（176 契约、`result/DEV-TASK-176/README.md`）属 176 契约域，待 176 owner 或 Owner 授权后另行修正。
+> 处理状态（同一 docs PR）：187 侧 3 项（交付报告、契约 §8、README 索引行）已在首个提交同步；176 侧 2 项（176 契约、`result/DEV-TASK-176/README.md`）经 Owner 授权后已同步（176 契约 §19 + 头部 Status / Last Updated；README 头部 Status + 新增「Merged state and 176/187 integration」小节；历史叙述行保留为 as-of-date 记录、不作改写）。
 
 ## 5. 合并路径风险（干跑，只读）
 
@@ -79,3 +79,11 @@
 2. **独立审查**：对 `4c5ef123a`（含 `6e514c34b` 硬上限修复）由非实施者做 exact-HEAD review，补 PR #98 缺失的 CI 证据。
 3. **决定 176/187 入 master 的路径**：推荐「master 新分支 + 移植 187 提交 + 解决 4 个冲突 + 新 PR」，而不是合并 176 分支。
 4. 同步修正 §4 列出的 5 处交付状态漂移。
+
+## 7. 验收后补充（2027-01-02 更新；不改变 §1–§6 的验收结论）
+
+- **CI 缺口已补（exact HEAD）**：`CI Tiered` 以 `workflow_dispatch` 在 `4c5ef123a` 上运行 [run 53251068782](https://github.com/Idevance/ai-pm/actions/runs/53251068782)（2027-01-02T04:57Z 触发）→ **success**：`Change impact triage`、`public-registry-build`、`Linux workspace doctests`、`windows-mirror-lock`、`linux-test-archive`、`Linux full tests` 4/4 分片全部 success；3 个 affected-closure 作业按 Tier 2 选择器 skipped（skipped ≠ passed）。
+- **187 历史 run（参考）**：`53242043586` on `6e514c34b` → failure（`public-registry-build`）；`53243942236` on `809eba223` → success（Tier 2）。二者均早于合并提交 `4c5ef123a`，只作参考。
+- **间歇性测试失败记录**：8 个测试二进制并发执行时，`goal_chat_v04_workspace_race::terminal_goal_chat_rejects_active_only_writes` 失败一次（`goal_chat_v04_workspace_race.rs:678` 断言）；单测单独、二进制单独、以及 8 二进制再次并发均通过（101/101），`4c5ef123a` 的 CI full tests 4/4 分片亦通过。该测试属 176 基线既有、未被 187 修改；已列入 handoff 待独立审查判断。
+- **独立审查 handoff 已落盘**：`result/DEV-TASK-176/INDEPENDENT-REVIEW-HANDOFF-DEV-TASK-176-187-INTEGRATION.md`（目标 exact HEAD `4c5ef123a`，含 13 项核查清单、CI 证据、残余风险与产出要求；未指定审查者，不含 APPROVE 含义）。
+- **176 侧文档漂移已同步**：`DEV-TASK-176` 契约头部 Status/Last Updated + 新增 §19；`result/DEV-TASK-176/README.md` 头部 Status + 新增当前状态小节（历史叙述保留为 as-of-date 记录）。

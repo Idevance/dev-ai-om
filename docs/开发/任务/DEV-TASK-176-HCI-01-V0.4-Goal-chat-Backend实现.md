@@ -3,9 +3,9 @@
 - **Task ID:** DEV-TASK-176
 - **Goal:** DEV-GOAL-001 / HCI-01 Goal-chat V0.4
 - **Type:** IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
-- **Status:** **In Progress**
+- **Status:** **Merged** — PR #95 squash-merged to `master` as `069c429bb3fdd94ca19753a15ba09acd3f184af5` (2026-12-30T10:23:08Z); DEV-TASK-187 (Context Provider) now merged onto this task branch at `4c5ef123a`, awaiting independent review before any further `master` merge. Still open: Timeline runtime ACL gap (§13 / §18.5), and overall technical/Owner acceptance for the post-merge scope.
 - **Authorization:** **Authorized — Owner 2026-12-27 “go”**; scope-bound to this Task
-- **Last Updated:** 2026-12-29
+- **Last Updated:** 2027-01-02
 - **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
 - **Accepted design baseline:** [DEV-TASK-174 Backend Owner acceptance](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 - **Result archive:** [result/DEV-TASK-176/](../../../result/DEV-TASK-176/README.md)
@@ -343,3 +343,16 @@ The known gap from §13 is **not** closed by this round. The migration edits abo
 At `fe1697b5`, the specific blockers assigned in this execution round are cleared: changed-file Rust formatting passes, all applicable exact-HEAD CI jobs are green, and the complete Linux test archive executed with a real **2111 passed / 0 failed** result. PR #95 remains Draft and unmerged.
 
 This is **not** overall DEV-TASK-176 acceptance or merge authorization: the Timeline runtime ACL/AC-176-02 gap remains open (§13/§18.5), independent review and Owner acceptance are still required, and no deployment, release, production database operation, or GoalChat RabbitMQ integration was performed. The branch can be handed back for the next review/workflow step with the CI evidence above; merge and phase-exit decisions remain with the Owner.
+
+## 19. Merged state and DEV-TASK-187 integration (2027-01-02)
+
+Authoritative current state for this task; earlier sections (§9–§18) remain as-of-date evidence and their "PR #95 OPEN / Draft / Unmerged" lines are superseded.
+
+- **PR #95 merged:** `Idevance/ai-pm` PR #95 (head `feat/dev-task-176-v04-greenfield-20261229` @ `f4151997f`) was **squash-merged** to `master` on 2026-12-30T10:23:08Z as `069c429bb3fdd94ca19753a15ba09acd3f184af5`. `tree(069c429bb) == tree(f4151997f)` (empty diff), so `master` carries the full 176 V0.4 greenfield implementation.
+- **PR #98 merged into the task branch (stacked, not into `master`):** DEV-TASK-187 Context Provider (`feat/dev-task-187-context-provider` @ `809eba223`) was merged into `feat/dev-task-176-v04-greenfield-20261229` on 2027-01-02T04:01:11Z as `4c5ef123a2051950b898d8b8bd7299c85c412c08`; `tree(4c5ef123a) == tree(809eba223)`.
+- **`master` has moved on:** at handoff `master` head is `be1395db2` (PR #97), 9 commits after the PR #95 squash (goal-chat phase split refactor, CUT drafts / candidate intake, ssh-keys, GoalChat title). The 176 branch is therefore 160 commits ahead / 10 behind relative to `master` (master side = the PR #95 squash commit + the 9 subsequent commits; `merge-base` `b92a14185`).
+- **Combined baseline verification at `4c5ef123a`:** `cargo check --workspace --all-targets` passes; 8 goal_chat test binaries total **101 passed / 0 failed**; 187's 11-file diff (`f4151997f..4c5ef123a`, +4302/−132) contains two commits added after the last PR #98 review (`6e514c34b` hard-limit fix, `809eba223` formatting) and the merge commit itself.
+- **CI:** PR #98 never received automatic CI because `CI Tiered` only auto-triggers on `pull_request` targeting `master` and PR #98 targeted the task branch. Manual `workflow_dispatch` runs: `53242043586` on `6e514c34b` failed `public-registry-build`; `53243942236` on `809eba223` succeeded (Tier 2); `53251068782` on `4c5ef123a` (dispatched 2027-01-02T04:57Z) **succeeded** — triage, `public-registry-build`, workspace doctests, `windows-mirror-lock`, `linux-test-archive` and all four Linux full-test shards green; three affected-closure jobs skipped by Tier 2 selection (skipped ≠ passed). See the integration acceptance record for details.
+- **Merge path:** a merge dry-run of `4c5ef123a` into `master@be1395db2` conflicts in 4 files (`apps/pm-api/src/pm_goal_chat.rs`, `apps/pm-api/tests/pm_goal_chat.rs`, `goal_chat/discussion.rs` add/add, `goal_chat/orchestration.rs`). Recommended path is a fresh branch from `master` carrying the 187 change set, not merging this task branch.
+- **Governance:** no merge of the task branch into `master`, no deployment, no production/Alpha database operation was performed or authorized by this update. Independent review and Owner acceptance remain required; see [integration acceptance record](../../../result/DEV-TASK-176/INTEGRATION-ACCEPTANCE-WITH-187-2027-01-02.md) and [independent review handoff](../../../result/DEV-TASK-176/INDEPENDENT-REVIEW-HANDOFF-DEV-TASK-176-187-INTEGRATION.md).
+- **Still open from 176:** Timeline runtime ACL gap (§13 / §18.5, AC-176-02) is unchanged and not covered by PR #95 CI; baseline rustfmt drift (`cut_dispatch.rs` / `projc_read_client.rs`, R-4=B) remains unaddressed.
