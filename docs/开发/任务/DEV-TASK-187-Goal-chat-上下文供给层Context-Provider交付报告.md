@@ -1,0 +1,152 @@
+# DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
+
+- Task ID: `DEV-TASK-187`
+- Status: **Implemented — P1 授权时效修复已推送，PR 等待独立复审**（未合并、未推 main、未部署；实现完成不视为审查通过）
+- Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
+- Implementation branch: `feat/dev-task-187-context-provider` @ `dcad21a5c`
+- Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，等待独立复审）
+- 基线 SHA（Step 0 钉定）: `f4151997fe7cb7cfaf2ded744d990b30f5473b90`
+  （`origin/feat/dev-task-176-v04-greenfield-20261229`，Owner 裁定 D1=B / D2=A / D3=B）
+- 设计基线: `HCI-01-CONTEXT-PROVIDER-001`（设计候选 V0.1）+ `DEV-决策-037` + `IVP-{PC,PROJC,KB}-SERVICE-001` 0.1.1 / KB 0.1.2 E-1
+- Last Updated: 2027-01-02
+
+## 1. 结论先行
+
+Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Context Manifest 与 kb/pc/projc 真实读面接通；**不再使用恒 `unavailable` 的 alpha 占位 resolver**。2027-01-02 独立审查发现的 P1 授权时效问题已修复：受控只读轮改为**逐请求重新授权**（不再复用整轮开始的 `AuthorizedScope`），并新增同一轮中途撤销的回归测试。`goal_chat_context_provider` 15 项 + 其余 7 个 goal_chat 测试二进制 85 项，合计 100 项本地测试通过；GitHub Actions CI 尚待验证；`cargo check --workspace --all-targets` 与相关 clippy 通过。**当前状态：等待独立复审**（实现完成不视为审查通过；PR 不自行合并）。
+
+## 2. 修改文件清单（ai-pm，11 文件）
+
+| 文件 | 变更 |
+|---|---|
+| `crates/pm-application/src/goal_chat/context_provider.rs` | **新增**：授权 scope（Product 成员 + tenant + normal + 有效关联）、7 分区自动包（≤8,000 字符 + 截断披露）、`context_reads` 解析与 V1–V12 执行、7 类 kind（含 `code_read`）、Manifest 与不可信数据渲染、`CognitionReadPort` 端口、工作项查询 |
+| `crates/pm-infrastructure/src/goal_chat_context_port.rs` | **新增**：`HttpCognitionReadPort` + `http_context_runtime()`，复用既有 `kb/pc/projc_read_client`，统一错误码映射与 fail-closed |
+| `crates/pm-infrastructure/src/lib.rs` | 注册 `pub mod goal_chat_context_port` |
+| `crates/pm-application/src/goal_chat/domain_object.rs` | `ResolverRegistry::with_port` / `with_marker` 替换恒 `unavailable` 的 `alpha_default` |
+| `crates/pm-application/src/goal_chat/orchestration.rs` | envelope 解析 `context_reads`；④b 受控只读轮（与 discovery 合并 follow-up，≤1 轮）；第二轮 `read_round_exhausted`；Manifest 顶层展开 `context_read_results`；member_team plan 段受控读取；系统/计划提示补充只读契约 |
+| `crates/pm-application/src/goal_chat/member.rs` | `PlanWire` 新增 `context_reads` |
+| `crates/pm-application/src/goal_chat/mod.rs` | 注册 `pub mod context_provider` |
+| `apps/pm-api/src/pm_goal_chat.rs` | 解析器注册表改由 HTTP 读端口装配 |
+| `apps/ai-pm-worker/src/main.rs` | worker 装配 `ContextRuntime`，注入 `run_execution_with_context` / `run_member_execution` |
+| `crates/pm-application/tests/goal_chat_context_provider.rs` | **新增**：15 项 AC 自动化测试（桩端口 + 真实 Postgres/授权/校验/预算/披露路径；含 P1 新增的同轮中途撤销回归） |
+| `crates/pm-application/tests/goal_chat_member_team.rs` | `run_member_execution` 调用补 `ctx` 参数（`None` / `Some(&ctx)`）；新增 AC-08 独立用例 `member_and_synthesis_read_requests_are_ignored_even_when_provider_enabled` |
+
+## 3. AC 逐项验收（设计候选 §8）
+
+| AC | 结论 | 证据 |
+|---|---|---|
+| AC-01 Product 成员自动包可见性、非成员不可区分 | ✅ | `pack_includes_scope_product_projects_and_work_items`；非成员沿用 `load_goal_chat` → `NotFound("owner_scope_not_found")` |
+| AC-02 关联 Project PC/ProjC/KB 可读、未关联不可区分 | ✅ | `unassociated_project_selector_is_indistinguishable_from_missing`（`not_found` 且无对象字段）、`pc_object_requires_product_scope`、`invalid_kind_rejected_valid_read_executed_in_same_round`（KB 读） |
+| AC-03 `code_read` 精确 commit/SHA/路径/截断与不安全路径拒绝 | ✅ | `code_read_rejects_unsafe_paths_and_unauthorized_projects`；实现含 `validate_repo_path`、二进制拒绝、64KB 上限、`commit_sha` 记录 |
+| AC-04 Manifest 完整、缺失显式披露 | ✅ | `single_lead_read_round_executes_and_injects_results`（`context_pack` + `context_read_results` + `authorization`）；`provider_unavailable_is_disclosed_not_fabricated` |
+| AC-05 轮数 ≤1 / 请求 ≤3、`read_round_exhausted` | ✅ | `invalid_kind_rejected_valid_read_executed_in_same_round`（V1 截断 + 轮级拒绝）；`second_round_read_requests_are_rejected_read_round_exhausted` |
+| AC-06 `work_items` 未关闭 Top N、`is_new` 仅 `since` | ✅ | `work_items_is_new_only_computed_when_since_provided`（缺省 `null` / 合法 `true` / >90 天 `rejected`） |
+| AC-07 provider 不可用/未配置 `unavailable` 不伪造 | ✅ | `provider_unavailable_is_disclosed_not_fabricated` + `HttpCognitionReadPort` 缺配置 fail-closed |
+| AC-08 member_team plan 可读、成员段/synthesis 段拒读（D8） | ✅ | `member_and_synthesis_read_requests_are_ignored_even_when_provider_enabled`（ctx 已注入、两个输出含 `context_reads`，读端口调用 0 次，Manifest `extra.context_reads_ignored=true`）；`goal_chat_member_team` 21 项全绿 |
+| AC-09 注入内容不可信数据包裹、不改变授权/scope | ✅ | `read_results_are_wrapped_as_untrusted_data` + `render_read_results` 统一数据边界声明 + V5 服务端强制 scope |
+| AC-10 自动包字符上限截断披露、调用预算不超 | ✅ | `pack_truncates_and_discloses_over_budget`（分区 7 显式「截断披露」且不超限） |
+| AC-11 零领域写入、零工作区变更 | ✅ | `single_lead_read_round_executes_and_injects_results`（`delivery.task` 计数 0），只读路径无写操作 |
+| AC-12 授权撤销后下一次读取立即拒绝 | ✅ | `revoking_link_denies_next_read`（轮间撤销）+ `revoking_link_denies_later_read_in_same_context_read_round`（同轮中途撤销，P1 新增） |
+
+## 4. 偏离设计候选 V0.1 之处（逐项说明）
+
+| # | 偏离 | 理由 |
+|---|---|---|
+| 1 | `CognitionReadPort` 定义在 `pm-application`，HTTP 适配器放 `pm-infrastructure` | 依赖方向为 `pm-infrastructure → pm-application`（端口倒置）；不引入循环依赖，且复用既有三个 read client |
+| 2 | 受控只读轮与 discovery 合并为同一 follow-up（先 discovery 再 reads） | 两者均为「每 Execution ≤1 轮」，合并避免突破 12 次生命周期调用预算；不变 D8 |
+| 3 | Manifest 顶层展开 `context_read_results` 为数组并保留 `round_truncated` | 避免把 `execute_context_reads` 的 manifest 对象整体嵌套进 `context_read_results` |
+| 4 | 自动包分区 7 的截断披露在裁剪后追加，且分区 7 永不截断 | 确保 §5「不可静默省略」在极小预算下仍成立 |
+| 5 | `code_read` 的 ref/op/path 校验先于仓库与缓存查询 | 否则（`repo_cache_not_ready`）会掩盖不安全路径的 `rejected` |
+| 6 | Product scope 工作项同时覆盖 `owner_product_id` 与有效关联 Project 的 `owner_project_id` | 0079 的 Task Owner XOR 约束下，两类任务均在授权范围内（OD-4 未关闭全集） |
+
+## 5. 验证结果（P1 修复后，2027-01-02）
+
+- 新增回归：`revoking_link_denies_later_read_in_same_context_read_round` → **1 passed**
+- `cargo test -p pm-application --test goal_chat_context_provider`：**15 passed / 0 failed**（含 `revoking_link_denies_next_read`）
+- 其余 7 个 goal_chat 测试二进制：**85 passed / 0 failed**（`goal_chat_cognition_refresh` 20、`goal_chat_domain_context` 14、`goal_chat_execution` 12、`goal_chat_member_team` 21、`goal_chat_v04_migration` 1、`goal_chat_v04_subject_idempotency` 7、`goal_chat_v04_workspace_race` 10）
+- `cargo check --workspace --all-targets`：通过
+- `cargo clippy -p pm-application --lib --test goal_chat_context_provider`：无错误；本次改动文件无新增警告（仅基线既有警告）
+- `rustfmt --check --edition 2021`（改动 3 文件）：通过
+- 全量 `cargo test -p pm-api -p pm-application -p pm-infrastructure -p pm-mcp -- --skip q10` 因多包 DB 竞争 >11min 未完成，按 `AGENTS.md` §6 停止；未作为通过依据
+
+## 6. 未实现能力、风险与后续
+
+1. **congition 真实 HTTP 联调未做**：本机无 congition 服务实例与 Service JWT；测试以桩端口验证授权/校验/预算/披露，provider 端 0.1.1 错误语义由已合并协议合同测试（PR #5）保障。上线前需配置 `KB_READ_BASE_URL` / `PC_READ_BASE_URL` / `PROJC_READ_BASE_URL` 及 Service JWT 并做真实联调。
+2. **`code_read` 真实仓库缓存未端到端测试**：部署侧需预热 `repo_facts::repo_cache_dir(repository_id)` 的 bare clone，否则 fail-closed 返回 `repo_cache_not_ready`。
+3. **AC-08 已闭环（2027-01-02）**：新增独立用例断言成员段/synthesis 段输出 `context_reads` 被忽略且读端口零调用，Manifest 显式记录 `context_reads_ignored=true`。
+4. **stacked 基线**：本分支基于 DEV-TASK-176 的 `f4151997f`，实现 PR #98 已开（base = 176 分支）；若 176 先合并入 main，需 rebase `feat/dev-task-187-context-provider` 并调整 PR #98 base。
+5. **首期非目标保持不变**：成员段/synthesis 段读取、自由 tool loop、任何写操作、KB Memory 发布、`/mcp` 27 工具扩展均未实现；OD-2 用户委托读与 OD-3 代码归属仍待裁决。
+
+## 7. PR 与后续
+
+- Owner 2027-01-02 授权「按照建议执行」：已开 https://github.com/Idevance/ai-pm/pull/98（base = `feat/dev-task-176-v04-greenfield-20261229`）。
+- 176 合并后需 rebase 调 base；本任务不自行合并、不推 main、不部署，由 Owner 审查合并。
+- 纠偏记录：实现分支曾误推至 `github` 别名（`Idevance/infra.git`），已补推至正确远程 `origin`（`Idevance/ai-pm.git`）并删除 `infra.git` 上残留同名分支（2027-01-02 P2）。
+- **P1 修复后状态（2027-01-02）**：`feat/dev-task-187-context-provider` @ `dcad21a5c` 已推送，PR #98 等待独立复审；不自行合并。
+
+## 8. P1 修复：逐请求重新授权（2027-01-02）
+
+来源：PR #98 独立审查发现 P1 — `execute_context_reads` 接收 `acting` 但 `let _ = acting`，整轮只调用一次 `authorize_for_execution` 并将同一 `AuthorizedScope` 用于最多 3 条请求；首条读取后若 Product membership 或 Product–Project link 被撤销，后续请求仍沿用旧 scope。
+
+### 8.1 修复前问题的根因
+
+- 授权状态在**轮开始时**解析一次（`authorize_for_execution` → `AuthorizedScope { owner, product_id, project_ids }`），该快照被传入 `execute_context_reads`，再原样传给 `execute_one` 及所有 `execute_*`。
+- `AuthorizedScope.project_ids` 是静态 `Vec<Uuid>`；`execute_cognition_object`（ProjC V5 校验）、`execute_code_read`（V5）、`execute_project_context`、`execute_work_items` 全部以这份快照判定，未观察轮内数据库变化。
+- `acting` 只在 `authorize_for_execution` 中使用（经 `source_message_id` 解析 actor 并过 `load_goal_chat`），进入执行阶段后被 `let _ = acting` 丢弃。
+- 既有测试 `revoking_link_denies_next_read` 在两次独立 `execute_context_reads` 调用之间撤销 link，只覆盖「轮间撤销」，未覆盖「同轮多请求中途撤销」。
+
+### 8.2 修复后的逐请求授权流程
+
+1. `execute_context_reads` 不再接收 `AuthorizedScope`，签名改为 `(pool, tenant_id, goal_chat_id, acting, ctx, requests, round_truncated)`：移除过期 scope 的入参通道。
+2. 每条请求进入 `execute_one` 后：先做 V2/V3 `kind_allows` 校验 → 调 `reauthorize_for_read(pool, tenant_id, goal_chat_id, acting)` → 失败则返回 `not_found_outcome`（fail-closed，与未授权不可区分） → 成功则用**本次新解析的 `AuthorizedScope`** 分派到 `work_items` / `product_context` / `project_context` / `kb_doc|pc_object|projc_object` / `code_read`。
+3. `reauthorize_for_read`：校验 `acting.tenant_id == tenant_id`（租户隔离）→ `super::load_goal_chat(pool, acting, goal_chat_id)`（内部 `ensure_scope_access`：active human + Project 成员 / Product 成员 + product `normal` 状态；并确认 GoalChat 当前 `owner_scope`）→ `AuthorizedScope::resolve(pool, tenant_id, record.owner_scope())`（重新 JOIN `core.product_project_link` 且 `withdrawn_at IS NULL`、Project 未软删）。
+4. 效果：Product membership 撤销 → `load_goal_chat` 失败 → 后续请求 `not_found`；Product–Project link 撤回 → `AuthorizedScope::resolve` 返回的 `project_ids` 不再包含该 Project → ProjC/code_read/project_context 的 V5 校验拒绝（`not_found`），不会调用 provider/git。
+5. 轮起点仍保留 `authorize_for_execution` 作为 envelope 解析前的准入闸门；其返回值中 scope 在编排层不再用于请求执行（标记 `_scope`），避免再次误用。
+
+### 8.3 `acting` 如何参与授权
+
+- `acting = ActingPrincipal { tenant_id, principal_id, auth_mode }`（由 `authorize_for_execution` 从 `source_message_id` 的 `actor_principal_id` 解析）。
+- 每条请求的 `reauthorize_for_read` 都以 `acting` 调用 `load_goal_chat` → `ensure_scope_access(pool, acting, owner_scope)`：校验 `acting.principal_id` 是 active human、在 Project 场景通过 `require_project_member`、在 Product 场景满足 `core.product_member` + `product.status='normal'` + `CallerScope::TrustedHuman`；同时校验 `acting.tenant_id` 与执行租户一致。
+- 因此 `acting` 不是仅为消警告保留：身份变化/失效（成员被移除、principal 失活）会在下一条请求立即生效。
+
+### 8.4 新增回归测试如何复现并阻止原问题
+
+`crates/pm-application/tests/goal_chat_context_provider.rs`：
+`revoking_link_denies_later_read_in_same_context_read_round`
+
+- 夹具：`product_fixture("CTX-REVOKE-ROUND")` 创建有效 Goal Chat、Product membership 与 Product–Project link（断言初始 `scope.allows_project(project_id)`）。
+- 测试端口 `RevokeBetweenReadsPort`（测试桩，无生产测试开关）：第一条 `pc_object` 读取的 `pc_get` 返回前执行 `UPDATE core.product_project_link SET withdrawn_at = now()`（模拟两条请求之间撤销关联），随后才返回第一条结果。
+- 同一轮两条请求：`[pc_object read, projc_object read]`。
+- 旧实现行为：`execute_context_reads` 只授权一次，第二条 `projc_object` 仍用轮初 `project_ids`（含该 Project）→ `projc_get` 被调用并返回 `ok`（含 `ProjC 受保护对象`），断言 `not_found` / `projc_calls == 0` / 无泄露内容将失败。
+- 新实现行为：第二条请求进入 `execute_one` 前重新授权 → `project_ids` 为空 → `not_found`，`projc_get` 调用次数 0。
+- 断言：第一条 `status=ok` 且结果 `PC 对象一` 不受影响；`port.revoked == true`；第二条 `status=not_found`、`reason=not_in_authorized_scope`、`result=None`、序列化结果不含 `ProjC 受保护对象`/`01JABCDEF`；Manifest 两条结果分别为 ok / not_found。
+
+### 8.5 TOCTOU 剩余风险
+
+- **已缩小**：授权判定从「每轮一次」变为「每条请求执行前一次」，轮内跨请求过期授权窗口被消除；撤销对下一条请求立即生效。
+- **仍存在（已记录并接受）**：`reauthorize_for_read` 的授权查询与随后的读取动作（provider HTTP 调用、git 子进程、`work_items`/`project_context` 等 SQL 查询）分属独立语句/外部调用，之间在 READ COMMITTED 下仍有毫秒级窗口；撤销无法中止已通过授权检查并已发出的单次 provider 请求。选择不在外部调用期间持有数据库事务或分布式锁（避免长事务/锁与 HTTP 超时耦合，符合本任务最小范围要求）。
+- **边界**：该窗口只影响「正在进行中的单条请求」；任何尚未开始执行的请求都会重新授权。若未来要求单条请求内的绝对线性一致，需要在 provider 侧支持撤销传播/版本令牌或引入短事务快照，属设计变更，不在本 P1 范围。
+
+### 8.6 修改文件与 commit
+
+| 文件 | 变更 |
+|---|---|
+| `crates/pm-application/src/goal_chat/context_provider.rs` | 新增 `reauthorize_for_read`；移除 `let _ = acting`；`execute_context_reads` 改收 `goal_chat_id` + `acting` 并移除 `scope` 入参；`execute_one` 每条请求重新授权后分派（覆盖 `execute_cognition_object` / `execute_code_read` / `work_items` / `product_context` / `project_context`） |
+| `crates/pm-application/src/goal_chat/orchestration.rs` | 两处 `execute_context_reads` 调用改传 `claimed.goal_chat_id`（单 lead 受控只读轮与 member_team plan 段） |
+| `crates/pm-application/tests/goal_chat_context_provider.rs` | 适配新签名（13 处调用）；新增 `RevokeBetweenReadsPort` 与回归测试 `revoking_link_denies_later_read_in_same_context_read_round` |
+
+- Commit: `dcad21a5cb4dfe36fe7445dc386306a8013bd1ec`（`fix(goal-chat): re-authorize every context read request per request (DEV-TASK-187)`）
+
+### 8.7 验证命令与结果（实跑）
+
+- `DATABASE_URL='postgres://aipm:aipm@127.0.0.1:16433/aipm' cargo test -p pm-application --test goal_chat_context_provider revoking_link_denies_later_read_in_same_context_read_round -- --nocapture` → `1 passed; 0 failed`
+- 同二进制全量（含 `revoking_link_denies_next_read`）→ `15 passed; 0 failed`
+- 其余 7 个 `goal_chat_*` 测试二进制 → `85 passed; 0 failed`（20/14/12/21/1/7/10）
+- `cargo check --workspace --all-targets` → 通过（exit 0）
+- `cargo clippy -p pm-application --lib --test goal_chat_context_provider` → 无 error；改动文件无新增警告
+- `rustfmt --check --edition 2021 crates/pm-application/src/goal_chat/context_provider.rs crates/pm-application/src/goal_chat/orchestration.rs crates/pm-application/tests/goal_chat_context_provider.rs` → 通过
+
+### 8.8 PR #98 新 HEAD 与状态
+
+- 分支：`feat/dev-task-187-context-provider` @ `dcad21a5cb4dfe36fe7445dc386306a8013bd1ec`
+- PR：https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229` 不变，stacked 结构未改）
+- 状态：**已推送，等待独立复审**；未合并、未改 176 基线、未推 main、未部署。

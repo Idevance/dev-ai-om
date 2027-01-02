@@ -443,3 +443,9 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 |---|---|---|---|
 | [DEV-TASK-186 — 认知只读线路协议 0.1.1 修订与审计证据](DEV-TASK-186-认知只读线路协议0.1.1修订与审计证据.md) | DOCUMENTATION + VALIDATION | **Completed** — Owner 2027-01-01 确认三个 PR 全部合并：`dev-ai-om` #75（`00b6f3e6`）→ #76（`9f62b8bc`）→ `congition` #5（`229b4c6b`）；0.1.1 修订/实现、KB 0.1.2 勘误（DEV-REVIEW-170 APPROVE）、G-01…G-12 与 R-1…R-4 已入档 | 遗留：PR #5 合并提交 CI `Check formatting` 因基线 rustfmt 漂移仍失败（R-4=B 未修），后续独立处理；KB 0.1.2 Owner 正式批准未单独声明 |
 
+## HCI-01 Goal-chat 上下文供给层（Context Provider）实现 — 2027-01-02
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-187 — HCI-01 Goal-chat 上下文供给层 Context Provider 实现](DEV-TASK-187-HCI-01-Goal-chat-上下文供给层Context-Provider实现.md) | BACKEND IMPLEMENTATION + TEST | **In Review · Authorized** — Owner 2027-01-01 批准契约并裁定 D1=B（基线 `feat/dev-task-176-v04-greenfield-20261229`，stacked）/ D2=A（`code_read` 纳入首期）/ D3=B（独立任务）。已实现自动上下文包 + 受控只读轮（V1–V12）+ Context Manifest + kb/pc/projc resolver 接通，分支 `feat/dev-task-187-context-provider`@`dcad21a5c`；P1 授权时效修复（逐请求重新授权 + 同轮中途撤销回归测试）已落，100/100 本地测试通过；GitHub Actions CI 尚待验证；实现 PR [ai-pm #98](https://github.com/Idevance/ai-pm/pull/98)（base = 176 分支）**等待独立复审**，未合并、未推 main、未部署 | 2027-01-02 |
+
