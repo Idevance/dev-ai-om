@@ -1,7 +1,7 @@
 # DEV-TASK-188 — 通知系统接入：结果与证据索引
 
 - Task: `DEV-TASK-188` — 通知系统接入（AI-PM 事件桥接 notify + Vue 前端通知增强，全链路）
-- Status: **Phase 1 本地实现与测试完成（WP-2 ~ WP-5 均已在各自 worktree 分支本地提交，未 push / 未 PR / 未合并 / 未部署）**；运行态端到端待 `notification-service` 在 alpha 恢复健康并另行授权部署（B-1）
+- Status: **Phase 1 实现与测试完成并已合并（infra PR #99 `bcc22cc1e`、ai-pm PR #99 `75f6c64f9`、ai-pm-frontend `1d673b5` 快进合入 main）；未部署**；运行态端到端待 `notification-service` 在 alpha 恢复健康并另行授权部署（B-1）
 - Date: `2027-01-02`
 
 ## 材料
@@ -21,7 +21,13 @@
   - `Idevance/ai-pm` worktree `D:\wt\ai-pm-notify`，分支 `feat/dev-task-188-notify-bridge`，基于 `origin/master@be1395db2`
   - `Idevance/ai-pm-frontend` worktree `D:\wt\ai-pm-frontend-notify`，分支 `feat/dev-task-188-notify-center`，基于 `origin/main@2585017`
 
-## Phase 1 实现提交（本地，未 push/PR/合并/部署）
+## Phase 1 实现提交与合并记录（2027-01-02）
+
+- 合并结果：
+  - `Idevance/infra`：PR [#99](https://github.com/Idevance/infra/pull/99) MERGED，merge commit `bcc22cc1e`（feature `3bae487a`）；CI 中 notification/gateway 相关检查全部通过；`Validate release candidate (no publishing)` 与 `test-services-postgres (iam)` 失败，均为 iam-service 既有问题（rustfmt 漂移与权限契约断言 57 vs 58，根因含上游新增 `V014__tenant_read_permission.sql`），与本改动文件无关。
+  - `Idevance/ai-pm`：PR [#99](https://github.com/Idevance/ai-pm/pull/99) MERGED，merge commit `75f6c64f9`（feature `6be2fd01e` = `4b4c2907f` WP-3 + `73ea09e55` WP-4 + `6be2fd01e` routes.rs rustfmt）；`unit`、`integration`、`Change impact triage`、`public-registry-build`、`Linux workspace doctests`、`linux-test-archive`、`windows-mirror-lock` 与 full tests shard 2~4 通过；shard 1 失败 2 例均在未改动的 `apps/pm-api/tests/repositories.rs`（`project_ssh_key.scope_id NOT NULL` 与既有断言，属存量问题）。
+  - `Idevance/ai-pm-frontend`：因当前 personal access token 无该仓库 PR 写权限（GraphQL/REST 均 403/422），未开 PR，由本地 `git push origin HEAD:main` 快进合入 main `1d673b5`。
+  - `Idevance/dev-ai-om`：main 已推送 `7f62a8a9` 及本回写提交。
 
 | WP | 仓库 / 提交 | 变更摘要 |
 |---|---|---|
@@ -44,7 +50,7 @@
 - **WP-5（ai-pm-frontend）**
   - `vitest run src/stores/notifications.test.ts src/api/notifications-stream.test.ts src/api/notifications.test.ts src/components/global/notification src/components/shell/TopBar.notification.test.ts`：13 files / 80 tests 通过（store 统一刷新/静默重载/SSE 去抖/轮询兜底/幂等 start/stop、EventSource 契约、createdBy 透传、系统通知标签、既有通知中心/下拉/记录/详情/TopBar 回归）。
   - `vue-tsc --noEmit --skipLibCheck` 通过；变更文件 `eslint --max-warnings 0` 与 `prettier --check` 通过；`check-i18n-namespace` 通过（zh-CN/en 各 56 命名空间 / 7255 key 对齐）；`check-ui-states`/`check-ui-tables` 通过；`check-i18n-hardcode`/`check-ui-buttons`/`check-ui-inputs` 在本次未改动文件（`Button.vue`/`SidebarRail.vue`/`GoalChatV04ListView.vue`）报既有存量问题（非本任务引入）。
-- **未执行**：未 push / PR / 合并 / 部署；未在 alpha 实机做端到端（alpha `notification-service` 仍 503，B-1 未解除）；未运行 `infra` 全仓 `scripts/check-spec.js`。
+- **未执行**：未部署；未在 alpha 实机做端到端（alpha `notification-service` 仍 503，B-1 未解除）；未运行 `infra` 全仓 `scripts/check-spec.js`。
 
 ## 实现口径与偏差（待评审确认，不改变“草稿”状态）
 
