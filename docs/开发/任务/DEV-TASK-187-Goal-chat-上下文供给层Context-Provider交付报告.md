@@ -1,7 +1,7 @@
 # DEV-TASK-187 — 交付报告：Goal-chat 上下文供给层（Context Provider）实现
 
 - Task ID: `DEV-TASK-187`
-- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；等待独立复审后进入 master**（未进 main、未部署；实现完成不视为审查通过）
+- Status: **已实现并合并入 DEV-TASK-176 基线分支 `4c5ef123a`；独立审查 `REQUEST CHANGES` 的 P1-01 / P2-01…P2-06 / P3-01 已修复于 `b38053d6c`（`READY FOR SECOND INDEPENDENT REVIEW`，等待第二轮独立审查后进入 master）**（未进 main、未部署；实现完成不视为审查通过）
 - Implementation repo: `Idevance/ai-pm`（推送远程 `origin`；`github` 别名误指 `Idevance/infra.git`，属配置问题而非正确远程，见 §7 纠偏）
 - Implementation branch: `feat/dev-task-187-context-provider` @ `809eba223`（PR #98 合并前 head；合并提交 `4c5ef123a`）
 - Implementation PR: https://github.com/Idevance/ai-pm/pull/98（base `feat/dev-task-176-v04-greenfield-20261229`，**已合并** 2027-01-02T04:01:11Z，merge commit `4c5ef123a`）
@@ -178,3 +178,13 @@ Goal-chat 已具备服务端确定性自动上下文包、受控只读轮、Cont
 
 - 状态：**187 已在 176 基线分支内；未进入 `master`**（`master@be1395db2` 的树为 176@`f4151997f` 的树；master 后续 9 提交不含 187）。
 - 待办：① 对 `4c5ef123a` 做独立审查（覆盖 `6e514c34b`）并补 CI 证据；② 决定进 `master` 的路径——推荐从 `master` 切新分支移植 187 的 5 个提交（干跑合并 176 分支→master 有 4 个冲突文件：`apps/pm-api/src/pm_goal_chat.rs`、`apps/pm-api/tests/pm_goal_chat.rs`、`goal_chat/discussion.rs`、`goal_chat/orchestration.rs`）；③ 176 文档状态收口由 176 owner 处理。
+
+### 9.4 独立审查结论与修复（2027-01-02，状态 `READY FOR SECOND INDEPENDENT REVIEW`）
+
+- **独立审查：** dev-ai-om PR #81（分支 `review/dev-task-176-187-independent-review-4c5ef123a`，记录 `result/DEV-TASK-176/INDEPENDENT-REVIEW-RECORD-4c5ef123a.md`）对 `4c5ef123a` 的结论为 **`REQUEST CHANGES`**：确认原 P1 逐请求重新授权已关闭、TOCTOU 披露充分、V1 硬上限与 exact-HEAD CI 绿；发现 **P1-01**（Product `work_items` 的 Requirement 查询只检查 `product_project_link.withdrawn_at IS NULL`，未限定 `AuthorizedScope.project_ids`，Project 软删但 link 未撤回时 Requirement 泄漏，`context_provider.rs:821-831`）、**P2-01…P2-06**（member-team 第二轮 plan `context_reads` 缺 `read_round_exhausted` 标记；`code_read.max_bytes` 未生效；单结果 3,000 字符上限仅 code_read 生效且整轮预算未计 header/分隔符/截断标记；环境配置可突破 8,000/3,000/90 天/64KB 硬上限且 `since` 用 `num_days()` 截断小数天；`work_items` 数据库错误被 `unwrap_or_default()` 伪装为成功空列表；低 pack 预算可删除必须保留的 Scope 头）、**P3-01**（测试 `field_reassign_with_default`）、**P3-02**（间歇 workspace race 观察）、**P3-03**（pack 分区输出顺序 1→2→3→5→6→4→7 与设计编号顺序不一致，待确认）。
+- **修复分支与精确 HEAD：** ai-pm `fix/dev-task-176-187-independent-review-remediation`，base `4c5ef123a2051950b898d8b8bd7299c85c412c08`，修复提交 `b38053d6c34e3240002de18ed7c030709bb5da91`（4 文件，+1556/−128；仅生产代码 + 测试，不改 176 基线/契约/设计/迁移，不合并、不推 master、不部署）。
+- **修复摘要：** P1-01 Requirement 查询改为 `r.project_id = ANY(scope.project_ids)`（`AuthorizedScope::resolve` 已排除软删 Project）；P2-01 第二轮 plan 读取被拒绝并在该次 plan manifest 记 `read_round_exhausted=true`；P2-02 `max_bytes` 校验（0 或 >64KB → `invalid_max_bytes`）并生效为 `min(请求值, 配置生效上限)`；P2-03 `execute_one` 对所有 kind 统一执行单结果字符上限（超限保留 JSON 前缀预览、`truncated=true`、V8 必需字段），`render_read_results` 按最终文本（含头、换行、截断标记）计整轮预算；P2-04 新增协议硬上限常量、`clamp_to_hard_ceilings` 与 `effective_*` 系列并在所有使用点夹取，`from_env` 末尾夹取，`since` 改精确时间差比较；P2-05 `work_items`（及同类的 `product_context` / `project_context`）数据库错误显式 `unavailable`（`*_query_failed`）不再伪装成功；P2-06 pack 截断重写：强制分区（Scope 头 + 可用性/截断披露）永不被丢弃，配置预算不足时向上规范化并在 manifest 记 `budget.{configured,effective,normalized}`；P3-01 改为结构体更新初始化并消除该 Clippy 警告。
+- **回归测试：** 每个 P1/P2 finding 均有对应测试（`goal_chat_context_provider` 新增 9 项 → 25 项；`goal_chat_member_team` 新增 1 项 → 22 项；含真实 PostgreSQL 测试：P1-01、P2-01、P2-02（真实 git 仓库 + bare clone 缓存）、P2-03、P2-04（since 边界）、P2-05（注入查询失败）、P2-06）。8 个 goal_chat 测试二进制合计 **111 passed / 0 failed**。
+- **验证与 CI：** `cargo check --workspace --all-targets` 通过；`cargo clippy -p pm-application --all-targets` 无 error，改动文件无新增 warning（P3-01 警告已消除；其余为基线既有）；改动 4 文件 `rustfmt --edition 2021 --check` 通过；exact HEAD `b38053d6c` 上手动 dispatch `CI Tiered` run `53259691726` **success**（Tier 2 全绿，3 个 affected-closure job skipped 属工作流分流）。
+- **保留的未决项：** P3-02 间歇 workspace race 本轮未重现（`goal_chat_v04_workspace_race` 10/10，仅在顺序重跑中通过），保留为未分类 flake 观察、不宣称已解决；P3-03 分区输出顺序未改动，待 Owner/设计确认是否有意；单条结果上限在配置被压到低于 V8 必需字段最小信封长度时无法再压缩（必须保留必需字段），仅属极端误配；`product_context` / `project_context` 的错误映射未单独注入故障测试。
+- **当前状态：** **`READY FOR SECOND INDEPENDENT REVIEW`**（不得自标 APPROVED / MERGE READY；第二轮独立审查、Owner 接受与进 `master` 的移植路径由 Owner 决定）。完整报告见 `result/DEV-TASK-176/INDEPENDENT-REVIEW-REMEDIATION-b38053d6c.md`。
