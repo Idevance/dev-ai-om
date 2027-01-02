@@ -155,3 +155,20 @@ Read-only boundary respected:
 - no production/Alpha environment or database access.
 
 This review record is published on a separate `Idevance/dev-ai-om` review branch.
+
+## 7. Owner decision addendum — Context Pack display order (2027-01-02)
+
+Owner confirmed that the formal Context Pack display order is:
+
+`1 → 2 → 3 → 5 → 6 → 4 → 7`
+
+Accordingly, the display sequence is:
+1. Scope header
+2. Product summary
+3. Project list
+4. Activated objects
+5. Work items
+6. Cognition digest
+7. Availability
+
+The existing truncation priority remains unchanged and is not redefined by this display-order decision. This closes the P3-03 Owner-confirmation item for the stated display sequence. It does not by itself resolve P3-02 or the separate P2-05 test-coverage gap, and it does not authorize merge.
