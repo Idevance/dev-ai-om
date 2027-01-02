@@ -218,3 +218,20 @@ Content-Type: application/json
 - TBD-7：幂等键保留期限与清理策略。
 - TBD-8：稳定错误码词表。
 - TBD-9：撤回/更新能力是否纳入后续版本（避免用户中心出现过期通知）。
+
+## 15. 实现对齐记录（2027-01-02，Phase 1 本地实现；仍为 Draft，待评审确认）
+
+本节记录实现侧对 TBD 的取值与偏差，供评审确认；不表示本协议已批准或已验收。证据与提交见 `result/DEV-TASK-188/README.md`。
+
+- TBD-1（路径/错误体）→ 实现：`POST /notification/internal/notifications`（notification-service 内部路由，不挂用户 rate-limit 层）；错误体 `{"error":{"code","message"}}`（仅内部端点使用；用户面维持既有 `{"error":"…"}`）。网关拒绝浏览器侧 `/v1/notification/internal` 与 `/v1/notification/internal/{rest}`（404）。
+- TBD-2（收件人范围）→ v0.1 仅 `user_id`（未支持 role/dept）。
+- TBD-3（`created_by` 归因）→ 实现：AI-PM 固定 `created_by = "system:pm"`；系统通知判定为 `system` 或 `system:` 前缀（welcome 公告为 `system`）。前端用户侧显示「系统通知」标签，管理端公告列表对系统通知只读（隐藏发布/撤销），不提供 API 修改。
+- TBD-4（上限与错误码）→ 实现：请求体上限 64 KiB（`DefaultBodyLimit`，超限的 JsonRejection 统一映射 400 `INVALID_ARGUMENT`）；`recipients` 1..=500、`title` 1..=200 字符、`body` 1..=4000 字符、`dedupe_key` 1..=200 字符；`user_id` ≤32、`created_by` ≤32（缺省 `"system"`）；控制字符拒绝；收件人去重保序；超限/非法 → 400 `INVALID_ARGUMENT` 无副作用。
+- TBD-5（TLS/身份）→ 实现：集群内网明文 HTTP（与 file-service 出站一致）；生产 TLS 由部署面决定（未关闭）。服务身份校验：service-jwt `aud=notification-service`（失败 401 `UNAUTHENTICATED`），`purpose=="service"` 且 `roles` 含 `"service"`、`ct!=true`、`tid>0`、`sub` 非空（否则 403 `FORBIDDEN`/401），鉴权先于 body 解析。
+- TBD-6（未来 `publish_at`）→ 实现：v0.1 仅即时发布；未来 `publish_at` 与 `expire_at <= now` 均 400 `INVALID_ARGUMENT`（不支持调度）。
+- TBD-7（幂等键保留期限）→ 实现：`ntf_internal_notification_dedupe`（PK `(tenant_id, dedupe_key)`，存 `payload_fingerprint` SHA-256、`announcement_id`、`recipient_count`、`published_at`）持久保留，**暂无自动清理**；推荐键 `pm:notification:{integration.notification.id}`。幂等判定为占位行 + `SELECT … FOR UPDATE` 锁读 `announcement_id`（201 新建 / 200 同指纹重放返回既有 id 与 `created:false` / 409 同键异指纹 `DEDUPE_CONFLICT`），不依赖 `rows_affected`（兼容 MySQL `CLIENT_FOUND_ROWS`）。
+- TBD-8（错误码词表，已实现）→ `INVALID_ARGUMENT`(400)、`UNAUTHENTICATED`(401)、`FORBIDDEN`(403)、`DEDUPE_CONFLICT`(409)、`INTERNAL`(500)、`UNAVAILABLE`(503；数据库 PoolTimedOut/PoolClosed/Io/Tls 映射 503)。`UNKNOWN` 仅在调用方解析非协议错误体时作为本地兜底，非服务端输出。
+- TBD-9（更新/撤回）→ 未纳入 v0.1。
+- 幂等创建语义：新键单事务内写入 `ntf_announcements(status='published')` + `ntf_announcement_recipients(scope_type='user')` + `ntf_announcement_deliveries`（双库冲突忽略）+ 回填占位行 + `ntf_outbox_events`（`NotificationAnnouncementPublished{announcement_id,title,pinned,popover,user_ids}`）；迁移 `V005__internal_notification_dedupe`（mysql/postgres 双版）。
+- 调用方（AI-PM）实现对齐：service-jwt 经 `SERVICE_BOOTSTRAP_FILE` + `AI_PM_TOKEN_SERVICE_URL` 铸造，`tid` = `core.tenant.external_key`（`provider='lmms'` 正整数）；`NOTIFICATION_SERVICE_URL` 默认 `http://notification-service:8083`，空/`off` 或无 bootstrap token ⇒ 降级跳过（不阻塞业务事件确认）；无收件人/租户未映射 ⇒ 跳过不外呼。**偏差（待评审）**：§8 建议 4xx 不重试，实现中桥接自身无内部重试，但 4xx 仍由 outbox 统一退避重试，最多 5 次尝试后进入死信并保留 `last_error`。
+- 实时信号（WP-4，属 AI-PM BFF ↔ 前端，不在本协议线路内）：`GET /v1/pm/notifications/stream?access_token=`（query token 白名单，与 `/v1/pm/events/stream` 同款）；PG channel `pm_notification`；投递成功（201/200）后发 `{"tenant_id","project_id","kind"}`（不含标题/正文），跳过/失败不发；前端 300ms 去抖刷新未读数 + 当前列表，并有 60s 轮询兜底。

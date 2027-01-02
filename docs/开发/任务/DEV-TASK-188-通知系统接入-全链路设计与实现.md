@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-188`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION`
-- Status: **In Progress（Phase 0：现状核查 + 设计候选 + 协议草案已交付，待评审/确认后进入实现）**
+- Status: **Phase 1 本地实现与测试完成（WP-2 ~ WP-5 分支本地提交，未 push/PR/合并/部署）；待设计/协议评审确认与 alpha 运行态验证（B-1）**
 - Authorization: **Authorized（规划/设计/协议 + 经确认后的分阶段实现；本轮仅交付 Phase 0，无实现仓库改动、无 push/PR/合并/部署）** — Owner 2027-01-02 会话「notify 开始接入。通知系统」并选定范围：全链路端到端（AI-PM 事件桥接 notify、Vue 前端通知增强、含协议/设计文档、实现与验证）
 - Last Updated: `2027-01-02`
 - Owner: Idevance Project Owner
 - Target repositories: `Idevance/ai-pm`（outbox 桥接 + SSE）、`Idevance/ai-pm-frontend`（Vue 通知中心增强）、`Idevance/infra`（notification-service 内部投递端点 + 网关隔离）；设计/协议/证据归 `Idevance/dev-ai-om`
-- Execution Links: 设计候选 [通知系统接入-设计候选-V0.1](../../设计/通知系统接入-设计候选-V0.1.md)；协议草案 [IVP-AI-PM-NOTIFICATION-001](../../../protocol/IVP-AI-PM-NOTIFICATION-001.md)；本任务实现分支/提交：未创建（Phase 0 未改实现仓库）
+- Execution Links: 设计候选 [通知系统接入-设计候选-V0.1](../../设计/通知系统接入-设计候选-V0.1.md)；协议草案 [IVP-AI-PM-NOTIFICATION-001](../../../protocol/IVP-AI-PM-NOTIFICATION-001.md)；实现分支/提交（本地 worktree）：infra `feat/dev-task-188-notification-ingress@3bae487a`（基于 `16ba100f`）、ai-pm `feat/dev-task-188-notify-bridge@73ea09e55`（`4b4c2907f` WP-3 + `73ea09e55` WP-4，基于 `be1395db2`）、ai-pm-frontend `feat/dev-task-188-notify-center@1d673b5`（基于 `2585017`）；证据见 `result/DEV-TASK-188/README.md`
 - Result Directory: `result/DEV-TASK-188/`（见 [README](../../../result/DEV-TASK-188/README.md)）
 - Source baseline（2027-01-02 实读）：
   - `Idevance/dev-ai-om` `origin/main@73008e63`
@@ -105,11 +105,14 @@
 |---|---|---|---|
 | 2027-01-02 | Owner | 启动通知系统接入，选定全链路范围（AI-PM 事件桥接 notify、Vue 前端通知增强、协议/设计/实现/验证） | Owner 会话指令与多选确认 |
 | 2027-01-02 | 控制会话 | 现状核查（infra notification-service / api-gateway / ai-pm / ai-pm-frontend / deploy + alpha 探测 503）；交付设计候选 V0.1、协议草案 IVP-AI-PM-NOTIFICATION-001 并登记目录；登记任务契约 | 设计候选、协议草案、本文件、`result/DEV-TASK-188/README.md`、dev-ai-om main 提交（见证据索引） |
+| 2027-01-02 | Owner | 确认 Phase 1 口径（全链路多选；实时=S1 SSE+轮询兜底；V1 仅 `run_completed`；系统通知按 `created_by` 区分且管理端只读；数据库优先 PostgreSQL）并授权 WP-2~WP-5 本地实现与测试（不 push/PR/合并/部署） | Owner 会话确认与「go」/「支持PG就可以」/「优先支持pgsql」 |
+| 2027-01-02 | 控制会话（实现） | WP-2 infra `3bae487a`、WP-3 ai-pm `4b4c2907f`、WP-4 ai-pm `73ea09e55`、WP-5 ai-pm-frontend `1d673b5` 本地完成并提交；本地测试/静态检查见证据索引；回写本文件、设计候选 §10、协议 §15 与证据索引 | `result/DEV-TASK-188/README.md`、各仓库本地提交 |
 
 ## 11. Status log
 
 - 2027-01-02: Created / In Progress。Owner 启动「通知系统接入」并选定全链路范围；控制会话完成现状核查、设计候选 V0.1（DRAFT）与协议草案登记；Phase 0 交付完成，Phase 1 实现待设计确认后启动。Actor：控制会话。
+- 2027-01-02: Phase 1 本地实现完成（待评审/授权合并与部署）。WP-2 notification-service 内部投递端点 + 网关隔离（PG/MySQL 双库 10/10 集成测试）；WP-3 AI-PM outbox `NotificationBridge`（8/8 集成测试，含幂等/降级/失败重试/信号）；WP-4 pm-api SSE 通知刷新信号（4/4 集成测试 + pg_notify 链路）；WP-5 Vue SSE 去抖刷新 + 60s 轮询兜底 + 系统通知来源标签/管理端只读（13 files / 80 tests + typecheck/eslint/prettier/i18n 对齐）。实现口径与偏差（`created_by=system:pm`、4xx 经 outbox 有限重试后死信、保留自研 V005 双 dialect 幂等表并 PG 优先）记录于设计候选 §10 与协议 §15，仍待评审确认。Actor：控制会话。
 
 ## 12. Completion / closure
 
-未完成。Phase 0 已交付；Phase 1 实现、验证、评审与验收均未完成；本文件不宣告任务完成。
+未完成。Phase 0 与 Phase 1 本地实现/测试已交付；设计/协议评审确认、实现分支 push/PR/合并、alpha 部署与实机端到端验证、最终验收均未完成；本文件不宣告任务完成。
